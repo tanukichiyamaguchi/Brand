@@ -395,15 +395,20 @@ button { font: inherit; color: inherit; }
     box-shadow: 0 18px 40px rgba(60, 45, 15, .1);
 }
 .fv__top { padding: 26px 20px 0; }
+/* 上の一文は h1 の中にある（検索エンジン向け）。見た目は、以前の h1 の上の段落と同じにする */
 .fv__lead {
-    font-weight: 500; font-size: clamp(11.5px, 3.4vw, 14px);
-    letter-spacing: .08em; color: var(--gold-t); white-space: nowrap;
+    display: block; margin-bottom: 12px;
+    font-family: var(--f-sans); font-weight: 500; font-size: clamp(11.5px, 3.4vw, 14px);
+    line-height: 1.9; letter-spacing: .08em; color: var(--gold-t); white-space: nowrap;
 }
-.fv__h1 { margin-top: 12px; font-family: var(--f-jp); line-height: 1.14; letter-spacing: .02em; color: var(--ink); }
+/* 両脇の ＼ ／ は飾り。読み上げでは読まない（「/ ""」に対応しないブラウザは1行目を使う） */
+.fv__lead::before { content: "＼ "; content: "＼ " / ""; }
+.fv__lead::after { content: " ／"; content: " ／" / ""; }
+.fv__h1 { font-family: var(--f-jp); line-height: 1.14; letter-spacing: .02em; color: var(--ink); }
 .fv__h1 .ln { display: block; overflow: hidden; padding-block: .09em; }
 .fv__h1 .ln > span { display: inline-block; animation: rise 1s var(--e-out) both; }
-.fv__h1 .ln:nth-child(2) > span { animation-delay: .14s; }
-.fv__h1 .ln:nth-child(3) > span { animation-delay: .28s; }
+.fv__h1 .l2 > span { animation-delay: .14s; }
+.fv__h1 .l3 > span { animation-delay: .28s; }
 .fv__h1 .l1 { font-weight: 600; font-size: clamp(25px, 7.2vw, 32px); letter-spacing: .05em; }
 .fv__h1 .l2 { font-weight: 800; font-size: clamp(64px, 20vw, 92px); line-height: 1.1; }
 .fv__h1 .l2 .ga { font-size: .42em; font-weight: 600; margin-left: .08em; }
@@ -524,6 +529,8 @@ button { font: inherit; color: inherit; }
     font-family: var(--f-jp); font-weight: 600;
     font-size: clamp(19px, 5.4vw, 23px); letter-spacing: .1em; color: var(--gold-t);
 }
+/* お店の概要（どこの・何の専門店か）。検索エンジンにも、初めての方にも伝わる文章 */
+.about__txt { max-width: 23em; margin: 18px auto 0; font-size: 15.5px; line-height: 1.95; letter-spacing: .04em; }
 
 /* 施術事例カルーセル（中央のカードだけが等倍で立つ） */
 .gcar { position: relative; margin-top: 46px; }

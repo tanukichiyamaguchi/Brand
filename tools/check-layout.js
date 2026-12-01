@@ -3,7 +3,7 @@
  * LPの崩れ検査。11種類の画面幅でページを最後までスクロールし、次を数える。
  *   - 横スクロールの発生／LPカラムからはみ出した要素
  *   - 現れる演出（.rv / [data-io]）が発火しないまま残った要素、見えないまま残った文字
- *   - 1行のはずのラベルの折り返し、重なってはいけない部品同士の重なり
+ *   - 1行のはずのラベルの折り返し、重なってはいけない部品同士の重なり、見出しの一文（.fv__lead）が枠からはみ出していないか
  *   - 読み込めなかった画像（ビフォーアフターの2枚は「読み込まれないまま」も含む）、JavaScriptのエラー
  * 問題が1件でもあれば終了コード1で終わる。
  *
@@ -121,6 +121,17 @@ function inspect() {
         const tb = t.getBoundingClientRect(); const limit = a ? a.getBoundingClientRect().left - 4 : b.right - 10;
         if (tb.left < b.left + 8 || tb.right > limit) { out.layout.push('ボタンの文字がはみ出し "' + t.textContent.trim().slice(0, 10) + '"'); }
     });
+    /* 見出しの一文（h1 の中の .fv__lead。1行固定）が、カードの内側の幅に収まること。両脇の ＼ ／（css の飾り）も含めて測る */
+    const lead = document.querySelector('.fv__lead'); const fvTop = document.querySelector('.fv__top');
+    if (lead && fvTop) {
+        const probe = lead.cloneNode(true);
+        probe.style.cssText = 'display:inline-block;position:absolute;visibility:hidden;left:0;top:0';
+        lead.parentNode.appendChild(probe);
+        const need = probe.getBoundingClientRect().width; probe.remove();
+        const cs = getComputedStyle(fvTop);
+        const room = fvTop.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (need > room + 1) { out.layout.push('はみ出し 見出しの一文 .fv__lead（' + Math.round(need) + 'px ＞ 枠 ' + Math.round(room) + 'px）'); }
+    }
     document.querySelectorAll('img').forEach(i => { if (i.complete && i.naturalWidth === 0) { out.images.push(i.getAttribute('src')); } });
     document.querySelectorAll('.ba__img').forEach(i => { if (!i.complete) { out.images.push(i.getAttribute('src') + '（読み込まれていない）'); } });
     return out;
