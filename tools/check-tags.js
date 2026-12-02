@@ -55,7 +55,7 @@ const NOT_ALLOWED = { 'lin.ee': 'エルメを経由しない LINE リンク（li
 const SCROLL_MARKS = [10, 25, 50, 75, 90, 100];
 /* js/measure.js のセクション名（ページ上の順番） */
 const SECTIONS = [
-    ['.fv', '01 ファーストビュー'], ['#about', '02 サロンについて'], ['#method', '03 独自技術（持ち約2倍）'],
+    ['.fv', '01 ファーストビュー'], ['#xmas', '01b クリスマスキャンペーン'], ['#about', '02 サロンについて'], ['#method', '03 独自技術（持ち約2倍）'],
     ['#ba', '04 ビフォーアフター'], ['#gallery', '05 施術事例'], ['#commitment', '06 なぜ仕上がりが違うのか'],
     ['.promises', '07 5つのこだわり'], ['.must', '08 目元が変われば世界が変わる'], ['#voice', '09 お客様の声'],
     ['#continuity', '10 まつ育'], ['#eyebrow', '11 眉毛スタイリング'], ['#set-recommend', '12 眉とまつ毛のセット'],
@@ -323,8 +323,11 @@ async function openPage(browser, base, url, viewport, mobile) {
         let menuViews = await page.evaluate(() => window.__clarityEvents('menu_view'));
         if (menuViews !== 0) { problems.push('通り過ぎただけなのに Clarity の menu_view を送った: ' + menuViews + ' 回'); }
 
-        /* セクションを1つずつ画面の中央に置いて 1.2 秒待つ：すべて一度ずつ数えられる */
-        for (const [sel, label] of SECTIONS) {
+        /* セクションを1つずつ画面の中央に置いて 1.2 秒待つ：すべて一度ずつ数えられる。
+           期間限定の枠（#xmas）は、表示されていない時（キャンペーンの期間後）は数えられないので飛ばす */
+        const shown = await page.evaluate(list => list.filter(([sel]) => { const el = document.querySelector(sel); return !!el && el.getClientRects().length > 0; }).map(([sel]) => sel), SECTIONS);
+        const onPage = SECTIONS.filter(([sel]) => shown.includes(sel));
+        for (const [sel, label] of onPage) {
             await page.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), sel);
             await wait(1200);
             const got = await page.evaluate(l => window.__events('section_view').filter(e => e.lp_section === l).length, label);
@@ -335,7 +338,8 @@ async function openPage(browser, base, url, viewport, mobile) {
         if (unknown.length) { problems.push('知らないセクション名: ' + unknown.join('、')); }
         depth = await page.evaluate(() => window.__events('scroll_depth').map(e => e.percent_scrolled));
         if (depth.join() !== SCROLL_MARKS.join()) { problems.push('上下に動かした後に scroll_depth が増えた: ' + depth.join('、')); }
-        console.log('セクションを順に見た後: section_view ' + seen.length + ' 件（' + LABELS.length + ' セクション）');
+        console.log('セクションを順に見た後: section_view ' + seen.length + ' 件（表示中の ' + onPage.length + ' セクション）');
+        if (seen.length !== onPage.length) { problems.push('section_view の件数が、表示中のセクションの数と違う: ' + seen.length + ' / ' + onPage.length); }
         menuViews = await page.evaluate(() => window.__clarityEvents('menu_view'));
         console.log('Clarity menu_view（メニュー・料金を見た後）: ' + menuViews + ' 回');
         if (menuViews !== 1) { problems.push('Clarity の menu_view の回数が違う: ' + menuViews + ' 回（1回のはず）'); }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-xmas-end="2027-01-01T00:00:00+09:00">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -101,6 +101,16 @@
       })(document);
     </script>
 
+    <!-- クリスマスキャンペーン：html の data-xmas-end（2027年1月1日 0:00 日本時間）より前は is-xmas、過ぎたら is-after-xmas を付ける。
+         表示の切り替えは css/xmas.css。終わった後の表示は URL に ?preview=after を付けると今すぐ確かめられる（CAMPAIGN.md） -->
+    <script>
+      (function (root) {
+        var end = Date.parse(root.getAttribute('data-xmas-end') || '');
+        var after = /[?&]preview=after(&|#|$)/.test(window.location.search) || isNaN(end) || Date.now() >= end;
+        root.className += after ? ' is-after-xmas' : ' is-xmas';
+      })(document.documentElement);
+    </script>
+
     <!-- LCP: ファーストビューの写真と見出し書体を最優先で読み込む -->
     <link rel="preload" as="image" href="images/hero-eyes.webp" fetchpriority="high">
     <link rel="preload" href="assets/fonts/shippori-mincho-b1-800-subset.woff2" as="font" type="font/woff2" crossorigin>
@@ -115,6 +125,8 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/lp.css">
+    <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く） -->
+    <link rel="stylesheet" href="css/xmas.css">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
@@ -221,7 +233,7 @@
                     { "@type": "Question", "name": "プレミアムまつ育セラムは必要ですか？", "acceptedAnswer": { "@type": "Answer", "text": "施術のみでも十分美しい仕上がりになりますが、セラムを併用することで自まつ毛が太く・長く育ち、回を重ねるごとに仕上がりが良くなっていきます。特に初回からの使用がおすすめです。「通うほどに美しくなる」を実感していただくために、ぜひお試しください。" } },
                     { "@type": "Question", "name": "施術時間はどのくらいですか？", "acceptedAnswer": { "@type": "Answer", "text": "まつ毛パーマは約60分、眉毛メニューは約30分、セットメニューは約90分が目安です。初回はカウンセリングのお時間をいただくため、プラス15〜20分ほどお見込みください。" } },
                     { "@type": "Question", "name": "まつエクをしていても施術できますか？", "acceptedAnswer": { "@type": "Answer", "text": "まつげエクステがついた状態ではまつ毛パーマの施術はできません。当店でマツエクオフ（¥1,100）も承っておりますので、同日に施術が可能です。※LEDエクステには対応しておりません。" } },
-                    { "@type": "Question", "name": "初めてでも使えるクーポンはありますか？", "acceptedAnswer": { "@type": "Answer", "text": "はい、初めての方限定のクーポンをご用意しています。まつ毛パーマは平日 ¥4,400（土日祝 ¥4,900）、眉毛WAXとまつ毛パーマのセットは平日 ¥7,980（土日祝 ¥8,500）です（いずれも税込）。ホットペッパービューティーの予約ページでクーポンを選んでご予約ください。内容と適用条件は変更になる場合がありますので、予約ページでご確認ください。" } }
+                    { "@type": "Question", "name": "初めてでも使えるクーポンはありますか？", "acceptedAnswer": { "@type": "Answer", "text": "はい、初めての方限定のクーポンをご用意しています。ホットペッパービューティーの予約ページで、クーポンの内容と料金をご確認のうえ、クーポンを選んでご予約ください。内容と適用条件は変更になる場合があります。" } }
                 ]
             }
         ]
@@ -273,6 +285,11 @@
 
     <!-- ===== FV ===== -->
     <section class="fv">
+      <a class="xbar xmas-on" href="#xmas">
+        <span class="xbar__en" aria-hidden="true">Merry Christmas</span>
+        <span class="xbar__jp">クリスマスキャンペーン<small>12/31（木）まで</small></span>
+        <span class="xbar__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
+      </a>
       <div class="fv__card">
         <div class="fv__top">
           <!-- 上の一文も見出し（h1）に含め、「蒲田のまつ毛パーマ・眉毛サロン」のページだと検索エンジンに伝える。両脇の ＼ ／ は css の飾り -->
@@ -323,6 +340,59 @@
         <p class="offer__note">※税込。平日限定の初回クーポン価格です</p>
       </div>
       <p class="assure">当日予約OK<br>空席はホットペッパービューティーで確認できます</p>
+    </section>
+
+    <!-- ===== クリスマスキャンペーン（2026年12月31日 23:59 まで。過ぎると自動で消える。CAMPAIGN.md） =====
+         割引率は「1 −（キャンペーン価格 ÷ 通常価格）」を小数点以下切り捨て（8,800→4,400 は 50%、14,800→7,980 は 46.08% → 46%）。
+         店販の価格は、2026年春のキャンペーンのチラシの通常価格から10%引き（税込） -->
+    <section class="xmas xmas-on" id="xmas" aria-labelledby="xmasTtl">
+      <div class="xmas__card">
+        <span class="xmas__snow" aria-hidden="true"></span>
+        <div class="xmas__head">
+          <p class="xmas__en">Merry Christmas</p>
+          <h2 class="xmas__ttl" id="xmasTtl">クリスマス<br>キャンペーン</h2>
+          <p class="xmas__period"><b>12月31日（木）</b>まで</p>
+        </div>
+
+        <div class="xmas__box">
+          <p class="xmas__lbl"><span>初めての方限定</span></p>
+          <ul class="xoffer">
+            <li class="xoffer__item">
+              <p class="xoffer__off" aria-hidden="true"><b>50</b><small>%OFF</small></p>
+              <h3 class="xoffer__name">まつ毛パーマ<small>パリジェンヌ／まつげパーマ</small></h3>
+              <p class="xoffer__price"><s><span class="sr">通常価格</span>¥8,800</s><span class="xoffer__to" aria-hidden="true"></span><b><span class="sr">キャンペーン価格</span>¥4,400</b><small>（税込）</small><span class="sr">50%OFF</span></p>
+              <p class="xoffer__note">※土日祝は＋500円</p>
+            </li>
+            <li class="xoffer__item">
+              <p class="xoffer__off" aria-hidden="true"><b>46</b><small>%OFF</small></p>
+              <h3 class="xoffer__name">まつ毛パーマ＋<wbr>眉毛WAX<small>セット（間引き込）</small></h3>
+              <p class="xoffer__price"><s><span class="sr">通常価格</span>¥14,800</s><span class="xoffer__to" aria-hidden="true"></span><b><span class="sr">キャンペーン価格</span>¥7,980</b><small>（税込）</small><span class="sr">46%OFF</span></p>
+              <p class="xoffer__note js-phrase">※土日祝は＋500円<br>※眉毛は2週間以上放置した状態でお越しください。</p>
+            </li>
+          </ul>
+          <div class="btns">
+            <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+              <span class="btn__txt"><small>初回限定・12/31（木）まで</small>クーポンを選んで予約する</span>
+              <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+            </a>
+          </div>
+          <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。</p>
+        </div>
+
+        <div class="xmas__box xmas__box--gift">
+          <span class="xmas__bow" aria-hidden="true"><svg viewBox="0 0 64 40" fill="none"><path d="M32 20C24 6 6 2 5 12s16 12 27 8Z" fill="currentColor"/><path d="M32 20C40 6 58 2 59 12S43 24 32 20Z" fill="currentColor"/><path d="M30 21 20 38l7-1 3 3 2-19ZM34 21l10 17-7-1-3 3-2-19Z" fill="currentColor" opacity=".85"/><circle cx="32" cy="20" r="5" fill="currentColor"/></svg></span>
+          <p class="xmas__lbl"><span>施術を受けた方へ</span></p>
+          <h3 class="xshop__ttl">店販商品 全品<b>10%OFF</b></h3>
+          <ul class="xshop">
+            <li><span class="xshop__name">ラッシュアディクト<small>Lash addict</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥11,000</s><b><span class="sr">10%OFF</span>¥9,900</b></span></li>
+            <li><span class="xshop__name">EGUTAM 美容液<small>エグータム</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥6,050</s><b><span class="sr">10%OFF</span>¥5,445</b></span></li>
+            <li><span class="xshop__name">omeme 美容液</span><span class="xshop__price"><s><span class="sr">通常価格</span>¥4,290</s><b><span class="sr">10%OFF</span>¥3,861</b></span></li>
+          </ul>
+          <p class="xshop__plus">さらに<b>3点以上</b>のご購入で<strong>1,500円OFF</strong></p>
+          <p class="xshop__talk js-phrase">「私には何が合う？」「どんな効果？」など、<br>お気軽にご相談ください。</p>
+          <p class="xmas__fine js-phrase">※価格は税込です。施術を受けた日のご購入が対象です（初めての方も、通っている方も）。<span class="u-nobr">12月31日（木）</span>まで。</p>
+        </div>
+      </div>
     </section>
 
     <div class="ticker" aria-hidden="true"><div class="ticker__track" data-ticker="Your eyes, your beauty"></div></div>
@@ -770,17 +840,24 @@
         <div class="mcat rv" id="first-visit">
           <h3 class="mcat__ttl">初めての方限定</h3>
           <p class="mcat__note">※ホットペッパービューティーの初回限定クーポンをお選びください。内容・適用条件は変更または終了する場合があります。</p>
-          <div class="mitem mitem--pick">
+          <!-- 下の2つ（xmas-until）は 12/31 で終わる価格。1/1 からは自動で隠し、xmas-after の案内に替える（CAMPAIGN.md） -->
+          <div class="mitem mitem--pick xmas-until">
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
             <div class="mitem__hd"><h4>パリジェンヌ／まつげパーマ</h4><p class="mitem__price">¥4,400<small>〜（税込）</small></p></div>
-            <p class="mitem__desc js-phrase">平日限定の価格です。土日祝は ¥4,900。通常 ¥8,800 のまつ毛パーマを、初めての方に限りこの価格でご案内します。</p>
+            <p class="mitem__desc js-phrase">通常 ¥8,800 のまつ毛パーマが、初めての方は50%OFF。土日祝は＋500円です。<span class="u-nobr">12月31日（木）</span>までの価格です。</p>
             <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
-          <div class="mitem mitem--pick">
+          <div class="mitem mitem--pick xmas-until">
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
             <div class="mitem__hd"><h4>【SET】まつ毛パーマ＋眉毛WAX<small>※間引き込</small></h4><p class="mitem__price">¥7,980<small>〜（税込）</small></p></div>
-            <p class="mitem__desc js-phrase">平日限定の価格です。土日祝は ¥8,500。眉毛とまつ毛を同時に整えるセットです。<span class="mitem__note">※眉毛は2週間以上放置した状態でお越しください。</span></p>
+            <p class="mitem__desc js-phrase">通常 ¥14,800 のセットが、初めての方は46%OFF。土日祝は＋500円です。<span class="u-nobr">12月31日（木）</span>までの価格です。眉毛とまつ毛を同時に整えるセットです。<span class="mitem__note">※眉毛は2週間以上放置した状態でお越しください。</span></p>
             <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          </div>
+          <div class="mitem mitem--pick xmas-after">
+            <span class="mitem__badge mitem__badge--gold">初回限定</span>
+            <div class="mitem__hd"><h4>初めての方限定クーポン</h4></div>
+            <p class="mitem__desc js-phrase">クーポンの内容と料金は、ホットペッパービューティーの予約ページでご確認ください。</p>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">クーポンを確認する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
         </div>
 
@@ -923,7 +1000,7 @@
           </div>
           <div class="qa rv">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa10"><span class="qa__m" aria-hidden="true">Q</span><span>初めてでも使えるクーポンはありますか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
-            <div class="qa__a" id="qa10"><div><p class="js-phrase">はい、初めての方限定のクーポンをご用意しています。まつ毛パーマは平日 ¥4,400（土日祝 ¥4,900）、眉毛WAXとまつ毛パーマのセットは平日 ¥7,980（土日祝 ¥8,500）です（いずれも税込）。ホットペッパービューティーの予約ページでクーポンを選んでご予約ください。内容と適用条件は変更になる場合がありますので、予約ページでご確認ください。</p></div></div>
+            <div class="qa__a" id="qa10"><div><p class="js-phrase">はい、初めての方限定のクーポンをご用意しています。ホットペッパービューティーの予約ページで、クーポンの内容と料金をご確認のうえ、クーポンを選んでご予約ください。内容と適用条件は変更になる場合があります。</p></div></div>
           </div>
         </div>
       </div>
