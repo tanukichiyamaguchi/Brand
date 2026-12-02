@@ -10,6 +10,9 @@
     pointer-events: none;
 }
 .exit[hidden] { display: none; }
+/* 出た時にバナー全体へフォーカスを移す（読み上げのため）。画面の下の端までの枠線は出さない。
+   中のボタン・リンクは、Tab で移った時にいつもどおり枠線が出る */
+.exit:focus, .exit:focus-visible { outline: none; }
 .exit__card {
     position: relative; pointer-events: auto;
     max-width: 440px; margin: 0 auto; padding: 22px 18px 14px;
