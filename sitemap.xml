@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <url>
         <loc>https://katestagelash.jp/Brand/</loc>
-        <lastmod>2026-11-18</lastmod>
+        <lastmod>2026-12-01</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
+        <!-- 画像検索に出したい実写の写真だけを載せる（AIで作ったイメージ画像は載せない） -->
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/gallery-1.webp</image:loc></image:image>
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/gallery-2.webp</image:loc></image:image>
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/gallery-3.webp</image:loc></image:image>
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/gallery-4.webp</image:loc></image:image>
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/brow-wax.webp</image:loc></image:image>
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/concept-1.webp</image:loc></image:image>
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/concept-2.webp</image:loc></image:image>
+        <image:image><image:loc>https://katestagelash.jp/Brand/images/serum.webp</image:loc></image:image>
     </url>
     <url>
         <loc>https://katestagelash.jp/Brand/privacy.html</loc>

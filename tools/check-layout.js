@@ -3,13 +3,14 @@
  * LPの崩れ検査。11種類の画面幅でページを最後までスクロールし、次を数える。
  *   - 横スクロールの発生／LPカラムからはみ出した要素
  *   - 現れる演出（.rv / [data-io]）が発火しないまま残った要素、見えないまま残った文字
- *   - 1行のはずのラベルの折り返し、重なってはいけない部品同士の重なり
+ *   - 1行のはずのラベルの折り返し、重なってはいけない部品同士の重なり、見出しの一文（.fv__lead）が枠からはみ出していないか
  *   - 読み込めなかった画像（ビフォーアフターの2枚は「読み込まれないまま」も含む）、JavaScriptのエラー
  * 問題が1件でもあれば終了コード1で終わる。
  *
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
  * 使い方    : node tools/check-layout.js            … 全画面幅
  *             node tools/check-layout.js 320,390    … 幅を指定
+ *             LP_QUERY='?preview=after' node tools/check-layout.js … クリスマスキャンペーンの期間後の表示で検査
  * 外への通信は、文字の見え方を本番と同じにするための Google Fonts だけ通し、ほかはすべて止めている
  * （計測タグ・地図・予約サイトなど。Google タグ・Microsoft Clarity・Meta ピクセルに、検査で開いたページのデータを送らないため）。
  */
@@ -22,6 +23,8 @@ const ROOT = path.resolve(__dirname, '..');
 const VIEWPORTS = [[320, 568], [360, 740], [375, 667], [390, 844], [414, 896], [430, 932], [600, 900], [768, 1024], [1024, 768], [1366, 800], [1920, 1080]];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain' };
 const only = process.argv[2] ? process.argv[2].split(',').map(Number) : null;
+/* ページの URL に付けるパラメータ（例: ?preview=after で、クリスマスキャンペーンの期間後の表示） */
+const QUERY = process.env.LP_QUERY || '';
 /* 外への通信のうち、検査中も通すもの（Google Fonts のフォント） */
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
@@ -53,7 +56,10 @@ function inspect() {
         if (b.right > lp.right + 1.5 || b.left < lp.left - 1.5) { out.wide.push(name(el)); }
     });
 
-    document.querySelectorAll('.rv, [data-io]').forEach(el => { if (!el.classList.contains('is-in')) { out.notIn.push(name(el)); } });
+    /* 期間限定の表示の切り替え（css/xmas.css）で隠している部分は、見えていなくて正しいので数えない */
+    const CAMPAIGN = '.xmas-on, .xmas-until, .xmas-after, .fv .offer';
+    const campaignHidden = el => el.getClientRects().length === 0 && !!el.closest(CAMPAIGN);
+    document.querySelectorAll('.rv, [data-io]').forEach(el => { if (!el.classList.contains('is-in') && !campaignHidden(el)) { out.notIn.push(name(el)); } });
 
     const walker = document.createTreeWalker(document.querySelector('.lp'), NodeFilter.SHOW_TEXT);
     const seen = new Set();
@@ -61,7 +67,7 @@ function inspect() {
         const t = walker.currentNode;
         if (!t.textContent.trim()) { continue; }
         const el = t.parentElement;
-        if (!el || el.closest('.sr, .skip, [hidden], script, style, .isheet') || el.matches('[data-type-done]')) { continue; }
+        if (!el || el.closest('.sr, .skip, [hidden], script, style, .isheet') || el.matches('[data-type-done]') || campaignHidden(el)) { continue; }
         if (el.closest('.band') && window.innerWidth < 360) { continue; }   /* 狭い画面では意図的に隠している */
         let opacity = 1; let visible = true; let node = el;
         while (node && node !== document.body) {
@@ -121,6 +127,17 @@ function inspect() {
         const tb = t.getBoundingClientRect(); const limit = a ? a.getBoundingClientRect().left - 4 : b.right - 10;
         if (tb.left < b.left + 8 || tb.right > limit) { out.layout.push('ボタンの文字がはみ出し "' + t.textContent.trim().slice(0, 10) + '"'); }
     });
+    /* 見出しの一文（h1 の中の .fv__lead。1行固定）が、カードの内側の幅に収まること。両脇の ＼ ／（css の飾り）も含めて測る */
+    const lead = document.querySelector('.fv__lead'); const fvTop = document.querySelector('.fv__top');
+    if (lead && fvTop) {
+        const probe = lead.cloneNode(true);
+        probe.style.cssText = 'display:inline-block;position:absolute;visibility:hidden;left:0;top:0';
+        lead.parentNode.appendChild(probe);
+        const need = probe.getBoundingClientRect().width; probe.remove();
+        const cs = getComputedStyle(fvTop);
+        const room = fvTop.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        if (need > room + 1) { out.layout.push('はみ出し 見出しの一文 .fv__lead（' + Math.round(need) + 'px ＞ 枠 ' + Math.round(room) + 'px）'); }
+    }
     document.querySelectorAll('img').forEach(i => { if (i.complete && i.naturalWidth === 0) { out.images.push(i.getAttribute('src')); } });
     document.querySelectorAll('.ba__img').forEach(i => { if (!i.complete) { out.images.push(i.getAttribute('src') + '（読み込まれていない）'); } });
     return out;
@@ -129,7 +146,7 @@ function inspect() {
 (async () => {
     const server = await serve();
     const base = 'http://127.0.0.1:' + server.address().port + '/';
-    const url = base + 'index.html';
+    const url = base + 'index.html' + QUERY;
     const args = process.env.HTTPS_PROXY ? ['--proxy-server=' + process.env.HTTPS_PROXY, '--proxy-bypass-list=127.0.0.1;localhost', '--ignore-certificate-errors'] : [];
     const browser = await chromium.launch({ args });
     let total = 0;

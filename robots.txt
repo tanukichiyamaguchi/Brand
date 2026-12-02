@@ -1,4 +1,8 @@
+# 注意：このファイルは https://katestagelash.jp/Brand/robots.txt に公開される。
+# 検索エンジンが読む robots.txt はドメイン直下（https://katestagelash.jp/robots.txt）だけなので、
+# ここに書いた設定は検索エンジンには使われない（ドメイン直下はこのリポジトリの外）。
+# サイトマップ（下の URL）は Search Console のプロパティ https://katestagelash.jp/Brand/ から送信済み。
 User-agent: *
 Allow: /
 
-Sitemap: https://katestagelash.jp/sitemap.xml
+Sitemap: https://katestagelash.jp/Brand/sitemap.xml
