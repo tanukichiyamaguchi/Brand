@@ -102,12 +102,23 @@
     </script>
 
     <!-- クリスマスキャンペーン：html の data-xmas-end（2027年1月1日 0:00 日本時間）より前は is-xmas、過ぎたら is-after-xmas を付ける。
-         表示の切り替えは css/xmas.css。終わった後の表示は URL に ?preview=after を付けると今すぐ確かめられる（CAMPAIGN.md） -->
+         開いたまま期限を過ぎた時と、タブに戻った時（「戻る」で表示し直した時を含む）にも判定し直す。
+         表示の切り替えは css/xmas.css（JavaScript が動かない時は期間後と同じ表示）。
+         終わった後の表示は URL に ?preview=after を付けると今すぐ確かめられる（CAMPAIGN.md） -->
     <script>
       (function (root) {
         var end = Date.parse(root.getAttribute('data-xmas-end') || '');
-        var after = /[?&]preview=after(&|#|$)/.test(window.location.search) || isNaN(end) || Date.now() >= end;
-        root.className += after ? ' is-after-xmas' : ' is-xmas';
+        var preview = /[?&]preview=after(&|#|$)/.test(window.location.search);
+        function apply() {
+          var after = preview || isNaN(end) || Date.now() >= end;
+          root.classList.remove(after ? 'is-xmas' : 'is-after-xmas');
+          root.classList.add(after ? 'is-after-xmas' : 'is-xmas');
+          return after;
+        }
+        /* 期限までは、長くても1時間ごとに確かめる（期限の時刻になったら、その場で切り替わる） */
+        (function tick() { if (!apply()) { setTimeout(tick, Math.min(end - Date.now() + 50, 3600000)); } })();
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) { apply(); } });
+        window.addEventListener('pageshow', apply);
       })(document.documentElement);
     </script>
 

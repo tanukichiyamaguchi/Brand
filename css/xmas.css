@@ -5,17 +5,18 @@
    キャンペーンが終わったら、このファイルと index.html の該当部分を CAMPAIGN.md の手順で取り除く。
    ===================================================== */
 
-/* ---------- 表示の切り替え ---------- */
-/* 期間中だけ出すもの（クリスマスの帯・枠）。JavaScript が動かない時も出さない */
+/* ---------- 表示の切り替え ----------
+   is-xmas が付いている時（期間中）だけ、期間限定のものを出す。JavaScript が動かず期間を判定できない時は、
+   期間後と同じ表示にする（終わった価格を出さないため） */
+/* 期間中だけ出すもの（クリスマスの帯・枠） */
 html:not(.is-xmas) .xmas-on { display: none !important; }
-/* 12/31 で終わる初回価格。期間後は出さない */
-html.is-after-xmas .xmas-until { display: none !important; }
-/* 期間後だけ出すもの（初回クーポンはホットペッパーで確かめてもらう案内） */
-html:not(.is-after-xmas) .xmas-after { display: none !important; }
-/* ファーストビューの「初めての方限定クーポン」（平日の価格と書いてあり、12/31 で終わる価格）。
-   期間中は下のクリスマスの枠に任せ、期間後は出さない */
-html.is-xmas .fv .offer,
-html.is-after-xmas .fv .offer { display: none !important; }
+/* 12/31 で終わる初回価格。期間中だけ出す */
+html:not(.is-xmas) .xmas-until { display: none !important; }
+/* 期間中は出さないもの（初回クーポンはホットペッパーで確かめてもらう案内）。期間後と、JavaScript が動かない時に出る */
+html.is-xmas .xmas-after { display: none !important; }
+/* ファーストビューの「初めての方限定クーポン」（平日の価格と書いてあり、12/31 で終わる価格）は、いつも出さない。
+   期間中は下のクリスマスの枠に任せる。1月に価格を直してからこのファイルを消すと、また出る（CAMPAIGN.md） */
+.fv .offer { display: none !important; }
 
 /* ---------- 色と雪 ---------- */
 :root {
