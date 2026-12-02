@@ -64,9 +64,9 @@ const SECTIONS = [
     ['.foot', '19 フッター']
 ];
 const LABELS = SECTIONS.map(s => s[1]);
-const PLACES = ['下部固定ボタン', '目次シート', 'PC左パネル', 'PC目次', 'ヘッダー', 'スキップリンク'];
+const PLACES = ['下部固定ボタン', '目次シート', 'PC左パネル', 'PC目次', '離脱バナー', 'ヘッダー', 'スキップリンク'];
 /* js/measure.js が送るイベント。すべて GA4 だけに送る */
-const MEASURE_EVENTS = ['scroll_depth', 'section_view', 'cta_click', 'lp_nav', 'index_open', 'faq_open'];
+const MEASURE_EVENTS = ['scroll_depth', 'section_view', 'cta_click', 'lp_nav', 'index_open', 'faq_open', 'exit_banner_view', 'exit_banner_close'];
 const GA4_ID = 'G-29VF3FWBLH';
 /* Meta ピクセル：データセット「ケイト広告」と、Lead に付ける値 */
 const META_PIXEL_ID = '2010357583154509';

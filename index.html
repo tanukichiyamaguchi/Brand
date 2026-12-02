@@ -125,6 +125,8 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/lp.css">
+    <!-- 離脱バナー（js/exit.js） -->
+    <link rel="stylesheet" href="css/exit.css">
     <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く） -->
     <link rel="stylesheet" href="css/xmas.css">
 
@@ -1143,6 +1145,22 @@
   </a>
 </div>
 
+<!-- 離脱バナー（js/exit.js が出す）：離脱しそうな人に LINE の友だち追加をすすめる。1回の訪問で1度だけ。
+     パソコンはマウスがページの上端から出た時、スマホは指で上へ素早く戻した時。「戻る」ボタンの引き止めは使わない -->
+<div class="exit" id="exitBanner" role="dialog" aria-modal="false" aria-labelledby="exitTtl" hidden>
+  <div class="exit__card">
+    <button class="exit__close" type="button" data-exit-close aria-label="閉じる"><span></span><span></span></button>
+    <p class="exit__lead">お帰りの前に</p>
+    <p class="exit__ttl" id="exitTtl">LINEで、気軽に<br>ご相談ください</p>
+    <p class="exit__txt js-phrase">ご予約やご相談は、LINEでも承っています。</p>
+    <a class="btn btn--line exit__line" href="https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg" target="_blank" rel="noopener">
+      <span class="btn__txt"><small>限定特典あり</small>LINEで相談する</span>
+      <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+    </a>
+    <a class="exit__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約（ホットペッパー）<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+  </div>
+</div>
+
 <!-- 目次シート（スマホ・タブレット） -->
 <div class="isheet" id="indexSheet" hidden>
   <div class="isheet__panel" role="dialog" aria-modal="true" aria-label="目次">
@@ -1165,5 +1183,6 @@
 <script defer src="js/typeset.js"></script>
 <script defer src="js/lp.js"></script>
 <script defer src="js/measure.js"></script>
+<script defer src="js/exit.js"></script>
 </body>
 </html>

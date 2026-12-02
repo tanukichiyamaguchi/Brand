@@ -44,6 +44,7 @@ LP（`index.html`）に、期間中だけクリスマスキャンペーンを表
 | `.xmas-until` | 期間後は隠す（メニュー「初めての方限定」の 12/31 までの価格） |
 | `.xmas-after` | 期間後だけ表示（「クーポンの内容と料金は、ホットペッパーでご確認ください」） |
 | ファーストビューの `.offer` | 「平日限定」と書いてあり、12/31 で終わる価格なので、期間中も期間後も隠す |
+| 離脱バナー（`js/exit.js`・`css/exit.css`） | キャンペーンとは別に、ずっと使う。期間中だけ、赤いリボンの縁と「Merry Christmas」の飾りが付く（`css/xmas.css` の最後） |
 
 - 判定には、ページを見ている人の**端末の時計**を使います（GitHub Pages では、サーバー側で切り替えられないため）。端末の時計が大きくずれている人には、ずれた時刻で切り替わります
 - JavaScript が動かない環境では、クリスマスの表示は出ず、以前の表示のままになります
@@ -73,7 +74,7 @@ https://katestagelash.jp/Brand/?preview=after
    - `<head>` の判定スクリプト、`css/xmas.css` の読み込み、`<html>` の `data-xmas-end` を消す
    - ファーストビューの「初めての方限定クーポン」（`.offer`）を新しい価格に直す
    - メニュー「初めての方限定」の `.xmas-until` の2つを新しい価格に直して `xmas-until` を外し、`.xmas-after` の案内を消す
-3. `css/xmas.css` を消す
+3. `css/xmas.css` を消す（離脱バナーは残り、クリスマスの飾りのない見た目に戻る）
 4. `js/measure.js` と `tools/check-tags.js` の `#xmas` の行、`tools/check-layout.js` の `CAMPAIGN` の除外、`tools/check-campaign.js` を消す
 5. `bash tools/build-fonts.sh` で見出し書体のサブセットを作り直す（任意。使わなくなった文字が減る）
 6. 検査を実行する: `node tools/check-layout.js`、`node tools/check-tags.js`、`node tools/check-seo.js`

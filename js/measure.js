@@ -29,6 +29,8 @@
  *   line_click      … LINE のボタンが押された時（同上）
  *   menu_view       … 「13 メニュー・料金」を見た時（section_view と同じ数え方で一度だけ）
  *
+ * 離脱バナーのイベント（exit_banner_view・exit_banner_close）は js/exit.js が送る。バナーの中のボタンは、ここで cta_click として数える。
+ *
  * 計測がうまく動かなくても、ページの表示と操作には影響させない（送信はすべて try で包む）。
  */
 (function () {
@@ -65,6 +67,7 @@
         ['#indexSheet', '目次シート'],
         ['.side--l', 'PC左パネル'],
         ['.side--r', 'PC目次'],
+        ['#exitBanner', '離脱バナー'],   /* js/exit.js が出す。表示・閉じたイベントは exit.js が送る */
         ['.hd', 'ヘッダー'],
         ['.skip', 'スキップリンク']
     ];
