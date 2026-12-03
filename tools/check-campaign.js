@@ -7,6 +7,10 @@
  *     終わった直後（1/1 0:00）・期間中に ?preview=after … クリスマスの帯と枠、終わった価格が一つも見えない。
  *                                                          初回クーポンはホットペッパーで確かめる案内が見えている
  *     ファーストビューの通常の「初めての方限定クーポン」（平日の価格の書き方）は、どの時刻でも見えない
+ *     JavaScript が動かない時 … 期間を判定できないので、期間後と同じ表示（終わった価格を一つも出さない）
+ *   開いたままの切り替え（再読み込みしなくても、期間後の表示に変わること）
+ *     12/31 23:59:50 に開いたまま、1/1 0:00 を迎えた時
+ *     期間中（12/28）に開いたタブへ、期限の後（1/5）に戻った時（タブの切り替え＝visibilitychange、「戻る」＝pageshow）
  *   書いてある数字が正しいこと
  *     初回価格: 割引率 =「1 − キャンペーン価格 ÷ 通常価格」の小数点以下切り捨て（実際より大きく見せない）。「※土日祝は＋500円」が付いている
  *     店販    : 10%OFF の価格 = 通常価格 × 0.9（1円単位でちょうど割り切れる）。「3点以上のご購入で1,500円OFF」がある
@@ -34,7 +38,8 @@ const CASES = [
     { name: '期間中（12/15 12:00）', time: jst('2026-12-15T12:00:00'), query: '', on: true },
     { name: '終わる直前（12/31 23:59:59）', time: jst('2026-12-31T23:59:59'), query: '', on: true },
     { name: '終わった直後（1/1 0:00）', time: jst('2027-01-01T00:00:00'), query: '', on: false },
-    { name: '期間中に ?preview=after', time: jst('2026-12-15T12:00:00'), query: '?preview=after', on: false }
+    { name: '期間中に ?preview=after', time: jst('2026-12-15T12:00:00'), query: '?preview=after', on: false },
+    { name: 'JavaScript が動かない時', time: null, query: '', on: false, noJs: true }
 ];
 /* 期間後は、ページのどこにも見えてはいけない文字（終わった価格と、キャンペーンの言葉）。
    ¥9,900 はハリウッドブロウリフトの通常料金と同じ額なので入れない */
@@ -147,17 +152,20 @@ function layout() {
     }
 
     for (const c of CASES) {
-        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-        await ctx.clock.setFixedTime(c.time);
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: !c.noJs });
+        if (c.time) { await ctx.clock.setFixedTime(c.time); }
         await ctx.route(u => !u.href.startsWith(base), r => r.abort());
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
         await page.goto(base + 'index.html' + c.query, { waitUntil: 'load' });
-        const d = await page.evaluate(collect);
+        const d = await page.evaluate(collect);   /* JavaScript を止めたページでも、検査の側からは読める */
         const want = c.on ? 'is-xmas' : 'is-after-xmas';
         console.log(c.name + ': html=' + (d.cls.match(/is-(after-)?xmas/) || ['なし'])[0] + '  帯=' + d.bar + '  枠=' + d.xmas + '  12/31までの初回価格=' + d.until + '  期間後の案内=' + d.after + '  通常のクーポン欄=' + d.fvOffer);
-        if (!d.cls.split(/\s+/).includes(want)) { ng(c.name + ': html に ' + want + ' が付いていない（' + d.cls + '）'); }
+        if (c.noJs) {
+            /* JavaScript が本当に止まっていること（止まっていないと、この場合を確かめたことにならない） */
+            if (/\bis-(after-)?xmas\b/.test(d.cls)) { ng(c.name + ': JavaScript が動いている（html に ' + d.cls + '）'); }
+        } else if (!d.cls.split(/\s+/).includes(want)) { ng(c.name + ': html に ' + want + ' が付いていない（' + d.cls + '）'); }
         if (d.bar !== c.on || d.xmas !== c.on) { ng(c.name + ': クリスマスの帯・枠の表示が違う（帯 ' + d.bar + ' / 枠 ' + d.xmas + '）'); }
         if (d.until !== c.on || d.after === c.on) { ng(c.name + ': 初めての方限定メニューの表示が違う（12/31までの価格 ' + d.until + ' / 期間後の案内 ' + d.after + '）'); }
         if (d.fvOffer) { ng(c.name + ': ファーストビューの通常の「初めての方限定クーポン」（平日の価格）が見えている'); }
@@ -193,6 +201,50 @@ function layout() {
             if (left.length) { ng(c.name + ': 期間後なのに見えている: ' + left.join('、')); }
         }
         errors.forEach(e => ng(c.name + ': JSエラー: ' + e));
+        await ctx.close();
+    }
+
+    /* 開いたままの切り替え：期間中の表示だったページが、再読み込みしなくても期間後の表示に変わる */
+    const flip = (name, before, after) => {
+        const st = d => 'html=' + (d.cls.match(/is-(after-)?xmas/) || ['なし'])[0] + ' 帯=' + d.bar + ' 枠=' + d.xmas + ' 12/31までの価格=' + d.until + ' 期間後の案内=' + d.after;
+        console.log(name + ':  前 ' + st(before) + '  →  後 ' + st(after));
+        if (!before.cls.split(/\s+/).includes('is-xmas') || !before.bar || !before.until) { ng(name + ': 切り替わる前が期間中の表示になっていない'); }
+        const cls = after.cls.split(/\s+/);
+        if (!cls.includes('is-after-xmas') || cls.includes('is-xmas')) { ng(name + ': 期間後に切り替わらない（' + after.cls + '）'); }
+        if (after.bar || after.xmas || after.until || !after.after) { ng(name + ': 期間後の表示になっていない（帯 ' + after.bar + ' / 枠 ' + after.xmas + ' / 12/31までの価格 ' + after.until + ' / 期間後の案内 ' + after.after + '）'); }
+        const left = GONE.filter(w => after.visible.includes(w));
+        if (left.length) { ng(name + ': 期間後なのに見えている: ' + left.join('、')); }
+    };
+    const openAt = async time => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await ctx.clock.install({ time });
+        await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+        await page.goto(base + 'index.html', { waitUntil: 'load' });
+        return { ctx, page, errors };
+    };
+    {
+        const name = '開いたまま 1/1 0:00 を迎えた時（12/31 23:59:50 に開き、15 秒後）';
+        const { ctx, page, errors } = await openAt(jst('2026-12-31T23:59:50'));
+        const before = await page.evaluate(collect);
+        await page.clock.runFor(15000);
+        flip(name, before, await page.evaluate(collect));
+        errors.forEach(e => ng(name + ': JSエラー: ' + e));
+        await ctx.close();
+    }
+    for (const how of ['visibilitychange', 'pageshow']) {
+        const name = '12/28 に開いたタブへ 1/5 に戻った時（' + how + '）';
+        const { ctx, page, errors } = await openAt(jst('2026-12-28T12:00:00'));
+        const before = await page.evaluate(collect);
+        await page.clock.setSystemTime(jst('2027-01-05T10:00:00'));   /* 時計だけ進める（予約した処理は動かさない） */
+        await page.evaluate(h => {
+            if (h === 'pageshow') { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }
+            else { document.dispatchEvent(new Event('visibilitychange')); }
+        }, how);
+        flip(name, before, await page.evaluate(collect));
+        errors.forEach(e => ng(name + ': JSエラー: ' + e));
         await ctx.close();
     }
 

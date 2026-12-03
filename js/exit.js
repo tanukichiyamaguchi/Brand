@@ -9,6 +9,8 @@
  *                                       離脱しない人にも出ることがある）
  *   出さないとき … この訪問ですでに出した／ホットペッパー・LINE のボタンを押した／目次シートや写真の拡大を開いている／
  *                  目次などのページ内リンクで移動している最中（指で戻したのではないため）
+ *   フォーカス … 出した時はバナー（role="dialog"、tabindex="-1"）へ移し、読み上げソフトにバナーが出たことを伝える。
+ *                閉じた時は、出す前の場所へ戻す。どちらもページは動かさない（preventScroll）
  *
  * ブラウザの「戻る」を押した時に引き止める方法（履歴の書き換え）は使わない。
  * Google 広告のポリシー（遷移先の利便性）と、Google 検索のスパムポリシー（back button hijacking）に反するため。
@@ -45,6 +47,7 @@
     var navUntil = 0;
     var lastTouch = -Infinity;
     var memo = null;
+    var lastFocus = null;        /* 出す前にフォーカスがあった場所（閉じた時に戻す） */
 
     function read() {
         try { return window.sessionStorage.getItem(KEY) || memo; } catch (err) { return memo; }
@@ -76,21 +79,35 @@
         return !!((sheet && !sheet.hidden) || (zoom && !zoom.hidden));
     }
 
+    /* ページを動かさずにフォーカスを移す */
+    function focusTo(el) {
+        try { el.focus({ preventScroll: true }); } catch (err) { /* フォーカスできなくても、ページには影響させない */ }
+    }
+
     function open(trigger) {
         if (settled || read() || busy()) { return; }
         settled = true;
         write('shown');
+        lastFocus = doc.activeElement;
         banner.hidden = false;
         void banner.offsetWidth;   /* 下からせり上がる動きのため、表示してから印を付ける */
         banner.classList.add('is-open');
+        focusTo(banner);           /* 読み上げソフトに、バナーが出たことを伝える。Tab で中のボタンへ進める */
         send('exit_banner_view', { exit_trigger: trigger });
         clarity('event', 'exit_banner_view');
         clarity('set', 'exit_banner', trigger);
     }
     function close(method) {
         if (banner.hidden) { return; }
+        var inside = banner.contains(doc.activeElement);
         banner.classList.remove('is-open');
         setTimeout(function () { banner.hidden = true; }, reduced() ? 0 : 450);
+        /* フォーカスがバナーの中にあれば、出す前の場所へ戻す。元がページ全体だった時は、フォーカスを外すだけ */
+        if (inside) {
+            if (lastFocus && lastFocus !== doc.body && doc.documentElement.contains(lastFocus)) { focusTo(lastFocus); }
+            else if (doc.activeElement && doc.activeElement.blur) { doc.activeElement.blur(); }
+        }
+        lastFocus = null;
         if (method) { send('exit_banner_close', { close_method: method }); }
     }
 

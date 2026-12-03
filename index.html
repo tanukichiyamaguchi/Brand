@@ -102,12 +102,23 @@
     </script>
 
     <!-- クリスマスキャンペーン：html の data-xmas-end（2027年1月1日 0:00 日本時間）より前は is-xmas、過ぎたら is-after-xmas を付ける。
-         表示の切り替えは css/xmas.css。終わった後の表示は URL に ?preview=after を付けると今すぐ確かめられる（CAMPAIGN.md） -->
+         開いたまま期限を過ぎた時と、タブに戻った時（「戻る」で表示し直した時を含む）にも判定し直す。
+         表示の切り替えは css/xmas.css（JavaScript が動かない時は期間後と同じ表示）。
+         終わった後の表示は URL に ?preview=after を付けると今すぐ確かめられる（CAMPAIGN.md） -->
     <script>
       (function (root) {
         var end = Date.parse(root.getAttribute('data-xmas-end') || '');
-        var after = /[?&]preview=after(&|#|$)/.test(window.location.search) || isNaN(end) || Date.now() >= end;
-        root.className += after ? ' is-after-xmas' : ' is-xmas';
+        var preview = /[?&]preview=after(&|#|$)/.test(window.location.search);
+        function apply() {
+          var after = preview || isNaN(end) || Date.now() >= end;
+          root.classList.remove(after ? 'is-xmas' : 'is-after-xmas');
+          root.classList.add(after ? 'is-after-xmas' : 'is-xmas');
+          return after;
+        }
+        /* 期限までは、長くても1時間ごとに確かめる（期限の時刻になったら、その場で切り替わる） */
+        (function tick() { if (!apply()) { setTimeout(tick, Math.min(end - Date.now() + 50, 3600000)); } })();
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) { apply(); } });
+        window.addEventListener('pageshow', apply);
       })(document.documentElement);
     </script>
 
@@ -1147,12 +1158,14 @@
 
 <!-- 離脱バナー（js/exit.js が出す）：離脱しそうな人に LINE の友だち追加をすすめる。1回の訪問で1度だけ。
      パソコンはマウスがページの上端から出た時、スマホは指で上へ素早く戻した時。「戻る」ボタンの引き止めは使わない -->
-<div class="exit" id="exitBanner" role="dialog" aria-modal="false" aria-labelledby="exitTtl" hidden>
+<div class="exit" id="exitBanner" role="dialog" aria-modal="false" aria-labelledby="exitTtl" tabindex="-1" hidden>
   <div class="exit__card">
     <button class="exit__close" type="button" data-exit-close aria-label="閉じる"><span></span><span></span></button>
     <p class="exit__lead">お帰りの前に</p>
-    <p class="exit__ttl" id="exitTtl">LINEで、気軽に<br>ご相談ください</p>
-    <p class="exit__txt js-phrase">ご予約やご相談は、LINEでも承っています。</p>
+    <!-- 見出しで、LINE 登録者限定の特典があることを伝える。特典の中身（次回も初回価格など）と条件は、
+         LINE のあいさつ（新しく友だち追加した人に届く）で案内しているので、ここには書かない -->
+    <p class="exit__ttl" id="exitTtl">LINE登録者限定の<br>特典があります</p>
+    <p class="exit__txt js-phrase">特典の内容と条件は、LINEでご案内しています。<br>ご予約やご相談も承っています。</p>
     <a class="btn btn--line exit__line" href="https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg" target="_blank" rel="noopener">
       <span class="btn__txt"><small>登録者限定の特別優待あり</small>LINEで相談する</span>
       <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
