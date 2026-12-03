@@ -78,6 +78,14 @@ html.is-xmas .xmas-after { display: none !important; }
     .xbar__jp { font-size: 12.5px; letter-spacing: .01em; gap: 0 5px; }
     .xbar__jp small { font-size: 11px; letter-spacing: 0; }
 }
+/* スマホ：ファーストビューを最初の画面に収めるため（css/lp.css の「スマホ：ファーストビュー」）、帯を低くする。
+   帯の高さ 40px ＋ 下の余白 8px を --fv-xb で写真の高さの計算に伝える。このファイルを消すと --fv-xb は 0 に戻る */
+@media (max-width: 480px) {
+    .xbar { min-height: 0; height: 40px; margin-bottom: 8px; padding: 0 40px 0 14px; align-content: center; }
+    .xbar__en { font-size: 12.5px; line-height: 1.1; }
+    .xbar__jp { line-height: 1.3; }
+    html.is-xmas .fv { --fv-xb: 48px; }
+}
 
 /* ファーストビューの写真に、ゆっくり降る雪 */
 html.is-xmas .fv__stage::after {

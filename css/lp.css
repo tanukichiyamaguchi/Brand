@@ -498,6 +498,63 @@ button { font: inherit; color: inherit; }
     .offer__list b { font-size: 23px; }
 }
 
+/* ---------- スマホ：ファーストビューを、開いた時の最初の画面に収める ----------
+   ヘッダーから、予約ボタンの下の「当日予約OK」までが、開いた時の画面の高さ
+   （アドレスバーなどが出ている時の高さ＝100svh）に入るようにする。タブレット・パソコン（幅 481px 以上）は上の指定のまま。
+   ・流れるタグの帯、カードの下のロゴの帯、ボタンの下の案内の2行目（空席は〜）は出さない（オーナーの決定。
+     ロゴはヘッダーとページの最後にもある）
+   ・見出し・ラベル帯・デザインノートを少し小さくし、余白を詰める
+   ・写真の高さは「画面の高さ − 写真以外の高さ（--fv-rest）」。本来の高さ（横幅 × 2/3）より高くせず、
+     140px より低くもしない（画面がとても低い機種では、下の方が画面からはみ出す）。
+     写真は上下を切り、目元（写真の高さの 58.6% の所。リングと、瞼が開く演出の中心）の位置を保つ
+   --fv-rest は、ここで決めた文字の大きさ・行の高さ・余白を足したもの。どれかを変えたら --fv-rest も直し、
+   node tools/check-fv.js で確かめる */
+@media (max-width: 480px) {
+    .tags, .fv .band, .fv .assure__more { display: none; }
+    .fv {
+        --fv-hd: 72px;                          /* ヘッダー（.hd の上の余白 12px ＋ バー 60px） */
+        --fv-xb: 0px;                           /* クリスマスの帯と、その下の余白（期間中だけ css/xmas.css が入れる） */
+        --fv-f0: clamp(11px, 3.2vw, 14px);      /* 見出しの上の一文 */
+        --fv-f1: clamp(19px, 5.8vw, 28px);      /* 眉毛とまつ毛で、 */
+        --fv-f2: clamp(46px, 14.4vw, 70px);     /* 目元が */
+        --fv-f3: clamp(30px, 9.6vw, 46px);      /* 変わる。 */
+        --fv-fb: clamp(15px, 4.4vw, 21px);      /* ラベル帯 */
+        --fv-rest: calc(
+            var(--fv-hd) + 10px + var(--fv-xb)                                    /* ヘッダー、その下の余白、クリスマスの帯 */
+            + 1px + 16px + var(--fv-f0) * 1.6 + 4px                              /* カードの枠、上の余白、上の一文 */
+            + var(--fv-f1) * 1.32 + var(--fv-f2) * 1.28 + var(--fv-f3) * 1.32   /* 見出し3行（行の高さ ＋ 上下の .09em） */
+            + 2px                                                                /* 写真の上の余白 */
+            + var(--fv-fb) * 2.7 + 36px - 34px                                  /* ラベル帯2本（写真に 34px 重ねる） */
+            + 12px + 1px                                                         /* カードの下の余白と枠 */
+            + 12px + 68px                                                        /* 予約ボタン */
+            + 6px + 18px                                                         /* 当日予約OK */
+            + 6px);                                                              /* 画面の下の端との間 */
+        padding-top: 10px; padding-bottom: 24px;
+    }
+    .fv__card { padding-bottom: 12px; }
+    .fv__top { padding: 16px 18px 0; }
+    .fv__lead { margin-bottom: 4px; font-size: var(--fv-f0); line-height: 1.6; }
+    .fv__h1 .l1 { font-size: var(--fv-f1); }
+    .fv__h1 .l2 { font-size: var(--fv-f2); }
+    .fv__h1 .l3 { font-size: var(--fv-f3); }
+    .fv .note { left: 10px; top: 10px; width: 152px; padding: 6px 10px 7px; border-radius: 10px; font-size: 11px; line-height: 1.6; }
+    .fv .note__hd { margin-bottom: 1px; font-size: 10px; }
+    .fv__label { margin-top: -34px; gap: 6px; }
+    .fv__label .bar { font-size: var(--fv-fb); }
+    .fv .btns { margin-top: 12px; }
+    .fv .assure { margin-top: 6px; font-size: 12.5px; line-height: 18px; }
+}
+@media (max-width: 350px) { .fv { --fv-hd: 68px; } }   /* ヘッダーのバーが 56px になる幅 */
+/* 写真の高さを画面に合わせる。コンテナクエリの単位（cqw）か svh が使えないブラウザでは、写真は本来の 3:2 のまま */
+@supports (container-type: inline-size) and (height: 100svh) {
+    @media (max-width: 480px) {
+        .fv__card { container-type: inline-size; }   /* 100cqw ＝ カードの内側の幅 ＝ 写真の幅 */
+        .fv__stage { aspect-ratio: auto; height: clamp(140px, calc(100svh - var(--fv-rest)), calc(100cqw * 2 / 3)); }
+        /* 写真とリングは本来の 3:2 のまま。写真の 58.6% の所を枠の 58.6% の所に合わせ、枠からはみ出した上下を切る */
+        .fv__kb { bottom: auto; height: calc(100cqw * 2 / 3); top: calc((100% - 100cqw * 2 / 3) * .586); }
+    }
+}
+
 /* ---------- ティッカー ---------- */
 .ticker {
     background: var(--ink) var(--mb) center / 520px;

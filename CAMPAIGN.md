@@ -39,7 +39,7 @@ LP（`index.html`）に、期間中だけクリスマスキャンペーンを表
 |---|---|
 | `index.html` の `<html data-xmas-end="2027-01-01T00:00:00+09:00">` | 終わる時刻。表示の切り替えと検査は、すべてこの値を使う |
 | `index.html` の `<head>` の短いスクリプト | この時刻より前なら `html` に `is-xmas`、過ぎたら `is-after-xmas` を付ける（描画の前に付けるので、ちらつかない）。開いたまま期限を過ぎた時と、タブに戻った時（「戻る」で表示し直した時を含む）にも判定し直す |
-| `css/xmas.css` | 表示の切り替えと、クリスマスの見た目 |
+| `css/xmas.css` | 表示の切り替えと、クリスマスの見た目。スマホでは、ファーストビューを最初の画面に収めるため帯 `.xbar` を低くし、その高さを `--fv-xb` で写真の高さの計算に伝えている（`css/lp.css` の「スマホ：ファーストビュー」） |
 | `.xmas-on` | 期間中だけ表示（ファーストビュー上の帯 `.xbar`、キャンペーンの枠 `#xmas`） |
 | `.xmas-until` | 期間中だけ表示（メニュー「初めての方限定」の 12/31 までの価格） |
 | `.xmas-after` | 期間中は隠す（「クーポンの内容と料金は、ホットペッパーでご確認ください」）。期間後と、JavaScript が動かない時に表示 |
@@ -76,9 +76,10 @@ https://katestagelash.jp/Brand/?preview=after
    - ファーストビューの「初めての方限定クーポン」（`.offer`）を新しい価格に直す
    - メニュー「初めての方限定」の `.xmas-until` の2つを新しい価格に直して `xmas-until` を外し、`.xmas-after` の案内を消す
 3. `css/xmas.css` を消す（離脱バナーは残り、クリスマスの飾りのない見た目に戻る）。ファーストビューの `.offer` はこのファイルで隠しているので、消すとまた表示される（2 で先に新しい価格に直しておく）
-4. `js/measure.js` と `tools/check-tags.js` の `#xmas` の行、`tools/check-layout.js` の `CAMPAIGN` の除外、`tools/check-campaign.js` を消す
+   - スマホでは、ファーストビューが最初の画面に収まるように写真の高さを計算している（`css/lp.css` の「スマホ：ファーストビュー」の `--fv-rest`）。`.offer` がまた表示されると、その高さの分だけ収まらなくなる（`node tools/check-fv.js` が知らせる）。スマホで `.offer` をどう見せるか（出さない・小さくする・写真をさらに低くする など）を、その時に決める
+4. `js/measure.js` と `tools/check-tags.js` の `#xmas` の行、`tools/check-layout.js` の `CAMPAIGN` の除外、`tools/check-fv.js` の `TIMES` の「期間中」、`tools/check-campaign.js` を消す
 5. `bash tools/build-fonts.sh` で見出し書体のサブセットを作り直す（任意。使わなくなった文字が減る）
-6. 検査を実行する: `node tools/check-layout.js`、`node tools/check-tags.js`、`node tools/check-seo.js`
+6. 検査を実行する: `node tools/check-layout.js`、`node tools/check-fv.js`、`node tools/check-tags.js`、`node tools/check-seo.js`
 
 ## 検査
 
@@ -92,4 +93,10 @@ node tools/check-campaign.js
 
 ```
 LP_QUERY='?preview=after' node tools/check-layout.js
+```
+
+スマホで、ファーストビューが開いた時の最初の画面に収まっているかは、次で確かめます。期間中（12/15）と期間後（1/5）の両方の時刻で開いて確かめます（期間中は、クリスマスの帯の分だけ写真が低くなります）。
+
+```
+node tools/check-fv.js
 ```
