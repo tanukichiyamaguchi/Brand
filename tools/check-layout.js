@@ -69,6 +69,8 @@ function inspect() {
         const el = t.parentElement;
         if (!el || el.closest('.sr, .skip, [hidden], script, style, .isheet') || el.matches('[data-type-done]') || campaignHidden(el)) { continue; }
         if (el.closest('.band') && window.innerWidth < 360) { continue; }   /* 狭い画面では意図的に隠している */
+        /* スマホでは、ファーストビューを最初の画面に収めるため意図的に隠している（css/lp.css。tools/check-fv.js で確かめる） */
+        if (el.closest('.tags, .fv .band, .fv .assure__more') && window.innerWidth <= 480) { continue; }
         let opacity = 1; let visible = true; let node = el;
         while (node && node !== document.body) {
             const cs = getComputedStyle(node);
