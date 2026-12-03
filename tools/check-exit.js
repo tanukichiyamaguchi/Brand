@@ -2,7 +2,7 @@
 /**
  * 離脱バナー（js/exit.js）の検査。ブラウザの時計を止めたり進めたりしながらページを開き、次を確かめる。
  * 問題が1件でもあれば終了コード1で終わる。
- *   スマホ（指で操作する端末・390px と 320px）
+ *   スマホ（指で操作する端末・390px・360px・320px。360×740 は本文が3行になり、カードが画面に対していちばん高くなる幅）
  *     - 開いて 15 秒たつ前は、指で上へ素早く戻しても出ない（開いた直後と、15 秒の手前の 14 秒の時点で確かめる）
  *     - 指を使わない移動（ページ内リンク・プログラムでのスクロール）では出ない。ページ内リンクを押した直後も出ない
  *     - 15 秒たった後、指で上へ素早く戻すと出る（GA4 に exit_banner_view・exit_trigger=scroll_up、Clarity にイベントとタグ）
@@ -134,7 +134,7 @@ const layout = page => page.evaluate(() => {
     }
 
     /* スマホ：出る条件・出ない条件・閉じ方・見た目 */
-    for (const [W, H] of [[390, 844], [320, 568]]) {
+    for (const [W, H] of [[390, 844], [360, 740], [320, 568]]) {
         const { ctx, page, errors } = await open(browser, base, { width: W, height: H, mobile: true, time: IN_XMAS });
         const tag = 'スマホ ' + W + 'px: ';
         await fling(page);
