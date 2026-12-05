@@ -482,6 +482,15 @@ button { font: inherit; color: inherit; }
 @media (max-width: 359px) { .band small { display: none; } }
 .fv .btns { margin-top: 22px; padding-inline: 4px; }
 .assure { margin-top: 12px; text-align: center; font-size: 13.5px; letter-spacing: .04em; color: var(--mute); }
+/* 「女性専用」の印（オーナーの決定。お客様もスタッフも女性だけ）。予約ボタンのすぐ下で、安心して予約できることを伝える。
+   印の高さは行の高さより低くし、行の高さを変えない（スマホでは、この行までが最初の画面に入る。下の --fv-rest と tools/check-fv.js）。
+   文字は「女性専用・当日予約OK」のまま（読み上げ・文字のコピーでも同じ） */
+.assure__only {
+    display: inline-block; vertical-align: .1em; margin-right: .15em;
+    padding: 0 .7em 0 .8em; border-radius: 99px;
+    background: var(--rose-d); color: #fff;
+    font-size: .84em; font-weight: 700; letter-spacing: .1em; line-height: 1.55; white-space: nowrap;
+}
 
 /* 初めての方限定クーポンの価格（予約ボタンの下）。広告に出している初回価格を、開いてすぐ確認できるようにする */
 .offer { margin: 14px 4px 0; padding: 11px 10px 10px; border: 1px solid var(--hair-2); border-radius: 12px; background: rgba(255, 255, 255, .72); text-align: center; }
@@ -499,7 +508,7 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- スマホ：ファーストビューを、開いた時の最初の画面に収める ----------
-   ヘッダーから、予約ボタンの下の「当日予約OK」までが、開いた時の画面の高さ
+   ヘッダーから、予約ボタンの下の「女性専用・当日予約OK」までが、開いた時の画面の高さ
    （アドレスバーなどが出ている時の高さ＝100svh）に入るようにする。タブレット・パソコン（幅 481px 以上）は上の指定のまま。
    ・流れるタグの帯、カードの下のロゴの帯、ボタンの下の案内の2行目（空席は〜）は出さない（オーナーの決定。
      ロゴはヘッダーとページの最後にもある）
@@ -527,7 +536,7 @@ button { font: inherit; color: inherit; }
             + var(--fv-fb) * 2.7 + 36px - 34px                                  /* ラベル帯2本（写真に 34px 重ねる） */
             + 12px + 1px                                                         /* カードの下の余白と枠 */
             + 12px + 68px                                                        /* 予約ボタン */
-            + 6px + 18px                                                         /* 当日予約OK */
+            + 6px + 18px                                                         /* 女性専用・当日予約OK（印は行の高さを変えない） */
             + 6px);                                                              /* 画面の下の端との間 */
         padding-top: 10px; padding-bottom: 24px;
     }

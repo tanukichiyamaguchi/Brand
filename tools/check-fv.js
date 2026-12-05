@@ -3,14 +3,15 @@
  * ファーストビューの検査。スマホで開いた直後の最初の画面に、ファーストビューが収まっているかを確かめる。
  * 問題が1件でもあれば終了コード1で終わる。
  *   スマホ（下の PHONES。Playwright 1.63 の機種データにある「ブラウザで見えている部分」の大きさ）
- *     - 予約ボタンと、その下の「当日予約OK」が、開いた直後の画面の中にあること
+ *     - 予約ボタンと、その下の「女性専用・当日予約OK」が、開いた直後の画面の中にあること
+ *     - 「女性専用」の印が見えていて、その行の高さが 18px のままであること（css/lp.css の --fv-rest の前提）
  *     - 写真の高さが 140px 以上、本来の高さ（横幅 × 2/3）以下であること
  *     - 写真とリングは 3:2 のままで、写真の 58.6% の所（目元）が、写真の枠の 58.6% の所にあること
- *     - 流れるタグの帯・カードの下のロゴの帯・「当日予約OK」の下の行（空席は〜）を出していないこと
+ *     - 流れるタグの帯・カードの下のロゴの帯・「女性専用・当日予約OK」の下の行（空席は〜）を出していないこと
  *     - ファーストビューの中身が、ファーストビューの外（次の章）へはみ出していないこと、横スクロールが出ないこと
  *     - デザインノートがラベル帯・クーポンの印に重ならないこと
  *   とても低い画面（SHORT）… 収まらなくてよい。写真が 140px で止まり、中身が次の章へはみ出さないこと
- *   タブレット・パソコン（WIDE）… 今までどおり。タグの帯・ロゴの帯・案内の2行が見えていて、写真が 3:2 であること
+ *   タブレット・パソコン（WIDE）… 今までどおり。タグの帯・ロゴの帯・案内の2行（1行目は「女性専用・当日予約OK」）が見えていて、写真が 3:2 であること
  * どれも、クリスマスキャンペーンの期間中（12/15）と期間後（1/5）の2つの時刻で確かめる（ブラウザの時計を止める）。
  *
  * 実機のブラウザ（Safari・Chrome・アプリの中のブラウザ）では、アドレスバーなどの大きさで、見えている部分の高さが
@@ -51,7 +52,9 @@ function serve() {
     const server = http.createServer((req, res) => {
         const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html';
         const file = path.join(ROOT, rel);
-        if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+        /* リポジトリの外のファイルは返さない（名前がリポジトリと同じ文字で始まる隣のフォルダ、例えば「Brand-private」も外として扱う） */
+        const inside = path.relative(ROOT, file);
+        if (inside === '..' || inside.startsWith('..' + path.sep) || path.isAbsolute(inside) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
         res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
         fs.createReadStream(file).pipe(res);
     });
@@ -75,7 +78,7 @@ function measure() {
         overflowX: document.documentElement.scrollWidth - window.innerWidth,
         xmas: document.documentElement.classList.contains('is-xmas'),
         xbar: shown(q('.fv .xbar')),
-        tags: shown(q('.tags')), band: shown(q('.fv .band')), more: shown(q('.fv .assure__more')),
+        tags: shown(q('.tags')), band: shown(q('.fv .band')), more: shown(q('.fv .assure__more')), only: shown(q('.fv .assure__only')),
         assureText: assure ? assure.innerText.trim() : '',
         assure: shown(assure) ? box(assure) : null,
         btn: box(btn), fv: box(fv), lowest,
@@ -125,16 +128,19 @@ function measure() {
             if (m.errors.length) { ng('JavaScript のエラー ' + m.errors.join(' | ')); }
             if (m.overflowX > 0) { ng('横スクロールが出る（' + m.overflowX + 'px）'); }
             if (m.xmas !== (when === '期間中')) { ng('キャンペーンの表示が時刻と合わない'); }
+            if (!m.only) { ng('「女性専用」の印が見えない'); }
             if (kind === 'wide') {
                 if (!m.tags) { ng('流れるタグの帯が見えない'); }
                 if (!m.band) { ng('カードの下のロゴの帯が見えない'); }
                 if (!m.more || !/空席は/.test(m.assureText)) { ng('ボタンの下の案内の2行目（空席は〜）が見えない'); }
+                if (!m.assureText.startsWith('女性専用・当日予約OK')) { ng('ボタンの下の案内の1行目が「女性専用・当日予約OK」でない（' + JSON.stringify(m.assureText) + '）'); }
                 if (Math.abs(m.stage.height - natural) > 1) { ng('写真が 3:2 でない（' + m.stage.height.toFixed(1) + 'px、本来は ' + natural.toFixed(1) + 'px）'); }
             } else {
                 if (m.tags) { ng('流れるタグの帯が見えている'); }
                 if (m.band) { ng('カードの下のロゴの帯が見えている'); }
-                if (m.more || m.assureText !== '当日予約OK') { ng('ボタンの下の案内が「当日予約OK」だけになっていない（' + JSON.stringify(m.assureText) + '）'); }
-                if (!m.assure) { ng('「当日予約OK」が見えない'); }
+                if (m.more || m.assureText !== '女性専用・当日予約OK') { ng('ボタンの下の案内が「女性専用・当日予約OK」だけになっていない（' + JSON.stringify(m.assureText) + '）'); }
+                if (!m.assure) { ng('「女性専用・当日予約OK」が見えない'); }
+                if (m.assure && Math.abs(m.assure.height - 18) > 0.5) { ng('「女性専用・当日予約OK」の行の高さが 18px でない（' + m.assure.height.toFixed(1) + 'px）'); }
                 if (m.stage.height < MIN_PHOTO - 0.5) { ng('写真が ' + MIN_PHOTO + 'px より低い（' + m.stage.height.toFixed(1) + 'px）'); }
                 if (m.stage.height > natural + 0.5) { ng('写真が本来の高さより高い（' + m.stage.height.toFixed(1) + 'px）'); }
                 if (Math.abs(m.kb.height - m.kb.width * 2 / 3) > 1) { ng('写真とリングが 3:2 でない（' + m.kb.width + '×' + m.kb.height + '）'); }
@@ -142,7 +148,7 @@ function measure() {
                 if (Math.abs(eyeGap) > 1) { ng('目元の位置がずれている（' + eyeGap.toFixed(1) + 'px）'); }
                 if (kind === 'phone') {
                     if (m.btn.bottom > m.vh + 0.5) { ng('予約ボタンが画面の下にはみ出す（' + (m.btn.bottom - m.vh).toFixed(1) + 'px）'); }
-                    if (m.assure && m.assure.bottom > m.vh + 0.5) { ng('「当日予約OK」が画面の下にはみ出す（' + (m.assure.bottom - m.vh).toFixed(1) + 'px）'); }
+                    if (m.assure && m.assure.bottom > m.vh + 0.5) { ng('「女性専用・当日予約OK」が画面の下にはみ出す（' + (m.assure.bottom - m.vh).toFixed(1) + 'px）'); }
                 } else if (Math.abs(m.stage.height - MIN_PHOTO) > 0.5) {
                     ng('低い画面で、写真が ' + MIN_PHOTO + 'px で止まっていない（' + m.stage.height.toFixed(1) + 'px）');
                 }
@@ -154,7 +160,7 @@ function measure() {
             console.log('  ' + pad(name, 24) + String(m.vw).padStart(4) + '×' + String(m.vh).padEnd(5)
                 + ' 写真 ' + m.stage.height.toFixed(0).padStart(3) + 'px'
                 + '  ボタンの下端 ' + m.btn.bottom.toFixed(0).padStart(4)
-                + (kind === 'wide' ? '' : '  当日予約OK の下端 ' + (m.assure ? m.assure.bottom.toFixed(0).padStart(4) : '   -'))
+                + (kind === 'wide' ? '' : '  女性専用・当日予約OK の下端 ' + (m.assure ? m.assure.bottom.toFixed(0).padStart(4) : '   -'))
                 + '  画面の下まで ' + room.toFixed(0) + 'px');
         }
     }
