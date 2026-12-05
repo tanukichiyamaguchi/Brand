@@ -63,6 +63,12 @@ pip install fonttools brotli
 bash tools/build-fonts.sh
 ```
 
+明朝体で表示する字がすべて収録されているかは、次で確かめます（収録されていない字があると NG になり、その字を表示します）。文言を変えた時は、作り直す前と後に実行してください。
+
+```
+node tools/check-fonts.js
+```
+
 ---
 
 ## 写真を撮る・選ぶ時のポイント
