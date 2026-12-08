@@ -11,6 +11,7 @@
  *     - sessionStorage が使えないブラウザでも、エラーにならずに出る
  *     - 出た時に、カードが画面の幅に収まり、高さが画面の 50% 以下（本文を覆いすぎない）、閉じるボタンが 44px 以上、ボタンとリンクの文字がはみ出さない
  *     - 出た時にフォーカスがバナーへ移り、ページが動かない。× で閉じた後、フォーカスがバナーの中に残らず、ページが動かない
+ *     - ブラックフライデー（12/15 まで）は「Black Friday」の飾りが付き、「Merry Christmas」は付かない
  *   パソコン（マウスで操作する端末・1366px）
  *     - 開いて 5 秒たつ前は、マウスが上端から出ても出ない（開いた直後と 4 秒の時点）。5 秒たった後は出る（exit_trigger=mouse_exit）
  *     - 出た時にフォーカスがバナーへ移る
@@ -19,7 +20,7 @@
  *     - Esc で閉じる（close_method=escape）
  *     - キーボードでファーストビューの予約ボタンにいた人が、下まで読んだ所で出た時：フォーカスがバナーへ移り（バナー全体に枠線は出ない）、
  *       Esc で閉じると元のボタンへ戻る。どちらもページは動かない（元のボタンは画面の外のまま）
- *     - クリスマスキャンペーンの期間中は「Merry Christmas」の飾りが付き、期間後は付かない
+ *     - キャンペーンの飾り：クリスマスキャンペーン（12/16〜31）は「Merry Christmas」が付き、「Black Friday」は付かない。期間後はどちらも付かない
  *   どの場合も：GA4 のイベントは GA4（G-29VF3FWBLH）だけに送る。LINE・予約のリンク先がページのほかのボタンと同じ。JavaScript のエラーがない
  *
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
@@ -35,7 +36,9 @@ const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain' };
 const GA4_ID = 'G-29VF3FWBLH';
 const LINE_CONVERSION = 'AW-18561212683/19mHCLbtw7odEIvC1pJF';
-const IN_XMAS = new Date('2026-12-15T12:00:00+09:00');
+/* スマホの検査はブラックフライデーの間（12/15 まで）、パソコンの検査の1つ目はクリスマスキャンペーンの間（12/16〜31）、2つ目は期間後に開く */
+const IN_BF = new Date('2026-12-10T12:00:00+09:00');
+const IN_XMAS = new Date('2026-12-20T12:00:00+09:00');
 const AFTER_XMAS = new Date('2027-01-05T12:00:00+09:00');
 
 function serve() {
@@ -122,7 +125,7 @@ const layout = page => page.evaluate(() => {
 
     /* リンク先がほかのボタンと同じこと */
     {
-        const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_XMAS });
+        const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_BF });
         const links = await page.evaluate(() => {
             const line = document.querySelector('#exitBanner a.exit__line'); const book = document.querySelector('#exitBanner a.exit__book');
             const others = sel => Array.from(document.querySelectorAll(sel)).filter(a => !a.closest('#exitBanner')).map(a => a.href);
@@ -137,7 +140,7 @@ const layout = page => page.evaluate(() => {
 
     /* スマホ：出る条件・出ない条件・閉じ方・見た目 */
     for (const [W, H] of [[390, 844], [360, 740], [320, 568]]) {
-        const { ctx, page, errors } = await open(browser, base, { width: W, height: H, mobile: true, time: IN_XMAS });
+        const { ctx, page, errors } = await open(browser, base, { width: W, height: H, mobile: true, time: IN_BF });
         const tag = 'スマホ ' + W + 'px: ';
         await fling(page);
         if (!(await state(page)).hidden) { ng(tag + '開いた直後に出た'); }
@@ -168,6 +171,9 @@ const layout = page => page.evaluate(() => {
         const lay = await layout(page);
         console.log(tag + '見た目: カードの高さ ' + lay.height + 'px / 画面 ' + lay.vh + 'px' + (lay.out.length ? '  ' + lay.out.join(' | ') : '  問題なし'));
         lay.out.forEach(o => ng(tag + o));
+        const deco = await page.evaluate(() => getComputedStyle(document.querySelector('.exit__card'), '::before').content);
+        console.log(tag + 'ブラックフライデーの間の飾り=' + deco);
+        if (!/Black Friday/.test(deco) || /Merry Christmas/.test(deco)) { ng(tag + 'ブラックフライデーの間なのに「Black Friday」の飾りがない（または「Merry Christmas」の飾りがある）: ' + deco); }
         await page.click('[data-exit-close]');
         await page.clock.fastForward(600);
         s = await state(page);
@@ -189,7 +195,7 @@ const layout = page => page.evaluate(() => {
 
     /* スマホ：予約ボタンを先に押した人には出さない */
     {
-        const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_XMAS });
+        const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_BF });
         await page.clock.fastForward(16000);
         await page.evaluate(() => document.querySelector('.fv a.btn--book').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
         await fling(page);
@@ -203,7 +209,7 @@ const layout = page => page.evaluate(() => {
 
     /* スマホ：sessionStorage が使えないブラウザ */
     {
-        const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_XMAS, blockStorage: true });
+        const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_BF, blockStorage: true });
         await page.clock.fastForward(16000);
         await fling(page);
         const s = await state(page);
@@ -215,7 +221,7 @@ const layout = page => page.evaluate(() => {
         await ctx.close();
     }
 
-    /* パソコン：マウスが上端から出た時。中の LINE ボタン。クリスマスの飾り */
+    /* パソコン：マウスが上端から出た時。中の LINE ボタン。クリスマスキャンペーンの飾り */
     {
         const { ctx, page, errors } = await open(browser, base, { width: 1366, height: 800, mobile: false, time: IN_XMAS });
         await mouseExit(page);
@@ -236,7 +242,8 @@ const layout = page => page.evaluate(() => {
         console.log('パソコン: 見た目: カードの高さ ' + lay.height + 'px' + (lay.out.length ? '  ' + lay.out.join(' | ') : '  問題なし'));
         lay.out.forEach(o => ng('パソコン: ' + o));
         const xmas = await page.evaluate(() => getComputedStyle(document.querySelector('.exit__card'), '::before').content);
-        if (!/Merry Christmas/.test(xmas)) { ng('パソコン: キャンペーン期間中なのに「Merry Christmas」の飾りがない: ' + xmas); }
+        console.log('パソコン（クリスマスキャンペーンの間）: 飾り=' + xmas);
+        if (!/Merry Christmas/.test(xmas) || /Black Friday/.test(xmas)) { ng('パソコン: クリスマスキャンペーンの間なのに「Merry Christmas」の飾りがない（または「Black Friday」の飾りがある）: ' + xmas); }
         const from = await page.evaluate(() => window.dataLayer.length);
         const leads0 = await page.evaluate(() => (window.fbq.queue || []).filter(a => a[0] === 'track' && a[1] === 'Lead').length);
         await page.click('#exitBanner a.exit__line');
@@ -281,7 +288,7 @@ const layout = page => page.evaluate(() => {
         await wait(800);
         const f1 = await page.evaluate(() => { const b = document.getElementById('exitBanner'); return { on: document.activeElement === b, outline: getComputedStyle(b).outlineStyle, y: Math.round(window.scrollY) }; });
         const xmas = await page.evaluate(() => getComputedStyle(document.querySelector('.exit__card'), '::before').content);
-        if (/Merry Christmas/.test(xmas)) { ng('パソコン: キャンペーン期間後なのに「Merry Christmas」の飾りがある'); }
+        if (/Merry Christmas|Black Friday/.test(xmas)) { ng('パソコン: キャンペーン期間後なのにキャンペーンの飾りがある: ' + xmas); }
         await page.keyboard.press('Escape');
         await page.clock.fastForward(600);
         const s = await state(page);

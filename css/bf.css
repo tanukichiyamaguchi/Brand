@@ -1,0 +1,85 @@
+/* =====================================================
+   KATE stage LASH - ブラックフライデー（2026年12月15日 23:59 まで。12/16 0:00 からクリスマスキャンペーンの表示に戻る）
+   中身（価格・割引・条件・12/31 までの期限）はクリスマスキャンペーンと同じで、名前と見た目（黒大理石×金）だけを変える（オーナーの決定）。
+   html の is-bf は、index.html の <head> のスクリプトが、キャンペーンの期間中（is-xmas）のうち
+   data-bf-end（2026-12-16T00:00:00+09:00）より前だけ付ける。css/xmas.css の後に読み込み、その見た目を上書きする。
+   12/16 からは使われない。1月の片付けで css/xmas.css と一緒に消す（CAMPAIGN.md）。
+   ===================================================== */
+
+/* ---------- 表示の切り替え ----------
+   ブラックフライデーの帯と枠は is-bf の時だけ出し、その間はクリスマスの帯と枠を出さない。
+   期間後と JavaScript が動かない時は is-bf が付かないので、ブラックフライデーの表示も出ない */
+html:not(.is-bf) .bf-on { display: none !important; }
+html.is-bf .xmas-on { display: none !important; }
+
+/* ---------- ファーストビュー：一番上の帯（黒大理石に金の文字） ----------
+   大きさ・余白・スマホでの高さ（40px と --fv-xb）は、クリスマスの帯（css/xmas.css の .xbar）と同じ */
+.xbar.xbar--bf {
+    color: var(--on-d);
+    background: var(--ink) var(--mb) center / 420px;
+    box-shadow: inset 0 0 0 1px rgba(201, 164, 92, .9), 0 8px 18px rgba(25, 21, 18, .28);
+}
+/* 雪の代わりに、金の光がときどき横切る（動きを減らす設定では、css/xmas.css の .xbar::before の指定で止まり、帯の外に隠れたままになる） */
+.xbar.xbar--bf::before {
+    right: auto; left: -55%; width: 55%;
+    background: linear-gradient(100deg, transparent 0%, rgba(255, 246, 220, .12) 42%, rgba(255, 246, 220, .24) 50%, rgba(255, 246, 220, .12) 58%, transparent 100%);
+    opacity: 1;
+    animation: bf-sheen 7s ease-in-out 2s infinite;
+}
+@keyframes bf-sheen { 0% { transform: translateX(0); } 28%, 100% { transform: translateX(290%); } }
+
+/* ファーストビューの写真には雪を降らせない */
+html.is-xmas.is-bf .fv__stage::after { content: none; }
+/* 「初めての方限定 クーポン あり」の印を、黒と金に */
+html.is-xmas.is-bf .fv__stamp {
+    color: var(--gold-l); border-color: var(--gold);
+    background: radial-gradient(circle at 50% 30%, #3B3229 0%, var(--ink) 72%);
+    box-shadow: 0 0 0 3px rgba(201, 164, 92, .55), 0 8px 18px rgba(25, 21, 18, .3);
+}
+html.is-xmas.is-bf .fv__stamp i { color: var(--ink); background: var(--g-gold); }
+
+/* ---------- ブラックフライデーの枠（黒大理石の台に、白大理石のカード） ---------- */
+.xmas--bf .xmas__card {
+    color: var(--on-d);
+    background:
+        radial-gradient(120% 55% at 50% 0%, rgba(201, 164, 92, .2) 0%, transparent 62%),
+        var(--ink) var(--mb) center / 520px;
+    box-shadow: 0 0 0 1px rgba(201, 164, 92, .75), 0 18px 40px rgba(25, 21, 18, .3);
+}
+.xmas--bf .xmas__card::before { border-color: rgba(201, 164, 92, .5); }
+/* 「ブラックフライデー」は「クリスマス」より4字長いので、字の間を詰めて 320px の画面でも1行に収める */
+.xmas--bf .xmas__ttl { color: var(--gold-l); letter-spacing: .05em; padding-left: .05em; }
+.xmas--bf .xmas__box { box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
+.xmas--bf .xmas__lbl span { background: var(--ink); color: var(--gold-l); box-shadow: 0 0 0 2px var(--gold); }
+
+/* 割引率：黒い円に金の数字（クリスマスのオーナメントの吊り金具は付けない） */
+.xmas--bf .xoffer__off {
+    background: radial-gradient(circle at 34% 28%, #3B3229 0%, var(--ink) 72%);
+    color: var(--gold-l); text-shadow: none;
+    box-shadow: 0 6px 14px rgba(25, 21, 18, .32), inset 0 0 0 1.5px var(--gold), inset 0 0 0 4px var(--ink), inset 0 0 0 4.5px rgba(201, 164, 92, .55);
+}
+.xmas--bf .xoffer__off::before { content: none; }
+.xmas--bf .xoffer__off b {
+    background: var(--gg-lit); -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+}
+.xmas--bf .xoffer__to { border-left-color: var(--gold-d); }
+/* 価格と「10%OFF」は黒の文字（白大理石の上で読みやすく） */
+.xmas--bf .xoffer__price b, .xmas--bf .xshop__ttl b, .xmas--bf .xshop__price b { color: var(--ink); }
+
+/* 店販：上の縁を金に（クリスマスのリボンは付けない） */
+.xmas--bf .xmas__box--gift::before { background: var(--g-gold); }
+.xmas--bf .xshop__plus { background: var(--ink) var(--mb) center / 300px; color: var(--on-d); }
+
+/* ---------- 離脱バナー（css/exit.css）：黒い縁に金の線と「Black Friday」 ---------- */
+html.is-xmas.is-bf .exit__card {
+    border-color: rgba(201, 164, 92, .6);
+    box-shadow: inset 0 5px 0 var(--ink), inset 0 6px 0 var(--gold), 0 -4px 28px rgba(25, 21, 18, .22), 0 12px 30px rgba(25, 21, 18, .18);
+}
+html.is-xmas.is-bf .exit__card::before { content: "Black Friday"; }
+html.is-xmas.is-bf .exit__lead { color: var(--gold-t); }
+
+/* 動きを減らす設定では、金の光を止める */
+@media (prefers-reduced-motion: reduce) {
+    .xbar.xbar--bf::before { animation: none !important; }
+}

@@ -10,7 +10,10 @@
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
  * 使い方    : node tools/check-layout.js            … 全画面幅
  *             node tools/check-layout.js 320,390    … 幅を指定
- *             LP_QUERY='?preview=after' node tools/check-layout.js … クリスマスキャンペーンの期間後の表示で検査
+ *             LP_QUERY='?preview=after' node tools/check-layout.js … キャンペーンの期間後の表示で検査
+ *             LP_QUERY='?preview=xmas' node tools/check-layout.js  … ブラックフライデーの間（12/15 まで）に、クリスマスキャンペーンの表示で検査
+ *             （ブラウザの時計は止めないので、パラメータがない時は、検査した日の表示になる。12/15 まではブラックフライデー、
+ *               12/16〜31 はクリスマス、1/1 からは期間後）
  * 外への通信は、文字の見え方を本番と同じにするための Google Fonts だけ通し、ほかはすべて止めている
  * （計測タグ・地図・予約サイトなど。Google タグ・Microsoft Clarity・Meta ピクセルに、検査で開いたページのデータを送らないため）。
  */
@@ -23,7 +26,7 @@ const ROOT = path.resolve(__dirname, '..');
 const VIEWPORTS = [[320, 568], [360, 740], [375, 667], [390, 844], [414, 896], [430, 932], [600, 900], [768, 1024], [1024, 768], [1366, 800], [1920, 1080]];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.xml': 'application/xml', '.txt': 'text/plain' };
 const only = process.argv[2] ? process.argv[2].split(',').map(Number) : null;
-/* ページの URL に付けるパラメータ（例: ?preview=after で、クリスマスキャンペーンの期間後の表示） */
+/* ページの URL に付けるパラメータ（例: ?preview=after で、キャンペーンの期間後の表示。?preview=xmas で、ブラックフライデーの間にクリスマスの表示） */
 const QUERY = process.env.LP_QUERY || '';
 /* 外への通信のうち、検査中も通すもの（Google Fonts のフォント） */
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
@@ -58,8 +61,8 @@ function inspect() {
         if (b.right > lp.right + 1.5 || b.left < lp.left - 1.5) { out.wide.push(name(el)); }
     });
 
-    /* 期間限定の表示の切り替え（css/xmas.css）で隠している部分は、見えていなくて正しいので数えない */
-    const CAMPAIGN = '.xmas-on, .xmas-until, .xmas-after, .fv .offer';
+    /* 期間限定の表示の切り替え（css/xmas.css・css/bf.css）で隠している部分は、見えていなくて正しいので数えない */
+    const CAMPAIGN = '.bf-on, .xmas-on, .xmas-until, .xmas-after, .fv .offer';
     const campaignHidden = el => el.getClientRects().length === 0 && !!el.closest(CAMPAIGN);
     document.querySelectorAll('.rv, [data-io]').forEach(el => { if (!el.classList.contains('is-in') && !campaignHidden(el)) { out.notIn.push(name(el)); } });
 
