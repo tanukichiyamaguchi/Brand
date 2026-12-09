@@ -31,16 +31,23 @@
  *     ブラックフライデーの間は、帯の2行目・枠の期間・予約ボタン・店販の注意書き・メニューの初回価格2つの期限が「12/15（火）」「12月15日（火）」で、
  *     ページのどこにも「12/31」「12月31日」が見えないこと。クリスマスの間は、同じ場所が「12/31（木）」「12月31日（木）」で、
  *     「12/15」「12月15日」が見えないこと。開いたまま 12/16 0:00 を迎えた時も、再読み込みしなくても期限の日付が変わること
- *   ブラックフライデーが終わるまでの残り（カウントダウン。12/9 のオーナーの決定）
- *     ブラックフライデーの間は、帯と枠の両方に、data-bf-end までの残りが正しい文字で出ること（COUNTDOWN の時刻ごと。「あと○日○時間」、
- *     最後の1日は「あと○時間」、最後の1時間は「あと○分」。分の単位で切り上げるので、最後の1分は「あと1分」）。
- *     帯の残りは読み上げず（aria-hidden）、枠の残りは読み上げる。どちらも aria-live の中に置かない（1分ごとに読み上げられないように）
- *     開いたままでも、1分ごと（10分続けても）・時間や日の数字が変わる時・最後の1日や最後の1時間に入った時に書き直されること。
+ *   ブラックフライデーが終わるまでの残り（カウントダウン。1秒ごと。12/9 のオーナーの決定）
+ *     ブラックフライデーの間は、一番上の帯・枠・画面の下の帯（追従のボタンの上）の3か所に、data-bf-end までの残りが正しい数字で出ること
+ *     （COUNTDOWN の時刻ごと。一番上の帯と画面の下の帯は「6日14:23:45」の形、枠は日・時間・分・秒の4つの箱。時・分・秒は2桁。
+ *     秒の単位で切り上げるので、最後の1秒は「0日00:00:01」で、すべて 0 にはならない）。
+ *     一番上の帯と画面の下の帯の残りは読み上げず（aria-hidden）、枠の残りは読み上げる。どれも aria-live の中に置かない（1秒ごとに読み上げられないように）
+ *     開いたままでも、1秒ごと（1分・10分続けても）・分や時間や日の数字が変わる時・最後の1日や最後の1分に入った時に書き直されること。
+ *     書き直しても、残りの幅が変わらないこと（数字が左右にずれない。「11:11:11」のように同じ数字が並ぶ時も、字が詰まらない）。
  *     前に開いたタブへ戻った時も書き直されること（タブの切り替え・「戻る」）
  *     ページの読み込みの途中（帯まで届いた所で止めた時）でも、帯の残りが空でないこと（読み込みが終わるのを待たずに書く）
  *     クリスマス・期間後・?preview の時と、JavaScript が動かない時は、残りが見えないこと
- *   帯と枠の文字が、枠からはみ出したり割引率の飾りに重なったりしないこと。見出しが2行のままであること（320・390・1366px、両方の名前で）
- *     ブラックフライデーの帯の1行目（英字と残り）が1行で、右の矢印に重ならないこと。枠の残りが「ブラックフライデー終了まで」と「あと○日○時間」の2行であること
+ *     画面の下の帯は、下へ進んで追従のボタンが出た時に、画面の中で、ボタンの上に見えること（390・320・768px）。
+ *     クリスマスの間は、追従のボタンが出ても見えないこと。パソコン（1366px）では出ないこと
+ *   帯と枠の文字が、枠からはみ出したり割引率の飾りに重なったりしないこと。見出しが2行のままであること（320・390・768・1366px、両方の名前で）
+ *     ブラックフライデーの帯の1行目（英字と残り）が1行で、右の矢印に重ならないこと。帯の1行目と2行目が、帯の上下からはみ出さないこと。
+ *     一番上の帯の高さが、ブラックフライデーとクリスマスで同じこと（残りを出しても帯が高くならない。オーナーの決定「帯の高さは今のまま」）。
+ *     枠の残りが「ブラックフライデー終了まで」の1行と、その下に横1列に並んだ同じ大きさの4つの箱で、数字が箱の中、単位が箱の下の真ん中にあること。
+ *     画面の下の帯が1行で、ボタンの並びと同じ幅で、ボタンに重ならず、文字が帯の中に収まること
  *   JavaScript のエラーがないこと
  *
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
@@ -62,8 +69,8 @@ const BF_END = Date.parse(BF_END_ATTR);
 const jst = s => new Date(s + '+09:00');
 /* mode … bf（ブラックフライデー）・xmas（クリスマス）・after（期間後） */
 const CASES = [
-    { name: 'ブラックフライデー（12/10 12:00）', time: jst('2026-12-10T12:00:00'), query: '', mode: 'bf', cd: 'あと5日12時間' },
-    { name: 'ブラックフライデーの終わる直前（12/15 23:59:59）', time: jst('2026-12-15T23:59:59'), query: '', mode: 'bf', cd: 'あと1分' },
+    { name: 'ブラックフライデー（12/10 12:00）', time: jst('2026-12-10T12:00:00'), query: '', mode: 'bf', cd: '5:12:00:00' },
+    { name: 'ブラックフライデーの終わる直前（12/15 23:59:59）', time: jst('2026-12-15T23:59:59'), query: '', mode: 'bf', cd: '0:00:00:01' },
     { name: 'クリスマスに切り替わった直後（12/16 0:00）', time: jst('2026-12-16T00:00:00'), query: '', mode: 'xmas' },
     { name: '終わる直前（12/31 23:59:59）', time: jst('2026-12-31T23:59:59'), query: '', mode: 'xmas' },
     { name: '終わった直後（1/1 0:00）', time: jst('2027-01-01T00:00:00'), query: '', mode: 'after' },
@@ -73,27 +80,30 @@ const CASES = [
     { name: '期間後に ?preview=xmas', time: jst('2027-01-05T12:00:00'), query: '?preview=xmas', mode: 'after' },
     { name: 'JavaScript が動かない時', time: null, query: '', mode: 'after', noJs: true }
 ];
-/* ブラックフライデーが終わる（data-bf-end = 12/16 0:00）までの残り：時刻（日本時間）と、帯と枠に出るはずの文字。
-   分の単位で切り上げてから「○日○時間」「○時間」「○分」にする（最後の1分は「あと1分」。「あと0分」とは出さない）。
-   切り上げなので、時間と日の数字は、ちょうどの時刻から1分たった時に変わる（10:00:30 はまだ「あと14時間」、10:01:00 から「あと13時間」） */
+/* ブラックフライデーが終わる（data-bf-end = 12/16 0:00）までの残り：時刻（日本時間。ミリ秒まで）と、出るはずの「日:時:分:秒」。
+   秒の単位で切り上げる（1ミリ秒でも残っていれば、その秒を数える）ので、数字が変わるのは、ちょうどの秒を過ぎた時
+   （10:00:00.001 と 10:00:00.999 はまだ「14:00:00」、10:00:01 から「13:59:59」）。最後の1秒は「0:00:00:01」で、すべて 0 にはならない */
 const COUNTDOWN = [
-    ['2026-12-08T00:00:00', 'あと8日0時間'],
-    ['2026-12-09T00:30:00', 'あと6日23時間'],
-    ['2026-12-09T09:15:00', 'あと6日14時間'],
-    ['2026-12-10T12:00:00', 'あと5日12時間'],
-    ['2026-12-14T23:59:30', 'あと1日0時間'],
-    ['2026-12-15T00:00:30', 'あと1日0時間'],
-    ['2026-12-15T00:01:00', 'あと23時間'],
-    ['2026-12-15T10:00:00', 'あと14時間'],
-    ['2026-12-15T10:00:30', 'あと14時間'],
-    ['2026-12-15T10:01:00', 'あと13時間'],
-    ['2026-12-15T23:00:00', 'あと1時間'],
-    ['2026-12-15T23:00:01', 'あと1時間'],
-    ['2026-12-15T23:01:00', 'あと59分'],
-    ['2026-12-15T23:25:00', 'あと35分'],
-    ['2026-12-15T23:59:00', 'あと1分'],
-    ['2026-12-15T23:59:59', 'あと1分']
+    ['2026-12-08T00:00:00', '8:00:00:00'],
+    ['2026-12-09T09:36:15', '6:14:23:45'],
+    ['2026-12-10T12:00:00', '5:12:00:00'],
+    ['2026-12-14T23:59:59', '1:00:00:01'],
+    ['2026-12-15T00:00:00', '1:00:00:00'],
+    ['2026-12-15T00:00:01', '0:23:59:59'],
+    ['2026-12-15T10:00:00.001', '0:14:00:00'],
+    ['2026-12-15T10:00:00.999', '0:14:00:00'],
+    ['2026-12-15T10:00:01', '0:13:59:59'],
+    ['2026-12-15T23:00:00', '0:01:00:00'],
+    ['2026-12-15T23:59:00', '0:00:01:00'],
+    ['2026-12-15T23:59:59', '0:00:00:01'],
+    ['2026-12-15T23:59:59.999', '0:00:00:01']
 ];
+/* 「日:時:分:秒」から、出るはずの文字を作る。clock … 一番上の帯と画面の下の帯（「6日14:23:45」。日の字は小さく、間は CSS で空ける）、
+   tiles … 枠の4つの箱（「6日14時間23分45秒」。数字と単位を箱ごとに並べた文字） */
+const cdText = (fmt, w) => { const [d, h, m, s] = w.split(':'); return fmt === 'tiles' ? d + '日' + h + '時間' + m + '分' + s + '秒' : d + '日' + h + ':' + m + ':' + s; };
+/* 書いてある残りの文字を「日:時:分:秒」に読む（書き方が違えば null）。時・分・秒は2桁 */
+const CD_FORMAT = { clock: /^(0|[1-9]\d*)日([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, tiles: /^(0|[1-9]\d*)日([01]\d|2[0-3])時間([0-5]\d)分([0-5]\d)秒$/ };
+const readCd = (fmt, text) => { const m = CD_FORMAT[fmt] ? CD_FORMAT[fmt].exec(text) : null; return m ? m.slice(1).join(':') : null; };
 const BAR = { bf: ['#bf'], xmas: ['#xmas'], after: [] };
 /* 時刻ごとの、ページのどこにも見えてはいけない名前（クリスマスの間は、ブラックフライデーの残りの「終了まで」も） */
 const OTHER_NAME = { bf: ['クリスマス', 'Merry Christmas'], xmas: ['ブラックフライデー', 'Black Friday', '終了まで'] };
@@ -149,13 +159,19 @@ function collect() {
         until: shown('#first-visit .xmas-until'), after: shown('#first-visit .xmas-after'),
         afterLink: !!document.querySelector('#first-visit .xmas-after a[href^="https://beauty.hotpepper.jp/"]'),
         visible: document.body.innerText,
-        /* 見えている残り（カウントダウン）：帯か枠か・文字・前に付いている言葉・読み上げるか・aria-live の中か */
+        vw: window.innerWidth,
+        /* 見えている残り（カウントダウン）：どこか（一番上の帯・枠・画面の下の帯）・形（data-countdown）・文字・前に付いている言葉・読み上げるか・aria-live の中か・
+           幅（一番上の帯と画面の下の帯は残り全体の幅、枠は箱ごとの「箱の幅・数字の幅」。書き直しても変わらないはず。小数点以下2桁） */
         cds: Array.from(document.querySelectorAll('[data-countdown]')).filter(vis).map(b => ({
-            where: b.closest('.xbar') ? 'bar' : b.closest('#bf') ? 'sec' : 'other',
+            where: b.closest('.xbar') ? 'bar' : b.closest('#bf') ? 'sec' : b.closest('.dock') ? 'dock' : 'other',
+            fmt: b.getAttribute('data-countdown'),
             text: b.textContent,
             label: Array.from(b.parentElement.childNodes).filter(n => n !== b).map(n => n.textContent).join('').replace(/\s+/g, ''),
             hidden: !!b.closest('[aria-hidden="true"]'),
-            live: !!b.closest('[aria-live]:not([aria-live="off"]), [role="status"], [role="timer"], [role="alert"], [role="log"], [role="marquee"], output')
+            live: !!b.closest('[aria-live]:not([aria-live="off"]), [role="status"], [role="timer"], [role="alert"], [role="log"], [role="marquee"], output'),
+            widths: (b.getAttribute('data-countdown') === 'tiles'
+                ? Array.from(b.querySelectorAll('b')).flatMap(t => { const r = document.createRange(); r.selectNodeContents(t); return [t.getBoundingClientRect().width, r.getBoundingClientRect().width]; })
+                : [b.getBoundingClientRect().width]).map(w => Math.round(w * 100) / 100)
         })),
         sec,
         /* 見えている期限の文字：帯の2行目（.xbar__jp の small）・枠の期間・予約ボタン（.btn__txt の small）・店販の注意書き（枠の最後の .xmas__fine） */
@@ -265,6 +281,11 @@ function layout() {
             if (!inside(t, b, 6) || t.right > go.left - 2) { out.push('帯の文字がはみ出し・矢印に重なる: ' + el.textContent.trim()); }
             if (lines(el) !== 1) { out.push('帯の文字が1行でない: ' + el.textContent.trim()); }
         });
+        /* 帯の1行目と2行目が、帯の上下からはみ出さない（スマホの帯は高さ 40px に決めてあり、はみ出した所は切れて見えなくなる） */
+        Array.from(bar.children).filter(el => vis(el) && !el.classList.contains('xbar__go')).forEach(el => {
+            const q = box(el);
+            if (q.top < b.top + 0.5 || q.bottom > b.bottom - 0.5) { out.push('帯の行が帯の上下からはみ出し（行 ' + q.top.toFixed(1) + '〜' + q.bottom.toFixed(1) + '・帯 ' + b.top.toFixed(1) + '〜' + b.bottom.toFixed(1) + '）: ' + el.textContent.trim()); }
+        });
         /* ブラックフライデーの帯の1行目：英字の名前と残りが同じ行に並び、重ならない */
         const en = bar.querySelector('.xbar__top .xbar__en'); const cd = bar.querySelector('.xbar__top .xbar__cd');
         if (en && cd && vis(cd)) {
@@ -279,15 +300,46 @@ function layout() {
         if (lines(el) !== want) { out.push('見出しが ' + want + ' 行でない（' + lines(el) + ' 行）: ' + el.textContent.trim()); }
         if (!inside(textBox(el), box(el.closest('.xmas__card')), 8)) { out.push('見出しが枠からはみ出し: ' + el.textContent.trim()); }
     });
-    /* 枠の残り：上の行に「ブラックフライデー終了まで」、その下の行に「あと○日○時間」（どちらも1行）。枠からはみ出さない */
+    /* 枠の残り：上の行に「ブラックフライデー終了まで」（1行）。その下に、横1列に並んだ同じ大きさの4つの箱（日・時間・分・秒の順）。
+       数字は箱の中（1行）、単位は箱の下の真ん中。言葉と箱が、枠からはみ出さない */
     document.querySelectorAll('.xmas__cd').forEach(el => {
         if (!vis(el)) { return; }
-        const num = el.querySelector('[data-countdown]');
-        const words = ownRects(el); const nums = num ? textRects(num) : [];
+        const card = box(el.closest('.xmas__card'));
+        const words = ownRects(el);
         if (rowsOf(words) !== 1) { out.push('枠の残りの言葉が1行でない（' + rowsOf(words) + ' 行）: ' + el.textContent.trim()); }
-        if (rowsOf(nums) !== 1) { out.push('枠の残りの数字が1行でない（' + rowsOf(nums) + ' 行）: ' + el.textContent.trim()); }
-        if (words.length && nums.length && Math.min(...nums.map(q => (q.top + q.bottom) / 2)) <= Math.max(...words.map(q => q.bottom))) { out.push('枠の残りの数字が、言葉の下の行にない: ' + el.textContent.trim()); }
-        if (!inside(textBox(el), box(el.closest('.xmas__card')), 8)) { out.push('枠の残りが枠からはみ出し: ' + el.textContent.trim()); }
+        if (words.length && !inside({ left: Math.min(...words.map(q => q.left)), right: Math.max(...words.map(q => q.right)) }, card, 8)) { out.push('枠の残りの言葉が枠からはみ出し: ' + el.textContent.trim()); }
+        const cells = Array.from(el.querySelectorAll('[data-countdown] > span'));
+        const tiles = cells.map(c => c.querySelector('b')); const units = cells.map(c => c.querySelector('small'));
+        if (cells.length !== 4 || tiles.some(t => !t) || units.some(u => !u) || units.map(u => u.textContent).join('・') !== '日・時間・分・秒') {
+            out.push('枠の残りが、日・時間・分・秒の4つの箱でない: ' + el.innerHTML.slice(0, 200));
+            return;
+        }
+        const t = tiles.map(box);
+        if (t.some(q => Math.abs(q.width - t[0].width) > 0.5 || Math.abs(q.height - t[0].height) > 0.5)) { out.push('枠の残りの箱の大きさがそろっていない: ' + t.map(q => q.width.toFixed(1) + 'x' + q.height.toFixed(1)).join(' ')); }
+        if (t.some(q => Math.abs(q.top - t[0].top) > 0.5)) { out.push('枠の残りの箱が横1列に並んでいない: ' + t.map(q => q.top.toFixed(1)).join(' ')); }
+        if (t.some((q, i) => i > 0 && q.left < t[i - 1].right - 0.5)) { out.push('枠の残りの箱が重なる'); }
+        if (words.length && t[0].top < Math.max(...words.map(q => q.bottom)) - 0.5) { out.push('枠の残りの箱が、言葉の下にない'); }
+        if (!inside({ left: t[0].left, right: t[3].right }, card, 8)) { out.push('枠の残りの箱が枠からはみ出し（' + t[0].left.toFixed(1) + '〜' + t[3].right.toFixed(1) + '）'); }
+        tiles.forEach((b, i) => {
+            const n = textBox(b); const u = textBox(units[i]); const q = t[i];
+            if (n.left < q.left - 0.5 || n.right > q.right + 0.5 || n.top < q.top - 0.5 || n.bottom > q.bottom + 0.5) { out.push('枠の残りの数字が箱からはみ出し: ' + b.textContent + units[i].textContent); }
+            if (lines(b) !== 1) { out.push('枠の残りの数字が1行でない: ' + b.textContent + units[i].textContent); }
+            if (u.top < q.bottom - 0.5) { out.push('枠の残りの単位が箱の下にない: ' + units[i].textContent); }
+            if (Math.abs((u.left + u.right) / 2 - (q.left + q.right) / 2) > 1) { out.push('枠の残りの単位が箱の真ん中にない: ' + units[i].textContent); }
+        });
+    });
+    /* 画面の下の帯（ブラックフライデーの間だけ。追従のボタンの上）：1行で、ボタンの並びと同じ幅。ボタンに重ならない。文字が帯の中に収まる
+       （ここでは、ページの一番上で確かめる。ボタンが出た時に画面の中に見えることは、別に確かめる） */
+    document.querySelectorAll('.dock__cd').forEach(strip => {
+        if (!vis(strip)) { return; }
+        const s = box(strip); const n = textBox(strip);
+        const btns = Array.from(strip.parentElement.children).filter(el => el !== strip && vis(el)).map(box);
+        if (lines(strip) !== 1) { out.push('画面の下の帯が1行でない（' + lines(strip) + ' 行）: ' + strip.textContent.trim()); }
+        if (!inside(n, s, 6) || n.top < s.top - 0.5 || n.bottom > s.bottom + 0.5) { out.push('画面の下の帯の文字が帯からはみ出し: ' + strip.textContent.trim()); }
+        if (!btns.length) { out.push('画面の下の帯の下に、ボタンがない'); return; }
+        const left = Math.min(...btns.map(q => q.left)); const right = Math.max(...btns.map(q => q.right)); const top = Math.min(...btns.map(q => q.top));
+        if (Math.abs(s.left - left) > 0.5 || Math.abs(s.right - right) > 0.5) { out.push('画面の下の帯の幅が、ボタンの並びと違う（帯 ' + s.left.toFixed(1) + '〜' + s.right.toFixed(1) + '、ボタン ' + left.toFixed(1) + '〜' + right.toFixed(1) + '）'); }
+        if (s.bottom > top + 0.5) { out.push('画面の下の帯がボタンに重なる（帯の下 ' + s.bottom.toFixed(1) + '、ボタンの上 ' + top.toFixed(1) + '）'); }
     });
     document.querySelectorAll('.xoffer__item').forEach(li => {
         if (!vis(li)) { return; }
@@ -351,31 +403,53 @@ function deadlineWrong(d, mode) {
 }
 const deadlines = d => '帯「' + d.dl.bar + '」 期間「' + d.dl.period + '」 ボタン「' + d.dl.button + '」 注意書き「…' + d.dl.fine.slice(-12) + '」 メニュー' +
     d.menu.map(m => '「…' + ((m.shown.match(/\d+月\d+日（.）までの価格です。/) || ['なし'])[0]) + '」').join('');
-/* 残り（カウントダウン）の出方が mode と合っているか。want があれば、帯と枠の文字がそれと同じか（合っていなければ、違う所を返す） */
-const CD_FORMAT = /^あと(?:[1-9]\d*日(?:\d|1\d|2[0-3])時間|(?:[1-9]|1\d|2[0-3])時間|(?:[1-9]|[1-5]\d)分)$/;
+/* 残り（カウントダウン）が出る所：どこか・形（data-countdown）・前に付いている言葉・読み上げないか（aria-hidden の中か）。
+   画面の下の帯は、追従のボタンと一緒に、パソコン（1024px 以上）では出ない（css/lp.css の .dock） */
+const CD_PLACES = [
+    { where: 'bar', what: '一番上の帯', fmt: 'clock', label: '終了まで', hidden: true },
+    { where: 'sec', what: '枠', fmt: 'tiles', label: 'ブラックフライデー終了まで', hidden: false },
+    { where: 'dock', what: '画面の下の帯', fmt: 'clock', label: 'BlackFriday終了まで', hidden: true }
+];
+const WHERE = { bar: '帯', sec: '枠', dock: '下の帯' };
+const cdList = d => d.cds.map(c => (WHERE[c.where] || c.where) + '「' + c.text + '」').join(' ') || 'なし';
+/* 残り（カウントダウン）の出方が mode と合っているか。want（「日:時:分:秒」）があれば、どの所の残りもそれと同じか（合っていなければ、違う所を返す） */
 function cdWrong(d, mode, want) {
     const bad = [];
     if (mode !== 'bf') {
-        if (d.cds.length) { bad.push('ブラックフライデーの間ではないのに、残りが見えている: ' + d.cds.map(c => '「' + c.text + '」').join('、')); }
+        if (d.cds.length) { bad.push('ブラックフライデーの間ではないのに、残りが見えている: ' + cdList(d)); }
         return bad;
     }
-    const bar = d.cds.filter(c => c.where === 'bar'); const sec = d.cds.filter(c => c.where === 'sec');
-    if (d.cds.length !== 2 || bar.length !== 1 || sec.length !== 1) {
-        bad.push('見えている残りが、帯と枠に1つずつでない（' + (d.cds.map(c => c.where + '「' + c.text + '」').join('、') || 'なし') + '）');
+    const places = CD_PLACES.filter(p => p.where !== 'dock' || d.vw < 1024);
+    if (d.cds.length !== places.length || places.some(p => d.cds.filter(c => c.where === p.where).length !== 1)) {
+        bad.push('見えている残りが、' + places.map(p => p.what).join('・') + 'に1つずつでない（' + cdList(d) + '）');
         return bad;
     }
-    [['帯', bar[0], '終了まで', true], ['枠', sec[0], 'ブラックフライデー終了まで', false]].forEach(([what, c, label, hidden]) => {
-        if (!CD_FORMAT.test(c.text)) { bad.push(what + 'の残りの書き方が違う: 「' + c.text + '」'); }
-        if (want && c.text !== want) { bad.push(what + 'の残りが「' + c.text + '」（「' + want + '」のはず）'); }
-        if (c.label !== label) { bad.push(what + 'の残りの前の言葉が「' + c.label + '」（「' + label + '」のはず）'); }
-        if (c.hidden !== hidden) { bad.push(what + 'の残りが' + (hidden ? '読み上げられる（aria-hidden の中にない。帯のリンクの名前が1分ごとに変わる）' : '読み上げられない（aria-hidden の中にある）')); }
-        if (c.live) { bad.push(what + 'の残りが aria-live などの中にある（1分ごとに読み上げられる）'); }
+    const read = places.map(p => {
+        const c = d.cds.find(x => x.where === p.where);
+        const r = readCd(p.fmt, c.text);
+        if (c.fmt !== p.fmt) { bad.push(p.what + 'の残りの形（data-countdown）が「' + c.fmt + '」（「' + p.fmt + '」のはず）'); }
+        if (!r) { bad.push(p.what + 'の残りの書き方が違う: 「' + c.text + '」'); }
+        if (r === '0:00:00:00') { bad.push(p.what + 'の残りが、すべて 0 になっている（ブラックフライデーの間は、最後の1秒でも「0日00:00:01」のはず）'); }
+        if (want && c.text !== cdText(p.fmt, want)) { bad.push(p.what + 'の残りが「' + c.text + '」（「' + cdText(p.fmt, want) + '」のはず）'); }
+        if (c.label !== p.label) { bad.push(p.what + 'の残りの前の言葉が「' + c.label + '」（「' + p.label + '」のはず）'); }
+        if (c.hidden !== p.hidden) { bad.push(p.what + 'の残りが' + (p.hidden ? '読み上げられる（aria-hidden の中にない。1秒ごとに変わる数字を読み上げてしまう）' : '読み上げられない（aria-hidden の中にある）')); }
+        if (c.live) { bad.push(p.what + 'の残りが aria-live などの中にある（1秒ごとに読み上げられる）'); }
+        return r;
     });
-    if (bar[0].text !== sec[0].text) { bad.push('帯と枠の残りが違う: 「' + bar[0].text + '」「' + sec[0].text + '」'); }
+    if (read.every(Boolean) && new Set(read).size !== 1) { bad.push('残りが所によって違う: ' + cdList(d)); }
+    return bad;
+}
+/* 書き直す前と後で、残りの幅が同じか（数字が左右にずれない。違えば、違う所を返す） */
+function widthWrong(before, after) {
+    const bad = [];
+    before.cds.forEach(c => {
+        const a = after.cds.find(x => x.where === c.where);
+        if (a && a.widths.join() !== c.widths.join()) { bad.push((WHERE[c.where] || c.where) + 'の残りの幅が変わった（' + c.widths.join('/') + ' → ' + a.widths.join('/') + '）'); }
+    });
     return bad;
 }
 const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c => /^is-/.test(c)).join(' ') + '）  帯=' + (d.bars.join(',') || 'なし') + '  枠=' + (d.sec || 'なし') + '  期間中の初回価格=' + d.until + '  期間後の案内=' + d.after +
-    '  残り=' + (d.cds.map(c => (c.where === 'bar' ? '帯' : c.where === 'sec' ? '枠' : c.where) + '「' + c.text + '」').join(' ') || 'なし');
+    '  残り=' + cdList(d);
 
 (async () => {
     const server = await serve();
@@ -444,7 +518,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         await ctx.close();
     }
 
-    /* ブラックフライデーが終わるまでの残り：時刻ごとに開き直して、帯と枠の文字を確かめる */
+    /* ブラックフライデーが終わるまでの残り：時刻ごとに開き直して、一番上の帯・枠・画面の下の帯の文字を確かめる */
     for (const [time, want] of COUNTDOWN) {
         const name = '残り（' + time.replace('2026-', '').replace('T', ' ') + '）';
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -455,11 +529,11 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
         await page.goto(base + 'index.html', { waitUntil: 'load' });
         const d = await page.evaluate(collect);
-        const got = d.cds.map(c => c.text);
-        console.log(name + ': ' + (got.join(' / ') || 'なし') + (got.length === 2 && got.every(t => t === want) ? '' : '（「' + want + '」のはず）'));
+        const bad = cdWrong(d, 'bf', want);
+        console.log(name + ': ' + cdList(d) + (bad.length ? '（' + want + ' のはず）' : ''));
         if (modeOf(d.cls) !== 'bf') { ng(name + ': ブラックフライデーの表示でない（' + d.cls + '）'); }
         shownWrong(d, 'bf').forEach(b => ng(name + ': ' + b));
-        cdWrong(d, 'bf', want).forEach(b => ng(name + ': ' + b));
+        bad.forEach(b => ng(name + ': ' + b));
         deadlineWrong(d, 'bf').forEach(b => ng(name + ': ' + b));
         errors.forEach(e => ng(name + ': JSエラー: ' + e));
         await ctx.close();
@@ -512,23 +586,26 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         cdWrong(after, to, cdTo).forEach(b => ng(name + ': 後: ' + b));
         deadlineWrong(after, to).forEach(b => ng(name + ': 後: ' + b));
     };
+    /* time の 10 秒前にページを開き（時計はその間、ふつうに進む）、読み込みが終わったら、時計を time まで進めて止める。
+       止めた後は、runFor・fastForward・setSystemTime で進めた分だけ進む（残りの秒が、読み込みにかかった時間で変わらないように） */
     const openAt = async time => {
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-        await ctx.clock.install({ time });
+        await ctx.clock.install({ time: new Date(time.getTime() - 10000) });
         await ctx.route(u => !u.href.startsWith(base), r => r.abort());
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
         await page.goto(base + 'index.html', { waitUntil: 'load' });
+        await page.clock.pauseAt(time);
         return { ctx, page, errors };
     };
     {
-        const name = '開いたまま 12/16 0:00 を迎えた時（12/15 23:59:50 に開き、15 秒後）';
+        const name = '開いたまま 12/16 0:00 を迎えた時（12/15 23:59:50 から 15 秒）';
         const { ctx, page, errors } = await openAt(jst('2026-12-15T23:59:50'));
         const before = await page.evaluate(collect);
         await page.clock.runFor(15000);
         const mid = await page.evaluate(collect);
-        flip(name, before, 'bf', mid, 'xmas', 'あと1分');
+        flip(name, before, 'bf', mid, 'xmas', '0:00:00:10');
         console.log('    期限 前: ' + deadlines(before) + '\n    期限 後: ' + deadlines(mid));
         /* そのまま開いていて 1/1 0:00 を過ぎた時：切り替わった後も、次の確認の予約が続いている（予約した確認が1回動く所まで時計を進める） */
         const name2 = '続けて、そのまま開いていて 1/1 0:00 を過ぎた時';
@@ -538,7 +615,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         await ctx.close();
     }
     {
-        const name = '開いたまま 1/1 0:00 を迎えた時（12/31 23:59:50 に開き、15 秒後）';
+        const name = '開いたまま 1/1 0:00 を迎えた時（12/31 23:59:50 から 15 秒）';
         const { ctx, page, errors } = await openAt(jst('2026-12-31T23:59:50'));
         const before = await page.evaluate(collect);
         await page.clock.runFor(15000);
@@ -546,30 +623,60 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         errors.forEach(e => ng(name + ': JSエラー: ' + e));
         await ctx.close();
     }
-    /* 開いたままの残りの書き直し：時計を進めると、再読み込みしなくても残りの文字が変わる
-       （残りは分の単位で切り上げるので、文字が変わるのはちょうどの分を過ぎた時。スクリプトはその 50 ミリ秒後に書き直す） */
+    /* 開いたままの残りの書き直し：時計を進めると、再読み込みしなくても残りの文字が変わる。書き直しても、残りの幅が変わらない（数字が左右にずれない）
+       （残りは秒の単位で切り上げるので、文字が変わるのはちょうどの秒を過ぎた時。スクリプトはその 20 ミリ秒後に書き直すので、100 ミリ秒の余裕をみて確かめる） */
     const lives = [
-        ['1分ごと（12/15 23:30:00 に開き、1分後）', '2026-12-15T23:30:00', 60100, 'あと30分', 'あと29分'],
-        ['開いたまま10分（12/15 23:30:00 に開き、10分30秒後）', '2026-12-15T23:30:00', 630000, 'あと30分', 'あと20分'],
-        ['最後の1時間に入った時（12/15 23:00:30 に開き、31 秒後）', '2026-12-15T23:00:30', 31000, 'あと1時間', 'あと59分'],
-        ['最後の1日に入った時（12/15 0:00:50 に開き、15 秒後）', '2026-12-15T00:00:50', 15000, 'あと1日0時間', 'あと23時間'],
-        ['時間が変わる時（12/10 12:00:30 に開き、31 秒後）', '2026-12-10T12:00:30', 31000, 'あと5日12時間', 'あと5日11時間'],
-        ['日が変わる時（12/14 0:00:30 に開き、31 秒後）', '2026-12-14T00:00:30', 31000, 'あと2日0時間', 'あと1日23時間']
+        ['1秒ごと（12/9 9:36:15 から 1.1 秒）', '2026-12-09T09:36:15', 1100, '6:14:23:45', '6:14:23:44'],
+        ['続けて3秒（12/9 9:36:15 から 3.1 秒）', '2026-12-09T09:36:15', 3100, '6:14:23:45', '6:14:23:42'],
+        ['分が変わる時（12/9 9:37:00 から 1.1 秒）', '2026-12-09T09:37:00', 1100, '6:14:23:00', '6:14:22:59'],
+        ['時間が変わる時（12/10 12:00:00 から 1.1 秒）', '2026-12-10T12:00:00', 1100, '5:12:00:00', '5:11:59:59'],
+        ['日が変わる時（12/14 0:00:00 から 1.1 秒）', '2026-12-14T00:00:00', 1100, '2:00:00:00', '1:23:59:59'],
+        ['最後の1日に入った時（12/15 0:00:00 から 1.1 秒）', '2026-12-15T00:00:00', 1100, '1:00:00:00', '0:23:59:59'],
+        ['最後の1分に入った時（12/15 23:59:00 から 1.1 秒）', '2026-12-15T23:59:00', 1100, '0:00:01:00', '0:00:00:59'],
+        ['最後の10秒（12/15 23:59:50 から 9.1 秒）', '2026-12-15T23:59:50', 9100, '0:00:00:10', '0:00:00:01'],
+        ['開いたまま1分（12/15 23:30:00 から 60.1 秒）', '2026-12-15T23:30:00', 60100, '0:00:30:00', '0:00:29:00'],
+        ['開いたまま10分（12/15 23:30:00 から 10分30.1 秒）', '2026-12-15T23:30:00', 630100, '0:00:30:00', '0:00:19:30']
     ];
     for (const [label, openTime, ms, cdFrom, cdTo] of lives) {
         const name = '開いたままの残り: ' + label;
         const { ctx, page, errors } = await openAt(jst(openTime));
         const before = await page.evaluate(collect);
         await page.clock.runFor(ms);
-        flip(name, before, 'bf', await page.evaluate(collect), 'bf', cdFrom, cdTo);
+        const after = await page.evaluate(collect);
+        flip(name, before, 'bf', after, 'bf', cdFrom, cdTo);
+        const moved = widthWrong(before, after);
+        console.log('    残りの幅: ' + (moved.length ? moved.join(' | ') : '変わらない（' + before.cds.map(c => (WHERE[c.where] || c.where) + ' ' + (c.where === 'sec' ? c.widths.filter((w, i) => i % 2 === 0).join('/') + '（箱）' : c.widths.join('/'))).join('・') + '）'));
+        moved.forEach(b => ng(name + ': ' + b));
+        errors.forEach(e => ng(name + ': JSエラー: ' + e));
+        await ctx.close();
+    }
+    /* 数字の並びが変わっても、残りの幅が変わらない（どの数字も同じ幅で、字を詰めない。書体によっては「11」のように数字が並ぶと詰まるため、
+       同じ数字が並ぶ時と、そうでない時を比べる）。12/10 12:00:00 に開いたタブへ、残りの数字の並びが違う時刻に戻った時の幅を、開いた時の幅と比べる */
+    {
+        const name = '残りの幅（数字の並びを変えて）';
+        const { ctx, page, errors } = await openAt(jst('2026-12-10T12:00:00'));
+        const first = await page.evaluate(collect);
+        cdWrong(first, 'bf', '5:12:00:00').forEach(b => ng(name + ': 開いた時: ' + b));
+        const seen = [first.cds.length ? first.cds[0].text : 'なし']; let moved = 0;
+        for (const [t, want] of [['2026-12-10T12:48:49', '5:11:11:11'], ['2026-12-10T15:51:52', '5:08:08:08'], ['2026-12-10T13:49:50', '5:10:10:10'], ['2026-12-10T06:42:43', '5:17:17:17'],
+            ['2026-12-10T22:58:59', '5:01:01:01'], ['2026-12-10T00:00:01', '5:23:59:59'], ['2026-12-11T00:00:00', '5:00:00:00']]) {
+            await page.clock.setSystemTime(jst(t));
+            await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+            const d = await page.evaluate(collect);
+            cdWrong(d, 'bf', want).forEach(b => ng(name + '（' + t.replace('T', ' ') + '）: ' + b));
+            const w = widthWrong(first, d); moved += w.length;
+            w.forEach(b => ng(name + '（「' + seen[0] + '」と「' + (d.cds.length ? d.cds[0].text : 'なし') + '」）: ' + b));
+            seen.push(d.cds.length ? d.cds[0].text : 'なし');
+        }
+        console.log(name + ': ' + seen.join('・') + ' … ' + (moved ? '幅が変わる' : '幅は同じ（' + first.cds.map(c => (WHERE[c.where] || c.where) + ' ' + (c.where === 'sec' ? c.widths.filter((x, i) => i % 2 === 1).join('/') + '（数字）' : c.widths.join('/'))).join('・') + '）'));
         errors.forEach(e => ng(name + ': JSエラー: ' + e));
         await ctx.close();
     }
     const returns = [
-        ['12/10', '2026-12-10T12:00:00', 'bf', '12/13', '2026-12-13T12:00:00', 'bf', ['visibilitychange', 'pageshow'], 'あと5日12時間', 'あと2日12時間'],
-        ['12/10', '2026-12-10T12:00:00', 'bf', '12/20', '2026-12-20T10:00:00', 'xmas', ['visibilitychange', 'pageshow'], 'あと5日12時間'],
+        ['12/10', '2026-12-10T12:00:00', 'bf', '12/13', '2026-12-13T12:00:00', 'bf', ['visibilitychange', 'pageshow'], '5:12:00:00', '2:12:00:00'],
+        ['12/10', '2026-12-10T12:00:00', 'bf', '12/20', '2026-12-20T10:00:00', 'xmas', ['visibilitychange', 'pageshow'], '5:12:00:00'],
         ['12/28', '2026-12-28T12:00:00', 'xmas', '1/5', '2027-01-05T10:00:00', 'after', ['visibilitychange', 'pageshow']],
-        ['12/10', '2026-12-10T12:00:00', 'bf', '1/5', '2027-01-05T10:00:00', 'after', ['visibilitychange'], 'あと5日12時間']
+        ['12/10', '2026-12-10T12:00:00', 'bf', '1/5', '2027-01-05T10:00:00', 'after', ['visibilitychange'], '5:12:00:00']
     ];
     for (const [openLabel, openTime, from, backLabel, backTime, to, hows, cdFrom, cdTo] of returns) {
         for (const how of hows) {
@@ -609,7 +716,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
             }));
             console.log(name + ': 読み込み ' + r.state + '・後ろの部分 ' + (r.rest ? '届いている' : 'まだ') + '・is-bf ' + r.bf + '・帯の残り「' + r.text + '」');
             if (r.state !== 'loading' || r.rest) { ng(name + ': 読み込みの途中で確かめられていない（' + r.state + '）'); }
-            if (!r.bf || r.text !== CASES[0].cd) { ng(name + ': 帯の残りが「' + r.text + '」（「' + CASES[0].cd + '」のはず）・is-bf ' + r.bf); }
+            if (!r.bf || r.text !== cdText('clock', CASES[0].cd)) { ng(name + ': 帯の残りが「' + r.text + '」（「' + cdText('clock', CASES[0].cd) + '」のはず）・is-bf ' + r.bf); }
             await page.waitForLoadState('load');
             const d = await page.evaluate(collect);
             cdWrong(d, 'bf', CASES[0].cd).forEach(b => ng(name + ': 読み込みが終わった後: ' + b));
@@ -618,20 +725,103 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         }
     }
 
-    /* 期間中の見た目：はみ出し・重なり・見出しの行数（ブラックフライデーとクリスマスの両方） */
-    for (const [label, time] of [['ブラックフライデー', CASES[0].time], ['クリスマス', jst('2026-12-20T12:00:00')]]) {
-        for (const [W, H] of [[320, 568], [390, 844], [1366, 800]]) {
+    /* 画面の下の帯：ページの一番上では、追従のボタンと一緒に画面の外にある（ファーストビューに重ならない）。
+       下へ進んで追従のボタンが出た時、ブラックフライデーの間は、残りがボタンの上に、画面の中で見える（390・320px）。
+       ボタンの位置と大きさは、帯のないクリスマスの時と同じ（ボタンは画面の下の端に付いたまま、帯はその上に足す）。
+       クリスマスの間は、ボタンが出ても帯は見えない。パソコン（1366px）では、追従のボタンごと出ない。
+       （動きを減らす設定で開き、ボタンが滑り出る動きを待たずに確かめる） */
+    {
+        const dockState = () => {
+            const vis = el => !!el && el.getClientRects().length > 0;
+            const r = el => { const q = el.getBoundingClientRect(); return { left: q.left, right: q.right, top: q.top, bottom: q.bottom }; };
+            const dock = document.getElementById('dock');
+            const strip = dock && dock.querySelector('.dock__cd');
+            const cd = strip && strip.querySelector('[data-countdown]');
+            return {
+                dock: vis(dock), on: !!dock && dock.classList.contains('is-on'), moving: !!dock && getComputedStyle(dock).transform !== 'none',
+                strip: vis(strip) ? r(strip) : null, text: cd ? cd.textContent : null,
+                buttons: dock ? Array.from(dock.children).filter(el => el !== strip && vis(el)).map(r) : [],
+                vw: window.innerWidth, vh: window.innerHeight
+            };
+        };
+        const span = q => Math.round(q.left) + '〜' + Math.round(q.right) + ' × ' + Math.round(q.top) + '〜' + Math.round(q.bottom);
+        const buttonsOf = {};
+        for (const [label, time, mode] of [['ブラックフライデー', CASES[0].time, 'bf'], ['クリスマス', jst('2026-12-20T12:00:00'), 'xmas']]) {
+            for (const [W, H] of [[390, 844], [320, 568], [768, 1024], [1366, 800]]) {
+                const name = '画面の下の帯（' + label + '）' + W + 'x' + H;
+                const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 800, hasTouch: W < 800, reducedMotion: 'reduce' });
+                await ctx.clock.setFixedTime(time);
+                await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+                const page = await ctx.newPage();
+                const errors = [];
+                page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+                await page.goto(base + 'index.html', { waitUntil: 'load' });
+                const top = await page.evaluate(dockState);
+                /* ファーストビューを過ぎた所（その下の端から 300px 下）まで進める */
+                await page.evaluate(() => window.scrollTo({ top: document.querySelector('.fv').getBoundingClientRect().bottom + window.scrollY + 300, behavior: 'instant' }));
+                if (W < 1024) {
+                    await page.waitForFunction(() => { const d = document.getElementById('dock'); return d.classList.contains('is-on') && getComputedStyle(d).transform === 'none'; }, null, { timeout: 5000 }).catch(() => {});
+                }
+                const s = await page.evaluate(dockState);
+                const btnTop = s.buttons.length ? Math.min(...s.buttons.map(b => b.top)) : NaN;
+                console.log(name + ': 一番上で ' + (top.strip ? '帯の上の端 ' + Math.round(top.strip.top) : '帯なし') + '・下へ進むと 追従のボタン ' + (s.dock ? (s.on ? '出る' : '出ない') : 'なし（display: none）') +
+                    '・帯 ' + (s.strip ? span(s.strip) + '「' + s.text + '」' : '見えない') + '・ボタンの上の端 ' + (isNaN(btnTop) ? 'なし' : Math.round(btnTop)) + '・画面の高さ ' + s.vh);
+                if (W >= 1024) {
+                    if (s.dock || s.strip) { ng(name + ': パソコンの幅なのに、追従のボタンか画面の下の帯が出ている'); }
+                } else {
+                    const parts = [top.strip, ...top.buttons].filter(Boolean);
+                    if (parts.some(q => q.top < top.vh - 0.5)) { ng(name + ': ページの一番上で、画面の下の帯か追従のボタンが画面に入っている（ファーストビューに重なる）'); }
+                    if (!s.dock || !s.on || s.moving) { ng(name + ': 下へ進んでも、追従のボタンが出ない（' + JSON.stringify({ dock: s.dock, on: s.on, moving: s.moving }) + '）'); }
+                    if (s.buttons.length !== 3) { ng(name + ': 追従のボタンが3つでない（' + s.buttons.length + '）'); }
+                    if (s.buttons.some(b => b.top < -0.5 || b.bottom > s.vh + 0.5)) { ng(name + ': 追従のボタンが画面からはみ出し'); }
+                    if (mode === 'bf') {
+                        if (!s.strip) { ng(name + ': 画面の下の帯が見えない'); } else {
+                            if (s.strip.top < -0.5 || s.strip.bottom > s.vh + 0.5 || s.strip.left < -0.5 || s.strip.right > s.vw + 0.5) { ng(name + ': 画面の下の帯が画面からはみ出し（' + span(s.strip) + '）'); }
+                            if (s.strip.bottom > btnTop + 0.5) { ng(name + ': 画面の下の帯がボタンに重なる（帯の下の端 ' + s.strip.bottom + '・ボタンの上の端 ' + btnTop + '）'); }
+                            if (s.text !== cdText('clock', CASES[0].cd)) { ng(name + ': 画面の下の帯の残りが「' + s.text + '」（「' + cdText('clock', CASES[0].cd) + '」のはず）'); }
+                        }
+                    } else if (s.strip) { ng(name + ': クリスマスの間なのに、画面の下の帯が見える'); }
+                    (buttonsOf[W] = buttonsOf[W] || {})[mode] = s.buttons;
+                }
+                errors.forEach(e => ng(name + ': JSエラー: ' + e));
+                await ctx.close();
+            }
+        }
+        Object.keys(buttonsOf).forEach(W => {
+            const { bf, xmas } = buttonsOf[W];
+            const same = bf && xmas && bf.length === xmas.length && bf.every((q, i) => ['left', 'right', 'top', 'bottom'].every(k => Math.abs(q[k] - xmas[i][k]) <= 0.5));
+            console.log('追従のボタンの位置と大きさ（' + W + 'px、ブラックフライデーとクリスマス）: ' + (same ? '同じ' : '違う'));
+            if (!same) { ng('追従のボタンの位置か大きさが、ブラックフライデーとクリスマスで違う（' + W + 'px）: ' + JSON.stringify({ bf: (bf || []).map(span), xmas: (xmas || []).map(span) })); }
+        });
+    }
+
+    /* 期間中の見た目：はみ出し・重なり・見出しの行数（ブラックフライデーとクリスマスの両方）。
+       一番上の帯の高さは、ブラックフライデーとクリスマスで同じ（残りを出しても帯は高くならない。12/9 のオーナーの決定「帯の高さは今のまま」） */
+    const barOf = {};
+    for (const [label, time, mode] of [['ブラックフライデー', CASES[0].time, 'bf'], ['クリスマス', jst('2026-12-20T12:00:00'), 'xmas']]) {
+        for (const [W, H] of [[320, 568], [390, 844], [768, 1024], [1366, 800]]) {
             const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 800, hasTouch: W < 800 });
             await ctx.clock.setFixedTime(time);
             await ctx.route(u => !u.href.startsWith(base), r => r.abort());
             const page = await ctx.newPage();
             await page.goto(base + 'index.html', { waitUntil: 'load' });
             const out = await page.evaluate(layout);
-            console.log('見た目（' + label + '）' + W + 'x' + H + ': ' + (out.length ? out.join(' | ') : '問題なし'));
+            const bar = await page.evaluate(() => {
+                const b = Array.from(document.querySelectorAll('.xbar')).find(el => el.getClientRects().length > 0);
+                return b ? Math.round(b.getBoundingClientRect().height * 100) / 100 : null;
+            });
+            console.log('見た目（' + label + '）' + W + 'x' + H + ': 帯の高さ ' + bar + 'px・' + (out.length ? out.join(' | ') : '問題なし'));
             out.forEach(o => ng(label + ' ' + W + 'px: ' + o));
+            (barOf[W] = barOf[W] || {})[mode] = bar;
             await ctx.close();
         }
     }
+    Object.keys(barOf).forEach(W => {
+        const { bf, xmas } = barOf[W];
+        const same = bf !== null && xmas !== null && Math.abs(bf - xmas) <= 0.5;
+        console.log('一番上の帯の高さ（' + W + 'px）: ブラックフライデー ' + bf + 'px・クリスマス ' + xmas + 'px（' + (same ? '同じ' : '違う') + '）');
+        if (!same) { ng('一番上の帯の高さが、ブラックフライデーとクリスマスで違う（' + W + 'px: ' + bf + 'px と ' + xmas + 'px）'); }
+    });
 
     await browser.close();
     server.close();

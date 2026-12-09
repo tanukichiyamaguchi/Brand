@@ -107,8 +107,8 @@
          （価格・割引・条件はクリスマスキャンペーンと同じ。期限の表示だけ、ブラックフライデーの間は「12/15（火）まで」、クリスマスの間は「12/31（木）まで」。
          12/9 のオーナーの決定）。12/16 0:00 からはクリスマスキャンペーンの表示に戻る。
          開いたまま切り替わりの時刻を過ぎた時と、タブに戻った時（「戻る」で表示し直した時を含む）にも判定し直す。
-         ブラックフライデーの間は、帯と枠の data-countdown に、data-bf-end までの残りを「あと○日○時間」で書き、1分ごとに書き直す
-         （12/9 のオーナーの決定。CAMPAIGN.md）。
+         ブラックフライデーの間は、data-countdown（一番上の帯・キャンペーンの枠・画面の下の帯）に、data-bf-end までの残りを書き、1秒ごとに書き直す
+         （帯は「6日 14:23:45」の形、枠は日・時間・分・秒の4つの箱。12/9 のオーナーの決定。CAMPAIGN.md）。
          表示の切り替えは css/xmas.css と css/bf.css（JavaScript が動かない時は期間後と同じ表示）。
          URL に ?preview=after を付けると終わった後の表示、?preview=xmas を付けるとブラックフライデーの間でもクリスマスの表示を、今すぐ確かめられる -->
     <script>
@@ -117,31 +117,46 @@
         var bfEnd = Date.parse(root.getAttribute('data-bf-end') || '');
         var preview = /[?&]preview=after(&|#|$)/.test(window.location.search);
         var previewXmas = /[?&]preview=xmas(&|#|$)/.test(window.location.search);
-        /* 残り（ミリ秒）を「あと○日○時間」にする。最後の1日は「あと○時間」、最後の1時間は「あと○分」。
-           分の単位で切り上げてから数える（「あと0分」とは出さない。実際の残りより長く見える差は1分未満） */
-        function left(ms) {
-          var m = Math.ceil(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
-          return 'あと' + (d ? d + '日' + h + '時間' : m >= 60 ? h + '時間' : m + '分');
+        /* 残り（ミリ秒）を、日・時・分・秒の4つの文字にする（時・分・秒は2桁。5 → 05。桁の数が変わらないので、数字が左右にずれない）。
+           秒の単位で切り上げてから数える（すべて 0 の「0日 00:00:00」とは出さない。実際の残りより長く見える差は1秒未満） */
+        function two(n) { return (n < 10 ? '0' : '') + n; }
+        function parts(ms) {
+          var s = Math.ceil(ms / 1000);
+          return [String(Math.floor(s / 86400)), two(Math.floor(s % 86400 / 3600)), two(Math.floor(s % 3600 / 60)), two(s % 60)];
         }
+        /* data-countdown に残りを書く。"clock" は「6日 14:23:45」の形（一番上の帯と、画面の下の帯）、"tiles" は日・時間・分・秒の4つの箱（キャンペーンの枠）。
+           初めて書く時に形を作り、その後は、変わった数字だけを書き直す */
+        function draw(el, p) {
+          var tiles = el.getAttribute('data-countdown') === 'tiles';
+          if (!el.firstChild) {
+            el.innerHTML = tiles
+              ? '<span><b></b><small>日</small></span><span><b></b><small>時間</small></span><span><b></b><small>分</small></span><span><b></b><small>秒</small></span>'
+              : '<span></span><small>日</small><span></span>';
+          }
+          var v = tiles ? p : [p[0], p[1] + ':' + p[2] + ':' + p[3]], slots = el.getElementsByTagName(tiles ? 'b' : 'span');
+          for (var i = 0; i < v.length; i++) { if (slots[i] && slots[i].textContent !== v[i]) { slots[i].textContent = v[i]; } }
+        }
+        /* html の class を付け外しする（もう付いている・外れている時は触らない。1秒ごとに呼ぶため） */
+        function set(name, on) { if (root.classList.contains(name) !== on) { root.classList[on ? 'add' : 'remove'](name); } }
         /* 表示を決め、次に確かめるまでの時間（ミリ秒）を返す。期間後は 0（もう確かめない） */
         function apply() {
           var now = Date.now();
           var after = preview || isNaN(end) || now >= end;
           var bf = !after && !previewXmas && now < bfEnd;
-          root.classList.remove(after ? 'is-xmas' : 'is-after-xmas');
-          root.classList.add(after ? 'is-after-xmas' : 'is-xmas');
-          root.classList[bf ? 'add' : 'remove']('is-bf');
+          set('is-xmas', !after);
+          set('is-after-xmas', after);
+          set('is-bf', bf);
           if (bf) {
-            /* 帯と枠の残りを書き直す（同じ文字の時は触らない） */
-            var t = left(bfEnd - now), els = document.querySelectorAll('[data-countdown]');
-            for (var i = 0; i < els.length; i++) { if (els[i].textContent !== t) { els[i].textContent = t; } }
+            /* 帯・枠・画面の下の帯の残りを書き直す */
+            var p = parts(bfEnd - now), els = document.querySelectorAll('[data-countdown]');
+            for (var i = 0; i < els.length; i++) { draw(els[i], p); }
           }
-          /* ブラックフライデーの間は、残りの表示が次に変わる時（1分ごと）。そのほかは次の切り替わりの時刻（長くても1時間後） */
-          return after ? 0 : bf ? ((bfEnd - now) % 60000 || 60000) + 50 : Math.min(end - now + 50, 3600000);
+          /* ブラックフライデーの間は、残りの表示が次に変わる時（1秒ごと。その 20 ミリ秒後）。そのほかは次の切り替わりの時刻（長くても1時間後） */
+          return after ? 0 : bf ? ((bfEnd - now) % 1000 || 1000) + 20 : Math.min(end - now + 50, 3600000);
         }
         /* 次の切り替わりの時刻（ブラックフライデーの間は、残りの表示が変わる時刻）になったら、その場で表示を変える */
         (function tick() { var next = apply(); if (next) { setTimeout(tick, next); } })();
-        /* 帯と枠はこのスクリプトより後に読み込まれるので、読み込まれたらすぐに残りを書く（空のまま見えないように）。
+        /* 帯・枠・画面の下の帯はこのスクリプトより後に読み込まれるので、読み込まれたらすぐに残りを書く（空のまま見えないように）。
            読み込みが終わったら見張りをやめる */
         if (window.MutationObserver) {
           var watch = new MutationObserver(function () { apply(); });
@@ -176,7 +191,7 @@
     <!-- ブラックフライデー（12/15 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md）。
          ?v= は版の印。css/bf.css を直して公開する時は、この値も変える（ブラウザに古い css/bf.css が残ったまま、
          新しい index.html が読まれると、帯の残りに古い見た目が当たって帯が崩れるため。公開の直後に再読み込みした時など） -->
-    <link rel="stylesheet" href="css/bf.css?v=20261209">
+    <link rel="stylesheet" href="css/bf.css?v=20261209b">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
@@ -338,11 +353,11 @@
     <section class="fv">
       <!-- 一番上の帯。12/15 まではブラックフライデー（bf-on）、12/16 からはクリスマス（xmas-on）のどちらか一方だけが見える（CAMPAIGN.md） -->
       <a class="xbar xbar--bf bf-on" href="#bf">
-        <!-- 1行目：英字の名前と、ブラックフライデーが終わる（12/15 23:59）までの残り。残りは <head> のスクリプトが data-countdown に書く（12/9 のオーナーの決定）。
-             残りは下の枠の見出しにも読み上げられる形で書いているので、帯では読み上げない（帯のリンクの名前が1分ごとに変わらないように） -->
+        <!-- 1行目：英字の名前と、ブラックフライデーが終わる（12/15 23:59）までの残り（「6日 14:23:45」の形）。残りは <head> のスクリプトが data-countdown に書き、
+             1秒ごとに書き直す（12/9 のオーナーの決定）。残りは下の枠にも読み上げられる形で書いているので、帯では読み上げない（帯のリンクの名前が1秒ごとに変わらないように） -->
         <span class="xbar__top">
           <span class="xbar__en" aria-hidden="true">Black Friday</span>
-          <span class="xbar__cd" aria-hidden="true">終了まで<b data-countdown></b></span>
+          <span class="xbar__cd" aria-hidden="true">終了まで<b data-countdown="clock"></b></span>
         </span>
         <span class="xbar__jp">ブラックフライデー<small>12/15（火）まで</small></span>
         <span class="xbar__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
@@ -417,9 +432,9 @@
           <p class="xmas__en">Black Friday</p>
           <h2 class="xmas__ttl" id="bfTtl">ブラックフライデー<br>キャンペーン</h2>
           <p class="xmas__period"><b>12月15日（火）</b>まで</p>
-          <!-- ブラックフライデーが終わる（12/15 23:59）までの残り。<head> のスクリプトが data-countdown に「あと○日○時間」を書く（12/9 のオーナーの決定。CAMPAIGN.md）。
-               1分ごとに書き直すので、読み上げで毎回知らせる設定（aria-live）にはしない -->
-          <p class="xmas__cd">ブラックフライデー終了まで<b data-countdown></b></p>
+          <!-- ブラックフライデーが終わる（12/15 23:59）までの残り。<head> のスクリプトが data-countdown に、日・時間・分・秒の4つの箱を書く（12/9 のオーナーの決定。CAMPAIGN.md）。
+               1秒ごとに書き直すので、読み上げで毎回知らせる設定（aria-live）にはしない -->
+          <p class="xmas__cd">ブラックフライデー終了まで<span class="xmas__tiles" data-countdown="tiles"></span></p>
         </div>
 
         <div class="xmas__box">
@@ -1247,6 +1262,9 @@
 
 <!-- 追従CTA（スマホ・タブレット） -->
 <div class="dock" id="dock">
+  <!-- ブラックフライデーの間だけ、ボタンの上に、終わる（12/15 23:59）までの残りを細い帯で出す（12/9 のオーナーの決定。CAMPAIGN.md）。
+       残りは <head> のスクリプトが data-countdown に書き、1秒ごとに書き直す。読み上げは、キャンペーンの枠の残りに任せる -->
+  <p class="dock__cd bf-on" aria-hidden="true"><span class="dock__en">Black Friday</span>終了まで<b data-countdown="clock"></b></p>
   <button class="dock__idx" type="button" data-index-open aria-controls="indexSheet" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
     <span>目次</span>

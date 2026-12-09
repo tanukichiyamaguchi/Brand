@@ -3,7 +3,7 @@
    中身（価格・割引・条件）はクリスマスキャンペーンと同じで、名前と見た目（黒大理石×金）を変える（オーナーの決定）。
    期限の日付は、index.html にブラックフライデー（12/15（火））とクリスマス（12/31（木））の両方を書いてあり、
    下の bf-on・xmas-on の切り替えで、時刻に合った方だけが見える（12/9 のオーナーの決定）。
-   帯と枠には、ブラックフライデーが終わる（12/15 23:59）までの残り（カウントダウン）も出す（12/9 のオーナーの決定）。
+   一番上の帯・枠・画面の下（追従のボタンの上）には、ブラックフライデーが終わる（12/15 23:59）までの残り（カウントダウン。1秒ごと）も出す（12/9 のオーナーの決定）。
    html の is-bf は、index.html の <head> のスクリプトが、キャンペーンの期間中（is-xmas）のうち
    data-bf-end（2026-12-16T00:00:00+09:00）より前だけ付ける。css/xmas.css の後に読み込み、その見た目を上書きする。
    12/16 からは使われない。1月の片付けで css/xmas.css と一緒に消す（CAMPAIGN.md）。
@@ -30,16 +30,20 @@ html.is-bf .xmas-on { display: none !important; }
     animation: bf-sheen 7s ease-in-out 2s infinite;
 }
 @keyframes bf-sheen { 0% { transform: translateX(0); } 28%, 100% { transform: translateX(290%); } }
-/* 1行目：英字の名前と、ブラックフライデーが終わる（12/15 23:59）までの残り（カウントダウン。12/9 のオーナーの決定）。
-   帯の高さ（スマホでは 40px）は変えない。320px の画面でも1行に収め、右の矢印に重ねない（tools/check-campaign.js が確かめる） */
+/* 1行目：英字の名前と、ブラックフライデーが終わる（12/15 23:59）までの残り（カウントダウン。「6日 14:23:45」の形で、1秒ごとに変わる。12/9 のオーナーの決定）。
+   帯の高さ（スマホでは 40px）は変えず、数字だけを大きくする。320px の画面でも1行に収め、右の矢印に重ねない（tools/check-campaign.js が確かめる）。
+   数字は幅のそろった形（tabular-nums）にし、字の詰め（カーニング）もしない（書体によっては「11」のように数字が並ぶと詰まり、幅が変わるため）。
+   1秒ごとに変わっても、残りと、同じ行の英字が左右にずれない。
+   数字の行の高さは 1 にする（大きくした数字で行が高くなり、パソコン・タブレットの帯が 54px から 55px に伸びないように。帯の高さはクリスマスの帯と同じ） */
 .xbar__top { display: flex; align-items: baseline; justify-content: center; gap: 0 8px; white-space: nowrap; }
 .xbar__cd { font-weight: 700; font-size: 12px; line-height: 1.15; letter-spacing: .02em; color: var(--on-d); }
-.xbar__cd b { margin-left: 4px; color: var(--gold-l); font-variant-numeric: tabular-nums; }
+.xbar__cd b { margin-left: 4px; font-size: 15px; line-height: 1; letter-spacing: .03em; color: var(--gold-l); font-variant-numeric: tabular-nums; font-kerning: none; }
+.xbar__cd b small { margin: 0 3px 0 1px; font-size: 11px; letter-spacing: 0; }
 @media (max-width: 480px) { .xbar__cd { line-height: 1.1; } }
 @media (max-width: 350px) {
     .xbar__top { gap: 0 6px; }
     .xbar__cd { font-size: 11px; letter-spacing: 0; }
-    .xbar__cd b { margin-left: 3px; }
+    .xbar__cd b { margin-left: 3px; font-size: 14px; letter-spacing: .01em; }
 }
 
 /* ファーストビューの写真には雪を降らせない */
@@ -65,11 +69,22 @@ html.is-xmas.is-bf .fv__stamp i { color: var(--ink); background: var(--g-gold); 
 .xmas--bf .xmas__ttl { color: var(--gold-l); letter-spacing: .05em; padding-left: .05em; }
 .xmas--bf .xmas__box { box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
 .xmas--bf .xmas__lbl span { background: var(--ink); color: var(--gold-l); box-shadow: 0 0 0 2px var(--gold); }
-/* 見出しの下：ブラックフライデーが終わるまでの残り（カウントダウン。12/9 のオーナーの決定）。上に「ブラックフライデー終了まで」、下に大きく「あと○日○時間」 */
+/* 見出しの下：ブラックフライデーが終わるまでの残り（カウントダウン。12/9 のオーナーの決定）。
+   上に「ブラックフライデー終了まで」、下に日・時間・分・秒の4つの箱（金の縁）と、その下に単位。数字は1秒ごとに変わる。
+   箱の幅は 58px で、数字が変わっても同じ（箱が左右にずれない）。箱の中の数字も、帯と同じく幅をそろえ、字を詰めない。
+   320px の画面でも枠に収まる（tools/check-campaign.js が確かめる） */
 .xmas__cd { margin-top: 12px; font-weight: 700; font-size: 13px; line-height: 1.5; letter-spacing: .08em; color: var(--on-d); }
-.xmas__cd b { display: block; margin-top: 1px; font-size: 22px; line-height: 1.3; letter-spacing: .06em; color: var(--gold-l); font-variant-numeric: tabular-nums; }
-/* 残りがまだ書けていない（空の）時は、帯の残りも枠の残りも出さない（<head> のスクリプトが、帯と枠が読み込まれたらすぐ書く） */
-.xbar__cd:has(b:empty), .xmas__cd:has(b:empty) { display: none; }
+.xmas__tiles { display: flex; justify-content: center; gap: 8px; margin-top: 8px; letter-spacing: 0; }
+.xmas__tiles > span { display: grid; justify-items: center; gap: 5px; }
+.xmas__tiles b {
+    display: grid; place-items: center; min-width: 58px; height: 58px; padding: 0 6px; border-radius: 12px;
+    background: linear-gradient(180deg, #2E261E 0%, #14100C 100%);
+    box-shadow: inset 0 0 0 1px rgba(201, 164, 92, .85), 0 6px 14px rgba(0, 0, 0, .35);
+    font-size: 30px; line-height: 1; letter-spacing: .02em; color: var(--gold-l); font-variant-numeric: tabular-nums; font-kerning: none;
+}
+.xmas__tiles small { font-size: 11px; line-height: 1; letter-spacing: .12em; color: var(--on-d); }
+/* 残りがまだ書けていない（空の）時は、残りを「終了まで」の言葉ごと出さない（<head> のスクリプトが、帯・枠・画面の下の帯が読み込まれたらすぐ書く） */
+.xbar__cd:has([data-countdown]:empty), .xmas__cd:has([data-countdown]:empty), .dock__cd:has([data-countdown]:empty) { display: none; }
 
 /* 割引率：黒い円に金の数字（クリスマスのオーナメントの吊り金具は付けない） */
 .xmas--bf .xoffer__off {
@@ -89,6 +104,20 @@ html.is-xmas.is-bf .fv__stamp i { color: var(--ink); background: var(--g-gold); 
 /* 店販：上の縁を金に（クリスマスのリボンは付けない） */
 .xmas--bf .xmas__box--gift::before { background: var(--g-gold); }
 .xmas--bf .xshop__plus { background: var(--ink) var(--mb) center / 300px; color: var(--on-d); }
+
+/* ---------- 画面の下（追従のボタン。css/lp.css の .dock）：ボタンの上に、ブラックフライデーが終わるまでの残り（12/9 のオーナーの決定） ----------
+   ボタンと一緒に、下へ進んだ時だけ出る。パソコン（1024px 以上）では .dock ごと出ない。ブラックフライデーの後は bf-on で隠れる。
+   残りは「6日 14:23:45」の形で、1秒ごとに変わる（帯と同じく、数字の幅をそろえ、字を詰めない）。読み上げは枠の残りに任せる（index.html で aria-hidden） */
+.dock__cd {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    height: 34px; margin: 0; border-radius: 12px;
+    background: var(--ink) var(--mb) center / 300px; color: var(--on-d);
+    box-shadow: inset 0 0 0 1px rgba(201, 164, 92, .9), 0 6px 16px rgba(25, 21, 18, .28);
+    font-weight: 700; font-size: 12px; line-height: 1; letter-spacing: .04em; white-space: nowrap;
+}
+.dock__en { font-family: var(--f-en); font-style: italic; font-weight: 600; font-size: 13px; color: var(--gold-l); }
+.dock__cd b { font-size: 17px; letter-spacing: .03em; color: var(--gold-l); font-variant-numeric: tabular-nums; font-kerning: none; }
+.dock__cd b small { margin: 0 3px 0 1px; font-size: 11px; letter-spacing: 0; }
 
 /* ---------- 離脱バナー（css/exit.css）：黒い縁に金の線と「Black Friday」 ---------- */
 html.is-xmas.is-bf .exit__card {
