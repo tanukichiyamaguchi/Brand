@@ -522,14 +522,14 @@ button { font: inherit; color: inherit; }
     .tags, .fv .band, .fv .assure__more { display: none; }
     .fv {
         --fv-hd: 72px;                          /* ヘッダー（.hd の上の余白 12px ＋ バー 60px） */
-        --fv-xb: 0px;                           /* クリスマスの帯と、その下の余白（期間中だけ css/xmas.css が入れる） */
+        --fv-xb: 0px;                           /* キャンペーンの帯（ブラックフライデー・クリスマス）と、その下の余白（期間中だけ css/xmas.css が入れる） */
         --fv-f0: clamp(11px, 3.2vw, 14px);      /* 見出しの上の一文 */
         --fv-f1: clamp(19px, 5.8vw, 28px);      /* 眉毛とまつ毛で、 */
         --fv-f2: clamp(46px, 14.4vw, 70px);     /* 目元が */
         --fv-f3: clamp(30px, 9.6vw, 46px);      /* 変わる。 */
         --fv-fb: clamp(15px, 4.4vw, 21px);      /* ラベル帯 */
         --fv-rest: calc(
-            var(--fv-hd) + 10px + var(--fv-xb)                                    /* ヘッダー、その下の余白、クリスマスの帯 */
+            var(--fv-hd) + 10px + var(--fv-xb)                                    /* ヘッダー、その下の余白、キャンペーンの帯 */
             + 1px + 16px + var(--fv-f0) * 1.6 + 4px                              /* カードの枠、上の余白、上の一文 */
             + var(--fv-f1) * 1.32 + var(--fv-f2) * 1.28 + var(--fv-f3) * 1.32   /* 見出し3行（行の高さ ＋ 上下の .09em） */
             + 2px                                                                /* 写真の上の余白 */

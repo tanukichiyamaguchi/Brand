@@ -12,7 +12,9 @@
  *     - デザインノートがラベル帯・クーポンの印に重ならないこと
  *   とても低い画面（SHORT）… 収まらなくてよい。写真が 140px で止まり、中身が次の章へはみ出さないこと
  *   タブレット・パソコン（WIDE）… 今までどおり。タグの帯・ロゴの帯・案内の2行（1行目は「女性専用・当日予約OK」）が見えていて、写真が 3:2 であること
- * どれも、クリスマスキャンペーンの期間中（12/15）と期間後（1/5）の2つの時刻で確かめる（ブラウザの時計を止める）。
+ * どれも、ブラックフライデー（12/10）・クリスマスキャンペーン（12/20）・期間後（1/5）の3つの時刻で確かめる（ブラウザの時計を止める）。
+ * 期間中は、時刻に合った帯（12/15 まではブラックフライデー、12/16 からはクリスマス）だけが見えていること、
+ * スマホではその帯の高さが 40px であること（css/xmas.css の --fv-xb：帯 40px ＋ 下の余白 8px の前提）も確かめる。
  *
  * 実機のブラウザ（Safari・Chrome・アプリの中のブラウザ）では、アドレスバーなどの大きさで、見えている部分の高さが
  * この検査と数 px〜数十 px 違うことがある。ここで確かめられるのは Chromium で、機種データの大きさにした時だけ。
@@ -45,7 +47,8 @@ const WIDE = [['481px', 481, 900, 1], ['タブレット 768×1024', 768, 1024, 2
 const jst = s => new Date(s + '+09:00');
 /* 表の桁をそろえる（全角の文字は2桁と数える） */
 const pad = (s, n) => s + ' '.repeat(Math.max(0, n - [...s].reduce((w, c) => w + (c.charCodeAt(0) > 0xff ? 2 : 1), 0)));
-const TIMES = [['期間中', jst('2026-12-15T12:00:00')], ['期間後', jst('2027-01-05T12:00:00')]];
+/* [名前, 時刻, 見えるはずの帯のリンク先] */
+const TIMES = [['ブラックフライデー', jst('2026-12-10T12:00:00'), ['#bf']], ['クリスマス', jst('2026-12-20T12:00:00'), ['#xmas']], ['期間後', jst('2027-01-05T12:00:00'), []]];
 const only = process.argv[2] ? process.argv[2].split(',').map(Number) : null;
 
 function serve() {
@@ -77,7 +80,8 @@ function measure() {
         vw: window.innerWidth, vh: window.innerHeight,
         overflowX: document.documentElement.scrollWidth - window.innerWidth,
         xmas: document.documentElement.classList.contains('is-xmas'),
-        xbar: shown(q('.fv .xbar')),
+        bf: document.documentElement.classList.contains('is-bf'),
+        bars: Array.from(document.querySelectorAll('.fv .xbar')).filter(shown).map(el => ({ href: el.getAttribute('href'), height: el.getBoundingClientRect().height, mb: parseFloat(getComputedStyle(el).marginBottom) })),
         tags: shown(q('.tags')), band: shown(q('.fv .band')), more: shown(q('.fv .assure__more')), only: shown(q('.fv .assure__only')),
         assureText: assure ? assure.innerText.trim() : '',
         assure: shown(assure) ? box(assure) : null,
@@ -116,7 +120,7 @@ function measure() {
         return m;
     }
 
-    for (const [when, time] of TIMES) {
+    for (const [when, time, wantBars] of TIMES) {
         console.log('== ' + when + ' ==');
         for (const dev of PHONES.concat(SHORT, WIDE)) {
             const [name, width] = dev;
@@ -127,7 +131,9 @@ function measure() {
             const natural = m.stage.width * 2 / 3;
             if (m.errors.length) { ng('JavaScript のエラー ' + m.errors.join(' | ')); }
             if (m.overflowX > 0) { ng('横スクロールが出る（' + m.overflowX + 'px）'); }
-            if (m.xmas !== (when === '期間中')) { ng('キャンペーンの表示が時刻と合わない'); }
+            if (m.xmas !== (when !== '期間後') || m.bf !== (when === 'ブラックフライデー')) { ng('キャンペーンの表示が時刻と合わない（is-xmas ' + m.xmas + ' / is-bf ' + m.bf + '）'); }
+            if (m.bars.map(b => b.href).join() !== wantBars.join()) { ng('見えている帯が時刻と合わない（' + (m.bars.map(b => b.href).join(', ') || 'なし') + '。' + (wantBars.join(', ') || 'なし') + ' のはず）'); }
+            if (kind !== 'wide') { m.bars.forEach(b => { if (Math.abs(b.height - 40) > 0.5 || Math.abs(b.mb - 8) > 0.5) { ng('帯の高さ・下の余白が 40px・8px でない（' + b.href + ': ' + b.height.toFixed(1) + 'px・' + b.mb + 'px）'); } }); }
             if (!m.only) { ng('「女性専用」の印が見えない'); }
             if (kind === 'wide') {
                 if (!m.tags) { ng('流れるタグの帯が見えない'); }

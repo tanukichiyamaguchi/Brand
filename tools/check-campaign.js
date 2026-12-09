@@ -1,22 +1,33 @@
 #!/usr/bin/env node
 /**
- * クリスマスキャンペーン（2026年12月31日 23:59 まで）の検査。ブラウザの時計を決めた時刻に止めてページを開き、次を確かめる。
+ * 期間限定キャンペーン（2026年12月31日 23:59 まで）の検査。ブラウザの時計を決めた時刻に止めてページを開き、次を確かめる。
+ * 12月15日 23:59 まではブラックフライデー、12月16日 0:00 からはクリスマスキャンペーンの名前と見た目で出す（中身は同じ。CAMPAIGN.md）。
  * 問題が1件でもあれば終了コード1で終わる。
- *   時刻ごとの表示（index.html の html 要素の data-xmas-end で切り替わること）
- *     期間中（12/15）・終わる直前（12/31 23:59:59）… クリスマスの帯と枠、12/31 までの初回価格が見えている
- *     終わった直後（1/1 0:00）・期間中に ?preview=after … クリスマスの帯と枠、終わった価格が一つも見えない。
- *                                                          初回クーポンはホットペッパーで確かめる案内が見えている
+ *   時刻ごとの表示（index.html の html 要素の data-bf-end・data-xmas-end で切り替わること）
+ *     ブラックフライデー（12/10）・その終わる直前（12/15 23:59:59）
+ *         … ブラックフライデーの帯と枠だけが見え、クリスマスの帯と枠は見えない。12/31 までの初回価格が見えている
+ *     クリスマスに切り替わった直後（12/16 0:00）・終わる直前（12/31 23:59:59）・ブラックフライデーの間に ?preview=xmas
+ *         … クリスマスの帯と枠だけが見え、ブラックフライデーの帯と枠は見えない。12/31 までの初回価格が見えている
+ *     終わった直後（1/1 0:00）・?preview=after（ブラックフライデーの間・クリスマスの間）・期間後に ?preview=xmas
+ *         … どちらの帯と枠も、終わった価格も一つも見えない。初回クーポンはホットペッパーで確かめる案内が見えている
  *     ファーストビューの通常の「初めての方限定クーポン」（平日の価格の書き方）は、どの時刻でも見えない
  *     JavaScript が動かない時 … 期間を判定できないので、期間後と同じ表示（終わった価格を一つも出さない）
- *   開いたままの切り替え（再読み込みしなくても、期間後の表示に変わること）
- *     12/31 23:59:50 に開いたまま、1/1 0:00 を迎えた時
- *     期間中（12/28）に開いたタブへ、期限の後（1/5）に戻った時（タブの切り替え＝visibilitychange、「戻る」＝pageshow）
+ *     見えている方の枠が、その名前（「ブラックフライデーキャンペーン」「クリスマスキャンペーン」）の領域として読み上げられること
+ *   開いたままの切り替え（再読み込みしなくても、表示が変わること）
+ *     12/15 23:59:50 に開いたまま、12/16 0:00 を迎えた時（ブラックフライデー → クリスマス）。そのまま開いていて 1/1 を過ぎた時（→ 期間後）
+ *     12/31 23:59:50 に開いたまま、1/1 0:00 を迎えた時（クリスマス → 期間後）
+ *     12/10 に開いたタブへ 12/20 に戻った時（→ クリスマス）、12/28 や 12/10 に開いたタブへ 1/5 に戻った時（→ 期間後）
+ *     （タブの切り替え＝visibilitychange、「戻る」＝pageshow）
+ *   2つの枠の中身が同じこと（ブラックフライデーとクリスマスは名前と見た目だけが違う。オーナーの決定）
+ *     初回価格・店販の箱の文字、期間、リンク先、帯の期限の文字が同じ。名前（帯・見出し・英字）がそれぞれ正しい
  *   書いてある数字が正しいこと
  *     初回価格: 割引率 =「1 − キャンペーン価格 ÷ 通常価格」の小数点以下切り捨て（実際より大きく見せない）。「※土日祝は＋500円」が付いている
  *     店販    : 10%OFF の価格 = 通常価格 × 0.9（1円単位でちょうど割り切れる）。「3点以上のご購入で1,500円OFF」がある
- *     期間    : 書いてある「12月31日（木）」「12/31（木）」の曜日が正しい。data-xmas-end が 12月31日の翌日 0:00（日本時間）
+ *     期間    : 書いてある「12月31日（木）」「12/31（木）」の曜日が正しい。data-xmas-end が 12月31日の翌日 0:00、
+ *               data-bf-end が 12月15日の翌日 0:00（どちらも日本時間）
  *   期間中のページに「平日」と書いていないこと（土日祝の差は「＋500円」と書く、とオーナーが決めた）
- *   クリスマスの帯と枠の文字が、枠からはみ出したり割引率の飾りに重なったりしないこと（320・390・1366px）
+ *   ブラックフライデーの間も、期限を「12/15」「12月15日」と書いていないこと（同じ価格が 12/31 まで続くので、12/31 と書く。オーナーの決定）
+ *   帯と枠の文字が、枠からはみ出したり割引率の飾りに重なったりしないこと。見出しが2行のままであること（320・390・1366px、両方の名前で）
  *   JavaScript のエラーがないこと
  *
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
@@ -33,17 +44,28 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const END_ATTR = (HTML.match(/data-xmas-end="([^"]+)"/) || [])[1];
 const END = Date.parse(END_ATTR);
+const BF_END_ATTR = (HTML.match(/data-bf-end="([^"]+)"/) || [])[1];
+const BF_END = Date.parse(BF_END_ATTR);
 const jst = s => new Date(s + '+09:00');
+/* mode … bf（ブラックフライデー）・xmas（クリスマス）・after（期間後） */
 const CASES = [
-    { name: '期間中（12/15 12:00）', time: jst('2026-12-15T12:00:00'), query: '', on: true },
-    { name: '終わる直前（12/31 23:59:59）', time: jst('2026-12-31T23:59:59'), query: '', on: true },
-    { name: '終わった直後（1/1 0:00）', time: jst('2027-01-01T00:00:00'), query: '', on: false },
-    { name: '期間中に ?preview=after', time: jst('2026-12-15T12:00:00'), query: '?preview=after', on: false },
-    { name: 'JavaScript が動かない時', time: null, query: '', on: false, noJs: true }
+    { name: 'ブラックフライデー（12/10 12:00）', time: jst('2026-12-10T12:00:00'), query: '', mode: 'bf' },
+    { name: 'ブラックフライデーの終わる直前（12/15 23:59:59）', time: jst('2026-12-15T23:59:59'), query: '', mode: 'bf' },
+    { name: 'クリスマスに切り替わった直後（12/16 0:00）', time: jst('2026-12-16T00:00:00'), query: '', mode: 'xmas' },
+    { name: '終わる直前（12/31 23:59:59）', time: jst('2026-12-31T23:59:59'), query: '', mode: 'xmas' },
+    { name: '終わった直後（1/1 0:00）', time: jst('2027-01-01T00:00:00'), query: '', mode: 'after' },
+    { name: 'ブラックフライデーの間に ?preview=xmas', time: jst('2026-12-10T12:00:00'), query: '?preview=xmas', mode: 'xmas' },
+    { name: 'ブラックフライデーの間に ?preview=after', time: jst('2026-12-10T12:00:00'), query: '?preview=after', mode: 'after' },
+    { name: 'クリスマスの間に ?preview=after', time: jst('2026-12-20T12:00:00'), query: '?preview=after', mode: 'after' },
+    { name: '期間後に ?preview=xmas', time: jst('2027-01-05T12:00:00'), query: '?preview=xmas', mode: 'after' },
+    { name: 'JavaScript が動かない時', time: null, query: '', mode: 'after', noJs: true }
 ];
+const BAR = { bf: ['#bf'], xmas: ['#xmas'], after: [] };
+/* 時刻ごとの、ページのどこにも見えてはいけない名前 */
+const OTHER_NAME = { bf: ['クリスマス', 'Merry Christmas'], xmas: ['ブラックフライデー', 'Black Friday'] };
 /* 期間後は、ページのどこにも見えてはいけない文字（終わった価格と、キャンペーンの言葉）。
    ¥9,900 はハリウッドブロウリフトの通常料金と同じ額なので入れない */
-const GONE = ['¥4,400', '¥4,900', '¥7,980', '¥8,500', '¥5,445', '¥3,861', '1,500円OFF', 'クリスマス', 'Merry Christmas', '12/31', '12月31日', '%OFF'];
+const GONE = ['¥4,400', '¥4,900', '¥7,980', '¥8,500', '¥5,445', '¥3,861', '1,500円OFF', 'クリスマス', 'Merry Christmas', 'ブラックフライデー', 'Black Friday', '12/31', '12月31日', '%OFF'];
 const WEEK = '日月火水木金土';
 
 function serve() {
@@ -59,19 +81,25 @@ function serve() {
     return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-/* ページの中で実行する：表示の状態と、書いてある数字を集める */
+/* ページの中で実行する：表示の状態と、見えている方の枠に書いてある数字を集める */
 function collect() {
-    const shown = sel => Array.from(document.querySelectorAll(sel)).some(el => el.getClientRects().length > 0);
+    const vis = el => el.getClientRects().length > 0;
+    const shown = sel => Array.from(document.querySelectorAll(sel)).some(vis);
     const yen = t => { const m = String(t).match(/¥\s*([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : null; };
     const text = el => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+    const sec = ['#bf', '#xmas'].find(shown) || null;
+    const root = sec ? document.querySelector(sec) : null;
+    const all = sel => (root ? Array.from(root.querySelectorAll(sel)) : []);
     return {
         cls: document.documentElement.className,
-        bar: shown('.xbar'), xmas: shown('#xmas'), fvOffer: shown('.fv .offer'),
+        bfBar: shown('.xbar.bf-on'), xmasBar: shown('.xbar.xmas-on'), bf: shown('#bf'), xmas: shown('#xmas'),
+        bars: Array.from(document.querySelectorAll('.xbar')).filter(vis).map(a => a.getAttribute('href')),
+        fvOffer: shown('.fv .offer'),
         until: shown('#first-visit .xmas-until'), after: shown('#first-visit .xmas-after'),
-        barHref: (document.querySelector('.xbar') || {}).getAttribute ? document.querySelector('.xbar').getAttribute('href') : null,
         afterLink: !!document.querySelector('#first-visit .xmas-after a[href^="https://beauty.hotpepper.jp/"]'),
         visible: document.body.innerText,
-        offers: Array.from(document.querySelectorAll('.xoffer__item')).map(li => ({
+        sec,
+        offers: all('.xoffer__item').map(li => ({
             name: text(li.querySelector('.xoffer__name')),
             regular: yen(text(li.querySelector('.xoffer__price s'))),
             sale: yen(text(li.querySelector('.xoffer__price b'))),
@@ -84,21 +112,43 @@ function collect() {
             sale: yen(text(item.querySelector('.mitem__price'))),
             desc: text(item.querySelector('.mitem__desc'))
         })),
-        shop: Array.from(document.querySelectorAll('.xshop li')).map(li => ({
+        shop: all('.xshop li').map(li => ({
             name: text(li.querySelector('.xshop__name')),
             regular: yen(text(li.querySelector('s'))),
             sale: yen(text(li.querySelector('b')))
         })),
-        plus: text(document.querySelector('.xshop__plus'))
+        plus: text(root && root.querySelector('.xshop__plus'))
     };
 }
 
-/* ページの中で実行する：クリスマスの帯と枠の文字のはみ出し・重なり */
+/* ページの中で実行する：2つの枠と帯の中身（名前以外は同じはず） */
+function contents() {
+    const text = el => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
+    const part = (secSel, barSel) => {
+        const s = document.querySelector(secSel); const b = document.querySelector(barSel);
+        return {
+            same: {
+                boxes: s ? Array.from(s.querySelectorAll('.xmas__box')).map(text) : null,
+                period: text(s && s.querySelector('.xmas__period')),
+                links: s ? Array.from(s.querySelectorAll('a[href]')).map(a => [a.getAttribute('href'), a.target, a.rel].join(' ')) : null,
+                barUntil: text(b && b.querySelector('.xbar__jp small'))
+            },
+            title: text(s && s.querySelector('.xmas__ttl')), en: text(s && s.querySelector('.xmas__en')),
+            barJp: text(b && b.querySelector('.xbar__jp')), barEn: text(b && b.querySelector('.xbar__en')),
+            barHref: b && b.getAttribute('href'),
+            labelledby: s && s.getAttribute('aria-labelledby'), titleId: s && s.querySelector('.xmas__ttl') && s.querySelector('.xmas__ttl').id
+        };
+    };
+    return { bf: part('#bf', '.xbar.bf-on'), xmas: part('#xmas', '.xbar.xmas-on') };
+}
+
+/* ページの中で実行する：見えている帯と枠の文字のはみ出し・重なり・見出しの行数 */
 function layout() {
     const out = [];
+    const vis = el => el.getClientRects().length > 0;
     const box = el => el.getBoundingClientRect();
     /* 見えている文字だけの範囲（読み上げ専用の .sr は画面外に置いているので除く） */
-    const textBox = el => {
+    const textRects = el => {
         const rects = [];
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         while (walker.nextNode()) {
@@ -107,21 +157,35 @@ function layout() {
             const r = document.createRange(); r.selectNodeContents(t);
             for (const q of r.getClientRects()) { if (q.width > 0 && q.height > 0) { rects.push(q); } }
         }
+        return rects;
+    };
+    const textBox = el => {
+        const rects = textRects(el);
         if (!rects.length) { return el.getBoundingClientRect(); }
         return { left: Math.min(...rects.map(q => q.left)), right: Math.max(...rects.map(q => q.right)), top: Math.min(...rects.map(q => q.top)), bottom: Math.max(...rects.map(q => q.bottom)) };
     };
+    /* 文字の行の数（行の上端の位置が 2px 以上違えば別の行） */
+    const lines = el => textRects(el).map(q => q.top).sort((a, b) => a - b).filter((t, i, a) => i === 0 || t - a[i - 1] > 2).length;
     const inside = (a, b, pad) => a.left >= b.left + pad - 0.5 && a.right <= b.right - pad + 0.5;
     const hit = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
     if (document.documentElement.scrollWidth > window.innerWidth) { out.push('横スクロールが出る（' + document.documentElement.scrollWidth + 'px）'); }
-    const bar = document.querySelector('.xbar');
-    if (bar) {
+    document.querySelectorAll('.xbar').forEach(bar => {
+        if (!vis(bar)) { return; }
         const b = box(bar); const go = box(bar.querySelector('.xbar__go'));
         bar.querySelectorAll('.xbar__en, .xbar__jp').forEach(el => {
             const t = textBox(el);
-            if (!inside(t, b, 6) || t.right > go.left - 2) { out.push('帯の文字がはみ出し・矢印に重なる: ' + el.className); }
+            if (!inside(t, b, 6) || t.right > go.left - 2) { out.push('帯の文字がはみ出し・矢印に重なる: ' + el.textContent.trim()); }
+            if (lines(el) !== 1) { out.push('帯の文字が1行でない: ' + el.textContent.trim()); }
         });
-    }
+    });
+    document.querySelectorAll('.xmas__ttl, .xmas__en').forEach(el => {
+        if (!vis(el)) { return; }
+        const want = el.classList.contains('xmas__ttl') ? 2 : 1;
+        if (lines(el) !== want) { out.push('見出しが ' + want + ' 行でない（' + lines(el) + ' 行）: ' + el.textContent.trim()); }
+        if (!inside(textBox(el), box(el.closest('.xmas__card')), 8)) { out.push('見出しが枠からはみ出し: ' + el.textContent.trim()); }
+    });
     document.querySelectorAll('.xoffer__item').forEach(li => {
+        if (!vis(li)) { return; }
         const off = box(li.querySelector('.xoffer__off'));
         const name = li.querySelector('.xoffer__name');
         if (hit(textBox(name), off)) { out.push('割引率の飾りが名前に重なる: ' + name.textContent.trim().slice(0, 10)); }
@@ -129,14 +193,44 @@ function layout() {
         if (!inside(textBox(price), box(li), 8)) { out.push('価格が枠からはみ出し: ' + name.textContent.trim().slice(0, 10)); }
     });
     document.querySelectorAll('.xshop li').forEach(li => {
+        if (!vis(li)) { return; }
         li.querySelectorAll('.xshop__name, .xshop__price').forEach(el => { if (!inside(textBox(el), box(li), 0)) { out.push('店販の行からはみ出し: ' + li.textContent.trim().slice(0, 10)); } });
     });
     document.querySelectorAll('.xmas__lbl span, .xmas__period, .xshop__plus, .xmas__fine').forEach(el => {
+        if (!vis(el)) { return; }
         const card = el.closest('.xmas__box') || el.closest('.xmas__card');
         if (!inside(box(el), box(card), 0)) { out.push('枠からはみ出し: ' + el.className); }
     });
     return out;
 }
+
+/* html の class から、どの表示かを読む */
+function modeOf(cls) {
+    const c = cls.split(/\s+/);
+    if (c.includes('is-after-xmas') && !c.includes('is-xmas') && !c.includes('is-bf')) { return 'after'; }
+    if (c.includes('is-xmas') && c.includes('is-bf') && !c.includes('is-after-xmas')) { return 'bf'; }
+    if (c.includes('is-xmas') && !c.includes('is-bf') && !c.includes('is-after-xmas')) { return 'xmas'; }
+    return 'なし';
+}
+/* 表示のしかたが mode と合っているか（合っていなければ、違う所を返す） */
+function shownWrong(d, mode) {
+    const bad = [];
+    if (d.bfBar !== (mode === 'bf') || d.bf !== (mode === 'bf')) { bad.push('ブラックフライデーの帯 ' + d.bfBar + ' / 枠 ' + d.bf); }
+    if (d.xmasBar !== (mode === 'xmas') || d.xmas !== (mode === 'xmas')) { bad.push('クリスマスの帯 ' + d.xmasBar + ' / 枠 ' + d.xmas); }
+    if (d.bars.join() !== BAR[mode].join()) { bad.push('見えている帯 ' + (d.bars.join(', ') || 'なし')); }
+    if (d.until !== (mode !== 'after') || d.after !== (mode === 'after')) { bad.push('初めての方限定メニュー（12/31までの価格 ' + d.until + ' / 期間後の案内 ' + d.after + '）'); }
+    if (d.fvOffer) { bad.push('ファーストビューの通常の「初めての方限定クーポン」（平日の価格）が見えている'); }
+    if (mode === 'after') {
+        const left = GONE.filter(w => d.visible.includes(w));
+        if (left.length) { bad.push('期間後なのに見えている: ' + left.join('、')); }
+        if (!d.afterLink) { bad.push('期間後の案内にホットペッパーへのリンクがない'); }
+    } else {
+        const other = OTHER_NAME[mode].filter(w => d.visible.includes(w));
+        if (other.length) { bad.push('もう一方の名前が見えている: ' + other.join('、')); }
+    }
+    return bad;
+}
+const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c => /^is-/.test(c)).join(' ') + '）  帯=' + (d.bars.join(',') || 'なし') + '  枠=' + (d.sec || 'なし') + '  12/31までの初回価格=' + d.until + '  期間後の案内=' + d.after;
 
 (async () => {
     const server = await serve();
@@ -145,9 +239,10 @@ function layout() {
     const problems = [];
     const ng = msg => problems.push(msg);
 
-    /* 期間の値そのもの：12月31日の翌日 0:00（日本時間）。書いてある曜日が正しい */
-    console.log('data-xmas-end: ' + END_ATTR);
+    /* 期間の値そのもの：12月31日の翌日 0:00、12月15日の翌日 0:00（日本時間）。書いてある曜日が正しい */
+    console.log('data-xmas-end: ' + END_ATTR + '  data-bf-end: ' + BF_END_ATTR);
     if (isNaN(END) || END !== Date.UTC(2026, 11, 31, 15, 0, 0)) { ng('data-xmas-end が 2027-01-01T00:00:00+09:00 でない: ' + END_ATTR); }
+    if (isNaN(BF_END) || BF_END !== Date.UTC(2026, 11, 15, 15, 0, 0)) { ng('data-bf-end が 2026-12-16T00:00:00+09:00 でない: ' + BF_END_ATTR); }
     for (const m of HTML.matchAll(/12(?:月|\/)31日?（(.)）/g)) {
         const want = WEEK[new Date(Date.UTC(2026, 11, 31)).getUTCDay()];
         if (m[1] !== want) { ng('12/31 の曜日が違う: 「' + m[0] + '」（' + want + ' のはず）'); }
@@ -162,60 +257,82 @@ function layout() {
         page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
         await page.goto(base + 'index.html' + c.query, { waitUntil: 'load' });
         const d = await page.evaluate(collect);   /* JavaScript を止めたページでも、検査の側からは読める */
-        const want = c.on ? 'is-xmas' : 'is-after-xmas';
-        console.log(c.name + ': html=' + (d.cls.match(/is-(after-)?xmas/) || ['なし'])[0] + '  帯=' + d.bar + '  枠=' + d.xmas + '  12/31までの初回価格=' + d.until + '  期間後の案内=' + d.after + '  通常のクーポン欄=' + d.fvOffer);
+        console.log(c.name + ': ' + state(d));
         if (c.noJs) {
             /* JavaScript が本当に止まっていること（止まっていないと、この場合を確かめたことにならない） */
-            if (/\bis-(after-)?xmas\b/.test(d.cls)) { ng(c.name + ': JavaScript が動いている（html に ' + d.cls + '）'); }
-        } else if (!d.cls.split(/\s+/).includes(want)) { ng(c.name + ': html に ' + want + ' が付いていない（' + d.cls + '）'); }
-        if (d.bar !== c.on || d.xmas !== c.on) { ng(c.name + ': クリスマスの帯・枠の表示が違う（帯 ' + d.bar + ' / 枠 ' + d.xmas + '）'); }
-        if (d.until !== c.on || d.after === c.on) { ng(c.name + ': 初めての方限定メニューの表示が違う（12/31までの価格 ' + d.until + ' / 期間後の案内 ' + d.after + '）'); }
-        if (d.fvOffer) { ng(c.name + ': ファーストビューの通常の「初めての方限定クーポン」（平日の価格）が見えている'); }
-        if (!c.on && !d.afterLink) { ng(c.name + ': 期間後の案内にホットペッパーへのリンクがない'); }
-        if (c.on) {
-            if (d.barHref !== '#xmas') { ng(c.name + ': 帯のリンク先が #xmas でない: ' + d.barHref); }
+            if (/\bis-(after-xmas|xmas|bf)\b/.test(d.cls)) { ng(c.name + ': JavaScript が動いている（html に ' + d.cls + '）'); }
+        } else if (modeOf(d.cls) !== c.mode) { ng(c.name + ': html の class が違う（' + d.cls + '）'); }
+        shownWrong(d, c.mode).forEach(b => ng(c.name + ': ' + b));
+        if (c.mode !== 'after') {
+            /* 見えている枠が、その名前の領域として読み上げられる（隠れている方は数えられない） */
+            const regions = { bf: await page.getByRole('region', { name: /ブラックフライデー\s*キャンペーン/ }).count(), xmas: await page.getByRole('region', { name: /クリスマス\s*キャンペーン/ }).count() };
+            if (regions.bf !== (c.mode === 'bf' ? 1 : 0) || regions.xmas !== (c.mode === 'xmas' ? 1 : 0)) { ng(c.name + ': 読み上げられる領域の名前が違う（ブラックフライデー ' + regions.bf + ' / クリスマス ' + regions.xmas + '）'); }
             if (d.visible.includes('平日')) { ng(c.name + ': 期間中のページに「平日」と書いてある'); }
+            if (c.mode === 'bf' && /12\/15|12月15日/.test(d.visible)) { ng(c.name + ': ブラックフライデーの間のページに「12/15」「12月15日」と書いてある（期限は 12/31）'); }
             if (d.offers.length !== 2) { ng(c.name + ': 初回価格の数が ' + d.offers.length + '（2つのはず）'); }
             d.offers.forEach(o => {
                 const pct = Math.floor((o.regular - o.sale) * 100 / o.regular);
-                console.log('  初回価格: ' + o.name + '  ¥' + o.regular + ' → ¥' + o.sale + '  表示 ' + o.badge + '%OFF（計算 ' + ((o.regular - o.sale) * 100 / o.regular).toFixed(2) + '% → ' + pct + '%）');
-                if (o.badge !== pct) { ng('割引率が違う: ' + o.name + ' 表示 ' + o.badge + '% / 計算 ' + pct + '%'); }
-                if (o.srOff !== pct + '%OFF') { ng('読み上げ用の割引率が違う: ' + o.name + '「' + o.srOff + '」'); }
-                if (!o.note.includes('※土日祝は＋500円')) { ng('「※土日祝は＋500円」がない: ' + o.name); }
+                console.log('  初回価格（' + d.sec + '）: ' + o.name + '  ¥' + o.regular + ' → ¥' + o.sale + '  表示 ' + o.badge + '%OFF（計算 ' + ((o.regular - o.sale) * 100 / o.regular).toFixed(2) + '% → ' + pct + '%）');
+                if (o.badge !== pct) { ng(c.name + ': 割引率が違う: ' + o.name + ' 表示 ' + o.badge + '% / 計算 ' + pct + '%'); }
+                if (o.srOff !== pct + '%OFF') { ng(c.name + ': 読み上げ用の割引率が違う: ' + o.name + '「' + o.srOff + '」'); }
+                if (!o.note.includes('※土日祝は＋500円')) { ng(c.name + ': 「※土日祝は＋500円」がない: ' + o.name); }
             });
             d.menu.forEach(m => {
                 const reg = Number(((m.desc.match(/通常 ¥([\d,]+)/) || [])[1] || '').replace(/,/g, ''));
                 const off = Number((m.desc.match(/(\d+)%OFF/) || [])[1]);
                 const pct = reg ? Math.floor((reg - m.sale) * 100 / reg) : NaN;
                 console.log('  メニュー: ' + m.name + '  ¥' + reg + ' → ¥' + m.sale + '  表示 ' + off + '%OFF（計算 ' + pct + '%）');
-                if (off !== pct) { ng('メニューの割引率が違う: ' + m.name + ' 表示 ' + off + '% / 計算 ' + pct + '%'); }
-                if (!m.desc.includes('土日祝は＋500円') || !m.desc.includes('12月31日（木）')) { ng('メニューに「土日祝は＋500円」「12月31日（木）」がない: ' + m.name); }
-                if (!d.offers.some(o => o.sale === m.sale && o.regular === reg)) { ng('メニューと上のクリスマスの枠の価格が違う: ' + m.name); }
+                if (off !== pct) { ng(c.name + ': メニューの割引率が違う: ' + m.name + ' 表示 ' + off + '% / 計算 ' + pct + '%'); }
+                if (!m.desc.includes('土日祝は＋500円') || !m.desc.includes('12月31日（木）')) { ng(c.name + ': メニューに「土日祝は＋500円」「12月31日（木）」がない: ' + m.name); }
+                if (!d.offers.some(o => o.sale === m.sale && o.regular === reg)) { ng(c.name + ': メニューと上のキャンペーンの枠の価格が違う: ' + m.name); }
             });
             if (d.shop.length !== 3) { ng(c.name + ': 店販の数が ' + d.shop.length + '（3つのはず）'); }
             d.shop.forEach(s => {
-                console.log('  店販: ' + s.name + '  ¥' + s.regular + ' → ¥' + s.sale + '（×0.9 = ' + s.regular * 0.9 + '）');
-                if (s.regular * 9 % 10 !== 0 || s.sale !== s.regular * 9 / 10) { ng('店販の10%OFFの価格が違う: ' + s.name + ' ¥' + s.regular + ' → ¥' + s.sale); }
+                console.log('  店販（' + d.sec + '）: ' + s.name + '  ¥' + s.regular + ' → ¥' + s.sale + '（×0.9 = ' + s.regular * 0.9 + '）');
+                if (s.regular * 9 % 10 !== 0 || s.sale !== s.regular * 9 / 10) { ng(c.name + ': 店販の10%OFFの価格が違う: ' + s.name + ' ¥' + s.regular + ' → ¥' + s.sale); }
             });
-            if (!/3点以上.*1,500円OFF/.test(d.plus)) { ng('「3点以上のご購入で1,500円OFF」がない: ' + d.plus); }
-        } else {
-            const left = GONE.filter(w => d.visible.includes(w));
-            if (left.length) { ng(c.name + ': 期間後なのに見えている: ' + left.join('、')); }
+            if (!/3点以上.*1,500円OFF/.test(d.plus)) { ng(c.name + ': 「3点以上のご購入で1,500円OFF」がない: ' + d.plus); }
         }
         errors.forEach(e => ng(c.name + ': JSエラー: ' + e));
         await ctx.close();
     }
 
-    /* 開いたままの切り替え：期間中の表示だったページが、再読み込みしなくても期間後の表示に変わる */
-    const flip = (name, before, after) => {
-        const st = d => 'html=' + (d.cls.match(/is-(after-)?xmas/) || ['なし'])[0] + ' 帯=' + d.bar + ' 枠=' + d.xmas + ' 12/31までの価格=' + d.until + ' 期間後の案内=' + d.after;
-        console.log(name + ':  前 ' + st(before) + '  →  後 ' + st(after));
-        if (!before.cls.split(/\s+/).includes('is-xmas') || !before.bar || !before.until) { ng(name + ': 切り替わる前が期間中の表示になっていない'); }
-        const cls = after.cls.split(/\s+/);
-        if (!cls.includes('is-after-xmas') || cls.includes('is-xmas')) { ng(name + ': 期間後に切り替わらない（' + after.cls + '）'); }
-        if (after.bar || after.xmas || after.until || !after.after) { ng(name + ': 期間後の表示になっていない（帯 ' + after.bar + ' / 枠 ' + after.xmas + ' / 12/31までの価格 ' + after.until + ' / 期間後の案内 ' + after.after + '）'); }
-        const left = GONE.filter(w => after.visible.includes(w));
-        if (left.length) { ng(name + ': 期間後なのに見えている: ' + left.join('、')); }
+    /* 2つの枠と帯の中身：名前と見た目以外は同じ（どちらかだけを直していないこと） */
+    {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await ctx.clock.setFixedTime(CASES[0].time);
+        await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+        const page = await ctx.newPage();
+        await page.goto(base + 'index.html', { waitUntil: 'load' });
+        const k = await page.evaluate(contents);
+        const same = JSON.stringify(k.bf.same) === JSON.stringify(k.xmas.same);
+        console.log('2つの枠の中身: ' + (same ? '同じ' : '違う') + '（箱 ' + (k.bf.same.boxes || []).length + ' つ・リンク ' + (k.bf.same.links || []).length + ' つ・期間「' + k.bf.same.period + '」・帯の期限「' + k.bf.same.barUntil + '」）');
+        if (!same) {
+            Object.keys(k.xmas.same).forEach(key => {
+                if (JSON.stringify(k.bf.same[key]) !== JSON.stringify(k.xmas.same[key])) { ng('ブラックフライデーとクリスマスの枠で中身が違う: ' + key + '\n      ブラックフライデー: ' + JSON.stringify(k.bf.same[key]) + '\n      クリスマス        : ' + JSON.stringify(k.xmas.same[key])); }
+            });
+        }
+        if (!k.bf.same.boxes || k.bf.same.boxes.length !== 2) { ng('ブラックフライデーの枠の箱が2つでない'); }
+        console.log('名前: ブラックフライデー 帯「' + k.bf.barEn + '｜' + k.bf.barJp + '」見出し「' + k.bf.en + '｜' + k.bf.title + '」  クリスマス 帯「' + k.xmas.barEn + '｜' + k.xmas.barJp + '」見出し「' + k.xmas.en + '｜' + k.xmas.title + '」');
+        const names = [
+            ['ブラックフライデーの帯', k.bf.barEn + '｜' + k.bf.barJp, 'Black Friday｜ブラックフライデー12/31（木）まで'],
+            ['ブラックフライデーの見出し', k.bf.en + '｜' + k.bf.title, 'Black Friday｜ブラックフライデーキャンペーン'],
+            ['クリスマスの帯', k.xmas.barEn + '｜' + k.xmas.barJp, 'Merry Christmas｜クリスマスキャンペーン12/31（木）まで'],
+            ['クリスマスの見出し', k.xmas.en + '｜' + k.xmas.title, 'Merry Christmas｜クリスマスキャンペーン']
+        ];
+        names.forEach(([what, got, want]) => { if (got !== want) { ng(what + 'が違う: 「' + got + '」（「' + want + '」のはず）'); } });
+        if (k.bf.barHref !== '#bf' || k.xmas.barHref !== '#xmas') { ng('帯のリンク先が違う: ' + k.bf.barHref + ' / ' + k.xmas.barHref); }
+        if (k.bf.labelledby !== k.bf.titleId || k.xmas.labelledby !== k.xmas.titleId) { ng('枠の aria-labelledby が見出しを指していない'); }
+        await ctx.close();
+    }
+
+    /* 開いたままの切り替え：再読み込みしなくても表示が変わる */
+    const flip = (name, before, from, after, to) => {
+        console.log(name + ':\n    前 ' + state(before) + '\n    後 ' + state(after));
+        if (modeOf(before.cls) !== from) { ng(name + ': 切り替わる前の html の class が違う（' + before.cls + '）'); }
+        shownWrong(before, from).forEach(b => ng(name + ': 切り替わる前: ' + b));
+        if (modeOf(after.cls) !== to) { ng(name + ': 切り替わらない（' + after.cls + '）'); }
+        shownWrong(after, to).forEach(b => ng(name + ': 切り替わった後: ' + b));
     };
     const openAt = async time => {
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -228,39 +345,62 @@ function layout() {
         return { ctx, page, errors };
     };
     {
+        const name = '開いたまま 12/16 0:00 を迎えた時（12/15 23:59:50 に開き、15 秒後）';
+        const { ctx, page, errors } = await openAt(jst('2026-12-15T23:59:50'));
+        const before = await page.evaluate(collect);
+        await page.clock.runFor(15000);
+        const mid = await page.evaluate(collect);
+        flip(name, before, 'bf', mid, 'xmas');
+        /* そのまま開いていて 1/1 0:00 を過ぎた時：切り替わった後も、次の確認の予約が続いている（予約した確認が1回動く所まで時計を進める） */
+        const name2 = '続けて、そのまま開いていて 1/1 0:00 を過ぎた時';
+        await page.clock.fastForward(16 * 24 * 3600 * 1000);
+        flip(name2, mid, 'xmas', await page.evaluate(collect), 'after');
+        errors.forEach(e => ng(name + ': JSエラー: ' + e));
+        await ctx.close();
+    }
+    {
         const name = '開いたまま 1/1 0:00 を迎えた時（12/31 23:59:50 に開き、15 秒後）';
         const { ctx, page, errors } = await openAt(jst('2026-12-31T23:59:50'));
         const before = await page.evaluate(collect);
         await page.clock.runFor(15000);
-        flip(name, before, await page.evaluate(collect));
+        flip(name, before, 'xmas', await page.evaluate(collect), 'after');
         errors.forEach(e => ng(name + ': JSエラー: ' + e));
         await ctx.close();
     }
-    for (const how of ['visibilitychange', 'pageshow']) {
-        const name = '12/28 に開いたタブへ 1/5 に戻った時（' + how + '）';
-        const { ctx, page, errors } = await openAt(jst('2026-12-28T12:00:00'));
-        const before = await page.evaluate(collect);
-        await page.clock.setSystemTime(jst('2027-01-05T10:00:00'));   /* 時計だけ進める（予約した処理は動かさない） */
-        await page.evaluate(h => {
-            if (h === 'pageshow') { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }
-            else { document.dispatchEvent(new Event('visibilitychange')); }
-        }, how);
-        flip(name, before, await page.evaluate(collect));
-        errors.forEach(e => ng(name + ': JSエラー: ' + e));
-        await ctx.close();
+    const returns = [
+        ['12/10', '2026-12-10T12:00:00', 'bf', '12/20', '2026-12-20T10:00:00', 'xmas', ['visibilitychange', 'pageshow']],
+        ['12/28', '2026-12-28T12:00:00', 'xmas', '1/5', '2027-01-05T10:00:00', 'after', ['visibilitychange', 'pageshow']],
+        ['12/10', '2026-12-10T12:00:00', 'bf', '1/5', '2027-01-05T10:00:00', 'after', ['visibilitychange']]
+    ];
+    for (const [openLabel, openTime, from, backLabel, backTime, to, hows] of returns) {
+        for (const how of hows) {
+            const name = openLabel + ' に開いたタブへ ' + backLabel + ' に戻った時（' + how + '）';
+            const { ctx, page, errors } = await openAt(jst(openTime));
+            const before = await page.evaluate(collect);
+            await page.clock.setSystemTime(jst(backTime));   /* 時計だけ進める（予約した処理は動かさない） */
+            await page.evaluate(h => {
+                if (h === 'pageshow') { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }
+                else { document.dispatchEvent(new Event('visibilitychange')); }
+            }, how);
+            flip(name, before, from, await page.evaluate(collect), to);
+            errors.forEach(e => ng(name + ': JSエラー: ' + e));
+            await ctx.close();
+        }
     }
 
-    /* 期間中の見た目：はみ出し・重なり */
-    for (const [W, H] of [[320, 568], [390, 844], [1366, 800]]) {
-        const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 800, hasTouch: W < 800 });
-        await ctx.clock.setFixedTime(CASES[0].time);
-        await ctx.route(u => !u.href.startsWith(base), r => r.abort());
-        const page = await ctx.newPage();
-        await page.goto(base + 'index.html', { waitUntil: 'load' });
-        const out = await page.evaluate(layout);
-        console.log('見た目 ' + W + 'x' + H + ': ' + (out.length ? out.join(' | ') : '問題なし'));
-        out.forEach(o => ng(W + 'px: ' + o));
-        await ctx.close();
+    /* 期間中の見た目：はみ出し・重なり・見出しの行数（ブラックフライデーとクリスマスの両方） */
+    for (const [label, time] of [['ブラックフライデー', CASES[0].time], ['クリスマス', jst('2026-12-20T12:00:00')]]) {
+        for (const [W, H] of [[320, 568], [390, 844], [1366, 800]]) {
+            const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 800, hasTouch: W < 800 });
+            await ctx.clock.setFixedTime(time);
+            await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+            const page = await ctx.newPage();
+            await page.goto(base + 'index.html', { waitUntil: 'load' });
+            const out = await page.evaluate(layout);
+            console.log('見た目（' + label + '）' + W + 'x' + H + ': ' + (out.length ? out.join(' | ') : '問題なし'));
+            out.forEach(o => ng(label + ' ' + W + 'px: ' + o));
+            await ctx.close();
+        }
     }
 
     await browser.close();
