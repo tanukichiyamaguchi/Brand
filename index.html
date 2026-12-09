@@ -172,8 +172,10 @@
     <link rel="stylesheet" href="css/exit.css">
     <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く） -->
     <link rel="stylesheet" href="css/xmas.css">
-    <!-- ブラックフライデー（12/15 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md） -->
-    <link rel="stylesheet" href="css/bf.css">
+    <!-- ブラックフライデー（12/15 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md）。
+         ?v= は版の印。css/bf.css を直して公開する時は、この値も変える（ブラウザに古い css/bf.css が残ったまま、
+         新しい index.html が読まれると、帯の残りに古い見た目が当たって帯が崩れるため。公開の直後に再読み込みした時など） -->
+    <link rel="stylesheet" href="css/bf.css?v=20261209">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
