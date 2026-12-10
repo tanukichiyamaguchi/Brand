@@ -55,6 +55,11 @@
  *     通常価格や割引率を書いていないこと（オーナーの決定）。予約ボタンが、それぞれのクーポンの予約ページを新しいタブで開くこと。
  *     12/29 0:00 から（クリスマスの間も）と、期間後・?preview=after・JavaScript が動かない時は、箱も、その価格や言葉（SET_WORDS）も、ページのどこにも見えないこと。
  *     時刻ごとの表示・開いたままの切り替え・タブに戻った時の、どの場合でも確かめる（ページの時計の時刻で、見えるはずかを決める）
+ *   商品の写真（12/10 のオーナーの依頼。写真の出どころと作り方は IMAGE_GUIDE.md）
+ *     セットごとに、名前のすぐ下（説明の前）に、その商品の写真が1枚（src と alt が SET_ITEMS の img のとおり）。
+ *     店販の行ごとに、行の最初（名前の左）に、その商品の写真が1枚（行の名前と写真の組み合わせが SHOP_ITEMS のとおり）。
+ *     ブラックフライデーとクリスマスの両方の枠に同じ写真が5枚ずつあり（片方だけに入れていない）、見えている方の枠の5枚が、
+ *     画面の中へ動かした時に読み込まれ、ファイルの画素数が IMG_SIZE のとおりであること（セット 768x432・店販 180x240）
  *   帯と枠の文字が、枠からはみ出したり割引率の飾りに重なったりしないこと。見出しが2行のままであること（320・360・375・390・768・1366px、両方の名前で）
  *     ブラックフライデーの帯の1行目（英字と残り）が1行で、右の矢印に重ならないこと。帯の1行目と2行目が、帯の上下からはみ出さないこと。
  *     一番上の帯の高さが、ブラックフライデーとクリスマスで同じこと（残りを出しても帯が高くならない。オーナーの決定「帯の高さは今のまま」）。
@@ -62,7 +67,9 @@
  *     画面の下の帯が1行で、ボタンの並びと同じ幅で、ボタンに重ならず、文字が帯の中に収まること。
  *     初めての方限定のセットの箱の札が1行で、セットの名前が2行（＋の前で改行）、セットの文字と予約ボタンがセットの四角からはみ出さず、
  *     予約ボタンの文字（期限・「このクーポンで予約する」）がそれぞれ1行で、ボタンの中に、ボタンの左から 8px 以上内側・矢印の 4px 以上手前で
- *     収まること（tools/check-layout.js のボタンの決まりと同じ。360px 前後は、セットのボタンが一番狭くなる幅）
+ *     収まること（tools/check-layout.js のボタンの決まりと同じ。360px 前後は、セットのボタンが一番狭くなる幅）。
+ *     セットの写真が、名前の下・説明の上に、セットの四角の中の幅いっぱいで、横長 16:9 で出ること。
+ *     店販の写真が行の中に縦長 3:4（幅 40px 以上）で出て、その右に名前、名前の下に価格が、写真に重ならずに並ぶこと（写真の右の端から 8px 以上あける）
  *   JavaScript のエラーがないこと
  *
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
@@ -150,15 +157,27 @@ const SET_ITEMS = [
         name: 'まつげパーマ＋眉毛WAX＋ラッシュアディクト1本',
         desc: 'まつげパーマと眉毛WAXに、まつげ美容液「ラッシュアディクト」1本付き。パーマ後のおうちケアにどうぞ',
         price: '¥13,980（税込）', note: '',
-        href: 'https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&couponId=CP00000013897704&add=0'
+        href: 'https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&couponId=CP00000013897704&add=0',
+        img: { src: 'images/xset-lashaddict.webp', alt: 'まつげ美容液 ラッシュアディクト' }
     },
     {
         name: 'まつげパーマ＋眉毛WAX＋リファファインバブルU',
         desc: 'ReFaのシャワーヘッド「リファファインバブル U」（止水ボタンなし）付き。色はホワイト・シルバーから選べます',
         price: '¥36,000（税込）', note: '※在庫がなくなり次第終了',
-        href: 'https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&couponId=CP00000013897719&add=0'
+        href: 'https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&couponId=CP00000013897719&add=0',
+        img: { src: 'images/xset-refa.webp', alt: 'シャワーヘッド リファファインバブル U（ホワイト・シルバー）' }
     }
 ];
+/* 商品の写真（12/10 のオーナーの依頼。写真の出どころと作り方は IMAGE_GUIDE.md）。
+   セットの写真（SET_ITEMS の img）は、セットの名前のすぐ下（説明の前）に1枚ずつ、横長 16:9。
+   店販の写真は、行の最初（名前の左）に1枚ずつ、縦長 3:4。商品と写真の組み合わせは、行の名前（.xshop__name の文字）で確かめる */
+const SHOP_ITEMS = [
+    { name: 'ラッシュアディクトLash addict', img: { src: 'images/xshop-lashaddict.webp', alt: 'ラッシュアディクト' } },
+    { name: 'EGUTAM 美容液エグータム', img: { src: 'images/xshop-egutam.webp', alt: 'EGUTAM 美容液' } },
+    { name: 'omeme 美容液', img: { src: 'images/xshop-omeme.webp', alt: 'omeme 美容液' } }
+];
+/* 写真のファイルの画素数（横・縦）。出す時の縦横の比も、これと同じ（セット 16:9・店販 3:4） */
+const IMG_SIZE = { set: [768, 432], shop: [180, 240] };
 /* 予約ボタンの文字（小さい字の期限｜ボタンの言葉）と、箱の最後の注意書き */
 const SET_BUTTON = '初回限定・12/28（月）まで｜このクーポンで予約する';
 const SET_FINE = '※ホットペッパービューティーの初回限定クーポンです。土日祝も同じ価格です。※マスカラはせずにお越しください。';
@@ -199,6 +218,18 @@ function collect() {
     const sec = ['#bf', '#xmas'].find(shown) || null;
     const root = sec ? document.querySelector(sec) : null;
     const all = sel => (root ? Array.from(root.querySelectorAll(sel)) : []);
+    /* 写真：数・最初の1枚の src と alt・写真の入れ物（wrap）が、どこにあるか（prev … すぐ前の要素の class、first … 行の最初の要素か） */
+    const imgsOf = (el, wrap) => {
+        const imgs = Array.from(el.querySelectorAll('img')); const w = el.querySelector(wrap);
+        return {
+            count: imgs.length,
+            src: imgs[0] ? imgs[0].getAttribute('src') : '', alt: imgs[0] ? imgs[0].getAttribute('alt') : '',
+            inWrap: !!(imgs[0] && w && w.contains(imgs[0])),
+            prev: w && w.previousElementSibling ? w.previousElementSibling.className : '',
+            next: w && w.nextElementSibling ? w.nextElementSibling.className : '',
+            first: !!(w && el.firstElementChild === w)
+        };
+    };
     return {
         cls: document.documentElement.className,
         bfBar: shown('.xbar.bf-on'), xmasBar: shown('.xbar.xmas-on'), bf: shown('#bf'), xmas: shown('#xmas'),
@@ -245,7 +276,8 @@ function collect() {
                     button: t ? text(t.querySelector('small')) + '｜' + Array.from(t.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim() : '',
                     href: a ? a.href : '', target: a ? a.target : '', rel: a ? a.rel : '',
                     links: li.querySelectorAll('a[href]').length,
-                    struck: !!li.querySelector('s, del')
+                    struck: !!li.querySelector('s, del'),
+                    img: imgsOf(li, '.xset__img')
                 };
             }),
             fine: text(box.querySelector('.xmas__fine')),
@@ -271,7 +303,8 @@ function collect() {
         shop: all('.xshop li').map(li => ({
             name: text(li.querySelector('.xshop__name')),
             regular: yen(text(li.querySelector('s'))),
-            sale: yen(text(li.querySelector('b')))
+            sale: yen(text(li.querySelector('b'))),
+            img: imgsOf(li, '.xshop__img')
         })),
         plus: text(root && root.querySelector('.xshop__plus'))
     };
@@ -293,6 +326,8 @@ function contents() {
                 order: s ? Array.from(s.querySelectorAll('.xmas__box')).map(x => x.classList.contains('xmas__box--set') ? 'set' : x.classList.contains('xmas__box--gift') ? 'gift' : 'offer').join(',') : null,
                 period: text(s && s.querySelector('.xmas__period')),
                 links: s ? Array.from(s.querySelectorAll('a[href]')).map(a => [a.getAttribute('href'), a.target, a.rel].join(' ')) : null,
+                /* 写真（文字ではないので、上の boxes・set には入らない）：入れ物の class・src・alt・width・height・loading・decoding */
+                imgs: s ? Array.from(s.querySelectorAll('img')).map(i => [i.parentElement.className, i.getAttribute('src'), i.getAttribute('alt'), i.getAttribute('width'), i.getAttribute('height'), i.getAttribute('loading'), i.getAttribute('decoding')].join(' ')) : null,
                 barUntil: text(b && b.querySelector('.xbar__jp small'))
             },
             setLabel: sets.map(el => text(el.querySelector('.xmas__lbl'))).join('・'),
@@ -305,8 +340,8 @@ function contents() {
     return { bf: part('#bf', '.xbar.bf-on'), xmas: part('#xmas', '.xbar.xmas-on') };
 }
 
-/* ページの中で実行する：見えている帯と枠の文字のはみ出し・重なり・見出しの行数 */
-function layout() {
+/* ページの中で実行する：見えている帯と枠の文字のはみ出し・重なり・見出しの行数・写真の場所と縦横の比（size … IMG_SIZE） */
+function layout(size) {
     const out = [];
     const vis = el => el.getClientRects().length > 0;
     const box = el => el.getBoundingClientRect();
@@ -428,9 +463,22 @@ function layout() {
         const price = li.querySelector('.xoffer__price');
         if (!inside(textBox(price), box(li), 8)) { out.push('価格が枠からはみ出し: ' + name.textContent.trim().slice(0, 10)); }
     });
+    /* 店販の行：名前と価格が行からはみ出さない。写真（.xshop__img の img）は行の中にあり、縦長 3:4（size.shop）で、幅 40px 以上。
+       写真の右に名前、その下に価格が並び、文字が写真に重ならない（写真の右の端から 8px 以上あける） */
     document.querySelectorAll('.xshop li').forEach(li => {
         if (!vis(li)) { return; }
-        li.querySelectorAll('.xshop__name, .xshop__price').forEach(el => { if (!inside(textBox(el), box(li), 0)) { out.push('店販の行からはみ出し: ' + li.textContent.trim().slice(0, 10)); } });
+        const who = li.textContent.trim().slice(0, 10);
+        li.querySelectorAll('.xshop__name, .xshop__price').forEach(el => { if (!inside(textBox(el), box(li), 0)) { out.push('店販の行からはみ出し: ' + who); } });
+        const img = li.querySelector('.xshop__img img'); const name = li.querySelector('.xshop__name'); const price = li.querySelector('.xshop__price');
+        if (!img || !vis(img)) { out.push('店販の写真が見えない: ' + who); return; }
+        const p = box(img); const r = box(li);
+        if (!inside(p, r, 0) || p.top < r.top - 0.5 || p.bottom > r.bottom + 0.5) { out.push('店販の写真が行からはみ出し: ' + who); }
+        if (Math.abs(p.height - p.width * size.shop[1] / size.shop[0]) > 1) { out.push('店販の写真の縦横の比が違う（' + p.width.toFixed(1) + 'x' + p.height.toFixed(1) + '。' + size.shop[0] + ':' + size.shop[1] + ' のはず）: ' + who); }
+        if (p.width < 40) { out.push('店販の写真が小さすぎる（幅 ' + p.width.toFixed(1) + 'px）: ' + who); }
+        if (!name || !price) { out.push('店販の名前か価格がない: ' + who); return; }
+        const n = textBox(name); const m = textBox(price);
+        if (n.left < p.right + 8 || m.left < p.right + 8) { out.push('店販の名前か価格が、写真の右にない（写真の右の端から 8px 以上あける。写真の右 ' + p.right.toFixed(1) + '・名前 ' + n.left.toFixed(1) + '・価格 ' + m.left.toFixed(1) + '）: ' + who); }
+        if (m.top < n.bottom - 0.5) { out.push('店販の価格が、名前の下にない: ' + who); }
     });
     /* 初めての方限定のセット：箱の札が1行。セットの名前が2行（＋の前の <br> で改行。それより多く折り返さない）。
        名前・説明・価格・在庫の注意・予約ボタンが、セットの四角からはみ出さない。
@@ -447,6 +495,17 @@ function layout() {
             const t = textBox(el);
             if (!inside(t, q, 0) || t.top < q.top - 0.5 || t.bottom > q.bottom + 0.5) { out.push('セットの文字が四角からはみ出し（' + el.className + '）: ' + who); }
         });
+        /* 写真（.xset__img の img）：名前の下、説明の上に、セットの四角の中の幅いっぱい（枠線と左右の余白の内側）で、横長 16:9（size.set） */
+        const img = li.querySelector('.xset__img img');
+        if (!img || !vis(img)) { out.push('セットの写真が見えない: ' + who); } else {
+            const p = box(img); const cs = getComputedStyle(li);
+            const left = q.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft); const right = q.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+            if (Math.abs(p.left - left) > 0.5 || Math.abs(p.right - right) > 0.5) { out.push('セットの写真が、四角の中の幅いっぱいでない（写真 ' + p.left.toFixed(1) + '〜' + p.right.toFixed(1) + '・四角の中 ' + left.toFixed(1) + '〜' + right.toFixed(1) + '）: ' + who); }
+            if (Math.abs(p.height - p.width * size.set[1] / size.set[0]) > 1) { out.push('セットの写真の縦横の比が違う（' + p.width.toFixed(1) + 'x' + p.height.toFixed(1) + '。' + size.set[0] + ':' + size.set[1] + ' のはず）: ' + who); }
+            const desc = li.querySelector('.xset__desc');
+            if (name && p.top < textBox(name).bottom - 0.5) { out.push('セットの写真が名前に重なる（名前の下にない）: ' + who); }
+            if (!desc || box(desc).top < p.bottom - 0.5) { out.push('セットの写真が説明に重なる（説明の上にない）: ' + who); }
+        }
         const btn = li.querySelector('.btn--book');
         if (!btn || !vis(btn)) { out.push('セットの予約ボタンが見えない: ' + who); return; }
         const b = box(btn); const txt = btn.querySelector('.btn__txt'); const arrow = btn.querySelector('.btn__arrow');
@@ -520,10 +579,24 @@ function setWrong(d, mode) {
         if (got.target !== '_blank' || !/(^|\s)noopener(\s|$)/.test(got.rel || '')) { bad.push(who + 'の予約ボタンが、新しいタブ（target="_blank" rel="noopener"）で開かない'); }
         if (got.links !== 1) { bad.push(who + 'のリンクが ' + got.links + ' つ（予約ボタンの1つのはず）'); }
         if (got.struck) { bad.push(who + 'に打ち消し線の価格（通常価格）がある（書かない、とオーナーが決めた）'); }
+        imgWrong(got.img, want.img, 'xset__name', 'xset__desc').forEach(b => bad.push(who + 'の写真' + b));
     });
     /* 通常価格・割引率は書かない（オーナーの決定） */
     const off = s.all.match(/OFF|%|％|通常|割引|円引|値引/g);
     if (off) { bad.push('初めての方限定のセットの箱に、通常価格か割引率の言葉がある（' + off.join('、') + '）: ' + s.all.slice(0, 120)); }
+    return bad;
+}
+/* 写真が1枚で、src と alt が want のとおりで、写真の入れ物の中にあるか。prev・next があれば、入れ物のすぐ前・すぐ後の要素がその class を持つか。
+   prev が無ければ、入れ物が行の最初か（合っていなければ、違う所を返す） */
+function imgWrong(got, want, prev, next) {
+    const bad = [];
+    if (!got || got.count !== 1) { bad.push('が ' + (got ? got.count : 0) + ' 枚（1枚のはず）'); return bad; }
+    if (got.src !== want.src) { bad.push('の src が「' + got.src + '」（「' + want.src + '」のはず）'); }
+    if (got.alt !== want.alt) { bad.push('の alt が「' + got.alt + '」（「' + want.alt + '」のはず）'); }
+    if (!got.inWrap) { bad.push('が、写真の入れ物（' + (prev ? 'xset__img' : 'xshop__img') + '）の中にない'); return bad; }
+    const has = (cls, c) => cls.split(/\s+/).includes(c);
+    if (prev && (!has(got.prev, prev) || !has(got.next, next))) { bad.push('の場所が違う（すぐ前「' + got.prev + '」・すぐ後「' + got.next + '」。名前のすぐ下、説明の前のはず）'); }
+    if (!prev && !got.first) { bad.push('が、行の最初（名前の左）にない'); }
     return bad;
 }
 /* 期限の日付が mode と合っているか（合っていなければ、違う所を返す）。期間後は、shownWrong が GONE で確かめる */
@@ -650,10 +723,15 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
                 if (!m.shown.includes('土日祝は＋500円')) { ng(c.name + ': メニューに「土日祝は＋500円」がない: ' + m.name); }
                 if (!d.offers.some(o => o.sale === m.sale && o.regular === reg)) { ng(c.name + ': メニューと上のキャンペーンの枠の価格が違う: ' + m.name); }
             });
-            if (d.shop.length !== 3) { ng(c.name + ': 店販の数が ' + d.shop.length + '（3つのはず）'); }
-            d.shop.forEach(s => {
-                console.log('  店販（' + d.sec + '）: ' + s.name + '  ¥' + s.regular + ' → ¥' + s.sale + '（×0.9 = ' + s.regular * 0.9 + '）');
+            if (d.shop.length !== SHOP_ITEMS.length) { ng(c.name + ': 店販の数が ' + d.shop.length + '（' + SHOP_ITEMS.length + ' つのはず）'); }
+            d.shop.forEach((s, i) => {
+                console.log('  店販（' + d.sec + '）: ' + s.name + '  ¥' + s.regular + ' → ¥' + s.sale + '（×0.9 = ' + s.regular * 0.9 + '）  写真 ' + s.img.src + '「' + s.img.alt + '」');
                 if (s.regular * 9 % 10 !== 0 || s.sale !== s.regular * 9 / 10) { ng(c.name + ': 店販の10%OFFの価格が違う: ' + s.name + ' ¥' + s.regular + ' → ¥' + s.sale); }
+                /* 商品と写真の組み合わせ：i 番目の行の名前が SHOP_ITEMS のとおりで、その行の写真が、その商品の写真 */
+                const want = SHOP_ITEMS[i];
+                if (!want) { return; }
+                if (s.name !== want.name) { ng(c.name + ': 店販の ' + (i + 1) + ' 行目の名前が「' + s.name + '」（「' + want.name + '」のはず）'); }
+                imgWrong(s.img, want.img).forEach(b => ng(c.name + ': 店販「' + s.name + '」の写真' + b));
             });
             if (!/3点以上.*1,500円OFF/.test(d.plus)) { ng(c.name + ': 「3点以上のご購入で1,500円OFF」がない: ' + d.plus); }
         }
@@ -695,7 +773,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         const bfRaw = JSON.stringify(k.bf.same); const xmasRaw = JSON.stringify(k.xmas.same);
         const bfAsXmas = JSON.parse(bfRaw.replace(/12\/15（火）/g, '12/31（木）').replace(/12月15日（火）/g, '12月31日（木）'));
         const same = JSON.stringify(bfAsXmas) === xmasRaw;
-        console.log('2つの枠の中身（期限の日付のほか）: ' + (same ? '同じ' : '違う') + '（箱の並び「' + k.bf.same.order + '」「' + k.xmas.same.order + '」・セットの箱（札のほか）' + k.bf.same.set.length + ' つ・リンク ' + (k.bf.same.links || []).length + ' つ・期間「' + k.bf.same.period + '」「' + k.xmas.same.period + '」・帯の期限「' + k.bf.same.barUntil + '」「' + k.xmas.same.barUntil + '」・日付を置き換えた数 ' + ((bfRaw.match(/12\/15（火）|12月15日（火）/g) || []).length) + '）');
+        console.log('2つの枠の中身（期限の日付のほか）: ' + (same ? '同じ' : '違う') + '（箱の並び「' + k.bf.same.order + '」「' + k.xmas.same.order + '」・セットの箱（札のほか）' + k.bf.same.set.length + ' つ・リンク ' + (k.bf.same.links || []).length + ' つ・写真 ' + (k.bf.same.imgs || []).length + ' 枚・期間「' + k.bf.same.period + '」「' + k.xmas.same.period + '」・帯の期限「' + k.bf.same.barUntil + '」「' + k.xmas.same.barUntil + '」・日付を置き換えた数 ' + ((bfRaw.match(/12\/15（火）|12月15日（火）/g) || []).length) + '）');
         console.log('セットの箱の札: ブラックフライデー「' + k.bf.setLabel + '」  クリスマス「' + k.xmas.setLabel + '」');
         if (!same) {
             Object.keys(k.xmas.same).forEach(key => {
@@ -706,6 +784,9 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         if (/12\/31|12月31日/.test(bfRaw)) { ng('ブラックフライデーの枠か帯に「12/31」「12月31日」がある（期限は 12/15（火））: ' + bfRaw.slice(0, 200)); }
         if (/12\/15|12月15日/.test(xmasRaw)) { ng('クリスマスの枠か帯に「12/15」「12月15日」がある（期限は 12/31（木））: ' + xmasRaw.slice(0, 200)); }
         if (!k.bf.same.boxes || k.bf.same.boxes.length !== 2) { ng('ブラックフライデーの枠の箱（セットの箱のほか）が2つでない'); }
+        /* 写真：どちらの枠にも、セットの2枚と店販の3枚（片方の枠だけに入れていないこと。中身が同じことは上で比べている） */
+        const wantImgs = SET_ITEMS.length + SHOP_ITEMS.length;
+        if ((k.bf.same.imgs || []).length !== wantImgs || (k.xmas.same.imgs || []).length !== wantImgs) { ng('枠の写真の数が違う（ブラックフライデー ' + (k.bf.same.imgs || []).length + ' 枚・クリスマス ' + (k.xmas.same.imgs || []).length + ' 枚。' + wantImgs + ' 枚ずつのはず）'); }
         /* 初めての方限定のセットの箱：それぞれの枠に1つずつ、初回価格の箱と店販の箱の間。札は枠ごとの名前 */
         if (k.bf.same.set.length !== 1 || k.xmas.same.set.length !== 1) { ng('初めての方限定のセットの箱が、それぞれの枠に1つずつでない（ブラックフライデー ' + k.bf.same.set.length + '・クリスマス ' + k.xmas.same.set.length + '）'); }
         if (k.bf.same.order !== 'offer,set,gift') { ng('ブラックフライデーの枠の箱の並びが「' + k.bf.same.order + '」（初回価格・セット・店販の「offer,set,gift」のはず）'); }
@@ -958,6 +1039,35 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
         });
     }
 
+    /* 写真が読み込まれること（12/10 のオーナーの依頼）：ブラックフライデーとクリスマスの、見えている方の枠の写真（セットの2枚・店販の3枚）を
+       1枚ずつ画面の中へ動かし（loading="lazy" なので、近づくまで読み込まれない）、読み込みが終わるのを待って、
+       ファイルの画素数が IMG_SIZE のとおりか（壊れたファイル・違うファイルでないか）を確かめる */
+    for (const [label, time, sec] of [['ブラックフライデー', CASES[0].time, '#bf'], ['クリスマス', jst('2026-12-20T12:00:00'), '#xmas']]) {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        await ctx.clock.setFixedTime(time);
+        await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
+        await page.goto(base + 'index.html', { waitUntil: 'load' });
+        const imgs = await page.$$(sec + ' img');
+        const seen = [];
+        for (const h of imgs) {
+            await h.scrollIntoViewIfNeeded();
+            const done = await page.waitForFunction(el => el.complete, h, { timeout: 10000 }).then(() => true, () => false);
+            const r = await h.evaluate(el => ({ src: el.getAttribute('src'), kind: el.closest('.xset__img') ? 'set' : el.closest('.xshop__img') ? 'shop' : 'other', w: el.naturalWidth, h: el.naturalHeight }));
+            seen.push(r.src + ' ' + r.w + 'x' + r.h);
+            const want = IMG_SIZE[r.kind];
+            if (!done) { ng(label + 'の枠の写真が、10秒待っても読み込まれない: ' + r.src); continue; }
+            if (!want) { ng(label + 'の枠に、セットと店販のほかの写真がある: ' + r.src); continue; }
+            if (r.w !== want[0] || r.h !== want[1]) { ng(label + 'の枠の写真の画素数が ' + r.w + 'x' + r.h + '（' + want[0] + 'x' + want[1] + ' のはず。0x0 は壊れているか、ファイルがない）: ' + r.src); }
+        }
+        console.log('写真（' + label + 'の枠）: ' + imgs.length + ' 枚 ' + (seen.join('・') || 'なし'));
+        if (imgs.length !== SET_ITEMS.length + SHOP_ITEMS.length) { ng(label + 'の枠の写真が ' + imgs.length + ' 枚（' + (SET_ITEMS.length + SHOP_ITEMS.length) + ' 枚のはず）'); }
+        errors.forEach(e => ng(label + 'の写真: JSエラー: ' + e));
+        await ctx.close();
+    }
+
     /* 期間中の見た目：はみ出し・重なり・見出しの行数（ブラックフライデーとクリスマスの両方）。
        一番上の帯の高さは、ブラックフライデーとクリスマスで同じ（残りを出しても帯は高くならない。12/9 のオーナーの決定「帯の高さは今のまま」） */
     const barOf = {};
@@ -968,7 +1078,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
             await ctx.route(u => !u.href.startsWith(base), r => r.abort());
             const page = await ctx.newPage();
             await page.goto(base + 'index.html', { waitUntil: 'load' });
-            const out = await page.evaluate(layout);
+            const out = await page.evaluate(layout, IMG_SIZE);
             const bar = await page.evaluate(() => {
                 const b = Array.from(document.querySelectorAll('.xbar')).find(el => el.getClientRects().length > 0);
                 return b ? Math.round(b.getBoundingClientRect().height * 100) / 100 : null;

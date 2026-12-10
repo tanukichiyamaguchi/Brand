@@ -126,6 +126,11 @@ html:not(.is-bfset) .bfset-on { display: none !important; }
     font-family: var(--f-jp); font-weight: 800; font-size: 17px; line-height: 1.45; letter-spacing: .02em;
     color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
 }
+/* セットの商品の写真（名前のすぐ下。12/10 のオーナーの依頼。写真の出どころと作り方は IMAGE_GUIDE.md）。
+   横長 16:9（768×432）で、まわりの明るい灰色（#F6F7F9）も写真の中に入れてある。高さは img の width・height の比で決まるので、
+   写真が届く前から場所が空いていて、届いた時に下の文字やボタンがずれない */
+.xset__img { margin-top: 10px; border-radius: 10px; overflow: hidden; background: #F6F7F9; }
+.xset__img img { width: 100%; height: auto; }
 .xset__desc { margin-top: 6px; font-size: 13px; line-height: 1.75; color: var(--text); }
 .xset__price { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
 .xset__price b { font-family: var(--f-en); font-weight: 800; font-size: 30px; line-height: 1.05; letter-spacing: .01em; color: var(--x-red); }
