@@ -194,12 +194,14 @@
     <link rel="stylesheet" href="css/lp.css">
     <!-- 離脱バナー（js/exit.js） -->
     <link rel="stylesheet" href="css/exit.css">
-    <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く） -->
-    <link rel="stylesheet" href="css/xmas.css">
+    <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く）。
+         ?v= は版の印。css/xmas.css を直して公開する時は、この値も変える（ブラウザに古い css/xmas.css が残ったまま、
+         新しい index.html が読まれると、店販の写真に古い並べ方が当たるため。下の css/bf.css と同じ） -->
+    <link rel="stylesheet" href="css/xmas.css?v=20261210a">
     <!-- ブラックフライデー（12/15 まで。初めての方限定のセットの箱は 12/28 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md）。
          ?v= は版の印。css/bf.css を直して公開する時は、この値も変える（ブラウザに古い css/bf.css が残ったまま、
-         新しい index.html が読まれると、帯の残りに古い見た目が当たって帯が崩れるため。公開の直後に再読み込みした時など） -->
-    <link rel="stylesheet" href="css/bf.css?v=20261210a">
+         新しい index.html が読まれると、帯の残りやセットの写真に古い見た目が当たって崩れるため。公開の直後に再読み込みした時など） -->
+    <link rel="stylesheet" href="css/bf.css?v=20261210b">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
@@ -483,6 +485,7 @@
           <ul class="xset">
             <li class="xset__item">
               <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋ラッシュアディクト1本</h3>
+              <div class="xset__img"><img src="images/xset-lashaddict.webp" alt="まつげ美容液 ラッシュアディクト" width="768" height="432" loading="lazy" decoding="async"></div>
               <p class="xset__desc js-phrase">まつげパーマと眉毛WAXに、まつげ美容液「ラッシュアディクト」1本付き。パーマ後のおうちケアにどうぞ</p>
               <p class="xset__price"><b>¥13,980</b><small>（税込）</small></p>
               <div class="btns">
@@ -494,6 +497,7 @@
             </li>
             <li class="xset__item">
               <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋リファファインバブルU</h3>
+              <div class="xset__img"><img src="images/xset-refa.webp" alt="シャワーヘッド リファファインバブル U（ホワイト・シルバー）" width="768" height="432" loading="lazy" decoding="async"></div>
               <p class="xset__desc js-phrase">ReFaのシャワーヘッド「リファファインバブル U」（止水ボタンなし）付き。色はホワイト・シルバーから選べます</p>
               <p class="xset__price"><b>¥36,000</b><small>（税込）</small></p>
               <p class="xset__note">※在庫がなくなり次第終了</p>
@@ -512,9 +516,9 @@
           <p class="xmas__lbl"><span>施術を受けた方へ</span></p>
           <h3 class="xshop__ttl">店販商品 全品<b>10%OFF</b></h3>
           <ul class="xshop">
-            <li><span class="xshop__name">ラッシュアディクト<small>Lash addict</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥11,000</s><b><span class="sr">10%OFF</span>¥9,900</b></span></li>
-            <li><span class="xshop__name">EGUTAM 美容液<small>エグータム</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥6,050</s><b><span class="sr">10%OFF</span>¥5,445</b></span></li>
-            <li><span class="xshop__name">omeme 美容液</span><span class="xshop__price"><s><span class="sr">通常価格</span>¥4,290</s><b><span class="sr">10%OFF</span>¥3,861</b></span></li>
+            <li><span class="xshop__img"><img src="images/xshop-lashaddict.webp" alt="ラッシュアディクト" width="54" height="72" loading="lazy" decoding="async"></span><span class="xshop__name">ラッシュアディクト<small>Lash addict</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥11,000</s><b><span class="sr">10%OFF</span>¥9,900</b></span></li>
+            <li><span class="xshop__img"><img src="images/xshop-egutam.webp" alt="EGUTAM 美容液" width="54" height="72" loading="lazy" decoding="async"></span><span class="xshop__name">EGUTAM 美容液<small>エグータム</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥6,050</s><b><span class="sr">10%OFF</span>¥5,445</b></span></li>
+            <li><span class="xshop__img"><img src="images/xshop-omeme.webp" alt="omeme 美容液" width="54" height="72" loading="lazy" decoding="async"></span><span class="xshop__name">omeme 美容液</span><span class="xshop__price"><s><span class="sr">通常価格</span>¥4,290</s><b><span class="sr">10%OFF</span>¥3,861</b></span></li>
           </ul>
           <p class="xshop__plus">さらに<b>3点以上</b>のご購入で<strong>1,500円OFF</strong></p>
           <p class="xshop__talk js-phrase">「私には何が合う？」「どんな効果？」など、<br>お気軽にご相談ください。</p>
@@ -569,6 +573,7 @@
           <ul class="xset">
             <li class="xset__item">
               <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋ラッシュアディクト1本</h3>
+              <div class="xset__img"><img src="images/xset-lashaddict.webp" alt="まつげ美容液 ラッシュアディクト" width="768" height="432" loading="lazy" decoding="async"></div>
               <p class="xset__desc js-phrase">まつげパーマと眉毛WAXに、まつげ美容液「ラッシュアディクト」1本付き。パーマ後のおうちケアにどうぞ</p>
               <p class="xset__price"><b>¥13,980</b><small>（税込）</small></p>
               <div class="btns">
@@ -580,6 +585,7 @@
             </li>
             <li class="xset__item">
               <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋リファファインバブルU</h3>
+              <div class="xset__img"><img src="images/xset-refa.webp" alt="シャワーヘッド リファファインバブル U（ホワイト・シルバー）" width="768" height="432" loading="lazy" decoding="async"></div>
               <p class="xset__desc js-phrase">ReFaのシャワーヘッド「リファファインバブル U」（止水ボタンなし）付き。色はホワイト・シルバーから選べます</p>
               <p class="xset__price"><b>¥36,000</b><small>（税込）</small></p>
               <p class="xset__note">※在庫がなくなり次第終了</p>
@@ -599,9 +605,9 @@
           <p class="xmas__lbl"><span>施術を受けた方へ</span></p>
           <h3 class="xshop__ttl">店販商品 全品<b>10%OFF</b></h3>
           <ul class="xshop">
-            <li><span class="xshop__name">ラッシュアディクト<small>Lash addict</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥11,000</s><b><span class="sr">10%OFF</span>¥9,900</b></span></li>
-            <li><span class="xshop__name">EGUTAM 美容液<small>エグータム</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥6,050</s><b><span class="sr">10%OFF</span>¥5,445</b></span></li>
-            <li><span class="xshop__name">omeme 美容液</span><span class="xshop__price"><s><span class="sr">通常価格</span>¥4,290</s><b><span class="sr">10%OFF</span>¥3,861</b></span></li>
+            <li><span class="xshop__img"><img src="images/xshop-lashaddict.webp" alt="ラッシュアディクト" width="54" height="72" loading="lazy" decoding="async"></span><span class="xshop__name">ラッシュアディクト<small>Lash addict</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥11,000</s><b><span class="sr">10%OFF</span>¥9,900</b></span></li>
+            <li><span class="xshop__img"><img src="images/xshop-egutam.webp" alt="EGUTAM 美容液" width="54" height="72" loading="lazy" decoding="async"></span><span class="xshop__name">EGUTAM 美容液<small>エグータム</small></span><span class="xshop__price"><s><span class="sr">通常価格</span>¥6,050</s><b><span class="sr">10%OFF</span>¥5,445</b></span></li>
+            <li><span class="xshop__img"><img src="images/xshop-omeme.webp" alt="omeme 美容液" width="54" height="72" loading="lazy" decoding="async"></span><span class="xshop__name">omeme 美容液</span><span class="xshop__price"><s><span class="sr">通常価格</span>¥4,290</s><b><span class="sr">10%OFF</span>¥3,861</b></span></li>
           </ul>
           <p class="xshop__plus">さらに<b>3点以上</b>のご購入で<strong>1,500円OFF</strong></p>
           <p class="xshop__talk js-phrase">「私には何が合う？」「どんな効果？」など、<br>お気軽にご相談ください。</p>
