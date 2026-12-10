@@ -53,6 +53,7 @@
  *     「ブラックフライデー限定セット」、クリスマスの枠では「初めての方限定セット」であること（クリスマスの間は「ブラックフライデー」と書かない）。
  *     中身（セットの名前・説明・価格・在庫の注意・期間・予約ボタンの文字・リンク先・注意書き）が SET_* のとおり（ホットペッパーのクーポンのとおり）で、
  *     通常価格や割引率を書いていないこと（オーナーの決定）。予約ボタンが、それぞれのクーポンの予約ページを新しいタブで開くこと。
+ *     説明の中の商品の名前（SET_ITEMS の nobreak。「リファファインバブル U」）が、途中で改行しないこと（空白が改行しない空白 &nbsp; で、中に <wbr> がない）。
  *     12/29 0:00 から（クリスマスの間も）と、期間後・?preview=after・JavaScript が動かない時は、箱も、その価格や言葉（SET_WORDS）も、ページのどこにも見えないこと。
  *     時刻ごとの表示・開いたままの切り替え・タブに戻った時の、どの場合でも確かめる（ページの時計の時刻で、見えるはずかを決める）
  *   商品の写真（12/10 のオーナーの依頼。写真の出どころと作り方は IMAGE_GUIDE.md）
@@ -158,16 +159,22 @@ const SET_ITEMS = [
         desc: 'まつげパーマと眉毛WAXに、まつげ美容液「ラッシュアディクト」1本付き。パーマ後のおうちケアにどうぞ',
         price: '¥13,980（税込）', note: '',
         href: 'https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&couponId=CP00000013897704&add=0',
-        img: { src: 'images/xset-lashaddict.webp', alt: 'まつげ美容液 ラッシュアディクト' }
+        img: { src: 'images/xset-lashaddict.webp', alt: 'まつげ美容液 ラッシュアディクト' },
+        nobreak: []
     },
     {
         name: 'まつげパーマ＋眉毛WAX＋リファファインバブルU',
         desc: 'ReFaのシャワーヘッド「リファファインバブル U」（止水ボタンなし）付き。色はホワイト・シルバーから選べます',
         price: '¥36,000（税込）', note: '※在庫がなくなり次第終了',
         href: 'https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&couponId=CP00000013897719&add=0',
-        img: { src: 'images/xset-refa.webp', alt: 'シャワーヘッド リファファインバブル U（ホワイト・シルバー）' }
+        img: { src: 'images/xset-refa.webp', alt: 'シャワーヘッド リファファインバブル U（ホワイト・シルバー）' },
+        nobreak: ['リファファインバブル\u00A0U']
     }
 ];
+/* SET_ITEMS の nobreak：説明の中で、途中で改行しない言葉。言葉の中の空白は、改行しない空白（index.html では &nbsp;。U+00A0）にする。
+   説明にその言葉がそのままあり、言葉の中に <wbr>（js/typeset.js が入れる、改行してよい所）がないことを確かめる
+   （オーナーから届いた iPhone の画面で、「リファファインバブル」と「U」が別の行に分かれていた。12/10 のオーナーの決定。
+   <span class="u-nobr"> でくくると、Chrome で、すぐ後の行頭の「（」が半分の幅になったので、空白を変える方にした） */
 /* 商品の写真（12/10 のオーナーの依頼。写真の出どころと作り方は IMAGE_GUIDE.md）。
    セットの写真（SET_ITEMS の img）は、セットの名前のすぐ下（説明の前）に1枚ずつ、横長 16:9。
    店販の写真は、行の最初（名前の左）に1枚ずつ、縦長 3:4。商品と写真の組み合わせは、行の名前（.xshop__name の文字）で確かめる */
@@ -277,7 +284,13 @@ function collect() {
                     href: a ? a.href : '', target: a ? a.target : '', rel: a ? a.rel : '',
                     links: li.querySelectorAll('a[href]').length,
                     struck: !!li.querySelector('s, del'),
-                    img: imgsOf(li, '.xset__img')
+                    img: imgsOf(li, '.xset__img'),
+                    /* 説明の文字（空白はそのまま）と、<wbr>（改行してよい所）の位置（その前の文字の数） */
+                    descRaw: (() => {
+                        const d = li.querySelector('.xset__desc'); const r = { t: '', wbr: [] };
+                        (function walk(n) { n.childNodes.forEach(c => { if (c.nodeType === 3) { r.t += c.data; } else if (c.nodeName === 'WBR') { r.wbr.push(r.t.length); } else if (c.nodeType === 1) { walk(c); } }); })(d || document.createElement('p'));
+                        return r;
+                    })()
                 };
             }),
             fine: text(box.querySelector('.xmas__fine')),
@@ -580,6 +593,11 @@ function setWrong(d, mode) {
         if (got.links !== 1) { bad.push(who + 'のリンクが ' + got.links + ' つ（予約ボタンの1つのはず）'); }
         if (got.struck) { bad.push(who + 'に打ち消し線の価格（通常価格）がある（書かない、とオーナーが決めた）'); }
         imgWrong(got.img, want.img, 'xset__name', 'xset__desc').forEach(b => bad.push(who + 'の写真' + b));
+        want.nobreak.forEach(w => {
+            const raw = got.descRaw || { t: '', wbr: [] }; const at = raw.t.indexOf(w); const shown = w.replace(/\u00A0/g, '␣');
+            if (at < 0) { bad.push(who + 'の説明に「' + shown + '」（␣ は改行しない空白 &nbsp;）がない（途中で改行しうる）'); return; }
+            if (raw.wbr.some(p => p > at && p < at + w.length)) { bad.push(who + 'の説明の「' + shown + '」の中に <wbr>（改行してよい所）がある'); }
+        });
     });
     /* 通常価格・割引率は書かない（オーナーの決定） */
     const off = s.all.match(/OFF|%|％|通常|割引|円引|値引/g);
