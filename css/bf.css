@@ -6,7 +6,8 @@
    一番上の帯・枠・画面の下（追従のボタンの上）には、ブラックフライデーが終わる（12/15 23:59）までの残り（カウントダウン。1秒ごと）も出す（12/9 のオーナーの決定）。
    html の is-bf は、index.html の <head> のスクリプトが、キャンペーンの期間中（is-xmas）のうち
    data-bf-end（2026-12-16T00:00:00+09:00）より前だけ付ける。css/xmas.css の後に読み込み、その見た目を上書きする。
-   12/16 からは使われない。1月の片付けで css/xmas.css と一緒に消す（CAMPAIGN.md）。
+   12/16 からは、下の「初めての方限定のセット」の箱（12/28 まで。クリスマスの枠の中にも出す）の見た目だけが使われる。
+   1月の片付けで css/xmas.css と一緒に消す（CAMPAIGN.md）。
    ===================================================== */
 
 /* ---------- 表示の切り替え ----------
@@ -104,6 +105,44 @@ html.is-xmas.is-bf .fv__stamp i { color: var(--ink); background: var(--g-gold); 
 /* 店販：上の縁を金に（クリスマスのリボンは付けない） */
 .xmas--bf .xmas__box--gift::before { background: var(--g-gold); }
 .xmas--bf .xshop__plus { background: var(--ink) var(--mb) center / 300px; color: var(--on-d); }
+
+/* ---------- 初めての方限定のセット（ホットペッパーの新規のブラックフライデークーポン2つ。12/28 まで。12/10 のオーナーの決定。CAMPAIGN.md） ----------
+   ブラックフライデーの枠（12/15 まで）と、クリスマスの枠（12/16〜12/28）の両方に、名前（箱の上の札）のほかは同じ箱を置き、
+   is-bfset が付いている時だけ出す（index.html の <head> のスクリプトが、期間中のうち data-bfset-end（2026-12-29T00:00:00+09:00）より前だけ付ける。
+   期間後と JavaScript が動かない時は出ない）。通常価格と割引率は書かないので、取り消し線と割引率の飾りはない（オーナーの決定）。
+   見た目は、上の初回価格の箱（css/xmas.css の .xoffer）にそろえる。クリスマスの枠では赤、ブラックフライデーの枠では黒と金 */
+html:not(.is-bfset) .bfset-on { display: none !important; }
+.xmas__box--set { margin-top: 34px; }
+.xmas__box--set::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 20px 20px 0 0;
+    background: linear-gradient(90deg, var(--x-red), var(--x-red-l) 50%, var(--x-red));
+}
+.xmas--bf .xmas__box--set::before { background: var(--g-gold); }
+.xset__period { font-size: 14px; line-height: 1.5; letter-spacing: .08em; color: var(--mute); }
+.xset__period b { font-size: 17px; letter-spacing: .04em; color: var(--ink); }
+.xset { display: grid; gap: 16px; margin-top: 12px; text-align: left; }
+.xset__item { padding: 14px 14px 16px; border: 1px solid var(--hair-2); border-radius: 14px; background: #fff; }
+.xset__name {
+    font-family: var(--f-jp); font-weight: 800; font-size: 17px; line-height: 1.45; letter-spacing: .02em;
+    color: var(--ink); word-break: keep-all; overflow-wrap: anywhere;
+}
+.xset__desc { margin-top: 6px; font-size: 13px; line-height: 1.75; color: var(--text); }
+.xset__price { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.xset__price b { font-family: var(--f-en); font-weight: 800; font-size: 30px; line-height: 1.05; letter-spacing: .01em; color: var(--x-red); }
+.xmas--bf .xset__price b { color: var(--ink); }
+.xset__price small { font-size: 12px; color: var(--mute); }
+.xset__note { margin-top: 4px; font-size: 12.5px; font-weight: 700; line-height: 1.65; color: var(--rose-d); }
+.xset__item .btns { margin-top: 12px; }
+@media (min-width: 400px) { .xset__name { font-size: 18px; } }
+/* 320px 前後の狭い画面：予約ボタンの文字が欠けないよう、セットの枠の左右の余白を詰める */
+@media (max-width: 350px) { .xset__item { padding-inline: 10px; } }
+/* スマホの幅（429px まで）：セットの予約ボタンは、セットの四角の中にあって、上の初回価格の箱のボタンより 30px 狭い。
+   ボタンの左右の余白と矢印を、css/lp.css の 350px 以下の時と同じ大きさにする（そのままだと、351〜375px 前後で
+   「このクーポンで予約する」「初回限定・12/28（月）まで」が矢印に近づきすぎる。tools/check-layout.js・tools/check-campaign.js の決まりは、矢印の 4px 手前まで） */
+@media (max-width: 429px) {
+    .xset__item .btn { padding: 10px 38px 10px 14px; letter-spacing: .02em; }
+    .xset__item .btn__arrow { right: 11px; width: 20px; height: 20px; margin-top: -10px; }
+}
 
 /* ---------- 画面の下（追従のボタン。css/lp.css の .dock）：ボタンの上に、ブラックフライデーが終わるまでの残り（12/9 のオーナーの決定） ----------
    ボタンと一緒に、下へ進んだ時だけ出る。パソコン（1024px 以上）では .dock ごと出ない。ブラックフライデーの後は bf-on で隠れる。

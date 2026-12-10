@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-xmas-end="2027-01-01T00:00:00+09:00" data-bf-end="2026-12-16T00:00:00+09:00">
+<html lang="ja" data-xmas-end="2027-01-01T00:00:00+09:00" data-bf-end="2026-12-16T00:00:00+09:00" data-bfset-end="2026-12-29T00:00:00+09:00">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -109,12 +109,16 @@
          開いたまま切り替わりの時刻を過ぎた時と、タブに戻った時（「戻る」で表示し直した時を含む）にも判定し直す。
          ブラックフライデーの間は、data-countdown（一番上の帯・キャンペーンの枠・画面の下の帯）に、data-bf-end までの残りを書き、1秒ごとに書き直す
          （帯は「6日 14:23:45」の形、枠は日・時間・分・秒の4つの箱。12/9 のオーナーの決定。CAMPAIGN.md）。
+         期間中のうち data-bfset-end（2026年12月29日 0:00 日本時間）より前は is-bfset も付け、初めての方限定のセット
+         （ホットペッパーの新規のブラックフライデークーポン2つ。有効期限が 12/28 まで）の箱を出す（12/15 まではブラックフライデーの枠、
+         12/16〜12/28 はクリスマスの枠の中。12/10 のオーナーの決定。CAMPAIGN.md）。
          表示の切り替えは css/xmas.css と css/bf.css（JavaScript が動かない時は期間後と同じ表示）。
          URL に ?preview=after を付けると終わった後の表示、?preview=xmas を付けるとブラックフライデーの間でもクリスマスの表示を、今すぐ確かめられる -->
     <script>
       (function (root) {
         var end = Date.parse(root.getAttribute('data-xmas-end') || '');
         var bfEnd = Date.parse(root.getAttribute('data-bf-end') || '');
+        var setEnd = Date.parse(root.getAttribute('data-bfset-end') || '');
         var preview = /[?&]preview=after(&|#|$)/.test(window.location.search);
         var previewXmas = /[?&]preview=xmas(&|#|$)/.test(window.location.search);
         /* 残り（ミリ秒）を、日・時・分・秒の4つの文字にする（時・分・秒は2桁。5 → 05。桁の数が変わらないので、数字が左右にずれない）。
@@ -143,16 +147,20 @@
           var now = Date.now();
           var after = preview || isNaN(end) || now >= end;
           var bf = !after && !previewXmas && now < bfEnd;
+          /* 初めての方限定のセットの箱（12/28 まで）。data-bfset-end が読めない時は出さない */
+          var bfset = !after && now < setEnd;
           set('is-xmas', !after);
           set('is-after-xmas', after);
           set('is-bf', bf);
+          set('is-bfset', bfset);
           if (bf) {
             /* 帯・枠・画面の下の帯の残りを書き直す */
             var p = parts(bfEnd - now), els = document.querySelectorAll('[data-countdown]');
             for (var i = 0; i < els.length; i++) { draw(els[i], p); }
           }
-          /* ブラックフライデーの間は、残りの表示が次に変わる時（1秒ごと。その 20 ミリ秒後）。そのほかは次の切り替わりの時刻（長くても1時間後） */
-          return after ? 0 : bf ? ((bfEnd - now) % 1000 || 1000) + 20 : Math.min(end - now + 50, 3600000);
+          /* ブラックフライデーの間は、残りの表示が次に変わる時（1秒ごと。その 20 ミリ秒後）。そのほかは次の切り替わりの時刻
+             （セットの箱が消える 12/29 0:00 と、キャンペーンが終わる 1/1 0:00 の早い方。長くても1時間後） */
+          return after ? 0 : bf ? ((bfEnd - now) % 1000 || 1000) + 20 : Math.min((bfset ? Math.min(end, setEnd) : end) - now + 50, 3600000);
         }
         /* 次の切り替わりの時刻（ブラックフライデーの間は、残りの表示が変わる時刻）になったら、その場で表示を変える */
         (function tick() { var next = apply(); if (next) { setTimeout(tick, next); } })();
@@ -188,10 +196,10 @@
     <link rel="stylesheet" href="css/exit.css">
     <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く） -->
     <link rel="stylesheet" href="css/xmas.css">
-    <!-- ブラックフライデー（12/15 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md）。
+    <!-- ブラックフライデー（12/15 まで。初めての方限定のセットの箱は 12/28 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md）。
          ?v= は版の印。css/bf.css を直して公開する時は、この値も変える（ブラウザに古い css/bf.css が残ったまま、
          新しい index.html が読まれると、帯の残りに古い見た目が当たって帯が崩れるため。公開の直後に再読み込みした時など） -->
-    <link rel="stylesheet" href="css/bf.css?v=20261209b">
+    <link rel="stylesheet" href="css/bf.css?v=20261210a">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
@@ -425,7 +433,9 @@
          名前と見た目（黒大理石×金）と、見出しの下のブラックフライデーが終わるまでの残り（カウントダウン）と、期限の日付だけが違い、
          中身は下のクリスマスキャンペーンの枠と同じ（価格・割引・条件。オーナーの決定）。期限の日付は、期間・予約ボタン・注意書きの3か所とも
          「12月15日（火）」「12/15（火）」にしている（クリスマスの枠は 12/31（木）。12/9 のオーナーの決定。CAMPAIGN.md）。
-         どちらかを直す時は、もう一方も同じに直す（tools/check-campaign.js が、2つの枠の中身が、期限の日付のほかは同じかを確かめる） -->
+         どちらかを直す時は、もう一方も同じに直す（tools/check-campaign.js が、2つの枠の中身が、期限の日付のほかは同じかを確かめる）。
+         2つ目の箱（初めての方限定のセット。12/28 まで）も両方の枠に同じものを置き、名前（箱の上の札）だけが違う
+         （ブラックフライデーの枠は「ブラックフライデー限定セット」、クリスマスの枠は「初めての方限定セット」。12/10 のオーナーの決定） -->
     <section class="xmas xmas--bf bf-on" id="bf" aria-labelledby="bfTtl">
       <div class="xmas__card">
         <div class="xmas__head">
@@ -462,6 +472,42 @@
           <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。</p>
         </div>
 
+        <!-- 初めての方限定のセット（ホットペッパービューティーの新規のブラックフライデークーポン2つ。有効期限は 2026年12月28日まで）。
+             12/28 23:59 まで出す（bfset-on。12/15 まではこの枠、12/16〜12/28 は下のクリスマスの枠に、名前のほかは同じ箱を出す。12/10 のオーナーの決定。CAMPAIGN.md）。
+             名前・価格・中身・条件は、ホットペッパーのクーポンに書いてあるとおり（税込・土日祝も同じ価格。オーナー確認済み）。
+             通常価格や割引率は書かない（オーナーの決定）。予約ボタンは、それぞれのクーポンの予約ページ（couponId）を直接開く。
+             サロンボードでクーポンを作り直した時は、couponId・価格・中身もここと下のクリスマスの枠の両方で直す -->
+        <div class="xmas__box xmas__box--set bfset-on">
+          <p class="xmas__lbl"><span>ブラックフライデー限定セット</span></p>
+          <p class="xset__period"><b>12月28日（月）</b>まで</p>
+          <ul class="xset">
+            <li class="xset__item">
+              <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋ラッシュアディクト1本</h3>
+              <p class="xset__desc js-phrase">まつげパーマと眉毛WAXに、まつげ美容液「ラッシュアディクト」1本付き。パーマ後のおうちケアにどうぞ</p>
+              <p class="xset__price"><b>¥14,980</b><small>（税込）</small></p>
+              <div class="btns">
+                <a class="btn btn--book" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000013897704&amp;add=0" target="_blank" rel="noopener">
+                  <span class="btn__txt"><small>初回限定・12/28（月）まで</small>このクーポンで予約する</span>
+                  <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+                </a>
+              </div>
+            </li>
+            <li class="xset__item">
+              <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋リファファインバブルU</h3>
+              <p class="xset__desc js-phrase">ReFaのシャワーヘッド「リファファインバブル U」（止水ボタンなし）付き。色はホワイト・シルバーから選べます</p>
+              <p class="xset__price"><b>¥38,000</b><small>（税込）</small></p>
+              <p class="xset__note">※在庫がなくなり次第終了</p>
+              <div class="btns">
+                <a class="btn btn--book" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000013897719&amp;add=0" target="_blank" rel="noopener">
+                  <span class="btn__txt"><small>初回限定・12/28（月）まで</small>このクーポンで予約する</span>
+                  <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+                </a>
+              </div>
+            </li>
+          </ul>
+          <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンです。土日祝も同じ価格です。<br>※マスカラはせずにお越しください。</p>
+        </div>
+
         <div class="xmas__box xmas__box--gift">
           <p class="xmas__lbl"><span>施術を受けた方へ</span></p>
           <h3 class="xshop__ttl">店販商品 全品<b>10%OFF</b></h3>
@@ -479,7 +525,8 @@
 
     <!-- ===== クリスマスキャンペーン（2026年12月31日 23:59 まで。過ぎると自動で消える。12/15 まではブラックフライデーの枠を代わりに出す。CAMPAIGN.md） =====
          割引率は「1 −（キャンペーン価格 ÷ 通常価格）」を小数点以下切り捨て（8,800→4,400 は 50%、14,800→7,980 は 46.08% → 46%）。
-         店販の価格は、2026年春のキャンペーンのチラシの通常価格から10%引き（税込） -->
+         店販の価格は、2026年春のキャンペーンのチラシの通常価格から10%引き（税込）。
+         2つ目の箱（初めての方限定のセット）は 12/28 23:59 まで（12/29 0:00 に自動で消える。上のブラックフライデーの枠と、名前のほかは同じ） -->
     <section class="xmas xmas-on" id="xmas" aria-labelledby="xmasTtl">
       <div class="xmas__card">
         <span class="xmas__snow" aria-hidden="true"></span>
@@ -512,6 +559,39 @@
             </a>
           </div>
           <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。</p>
+        </div>
+
+        <!-- 初めての方限定のセット（12/16〜12/28。上のブラックフライデーの枠の同じ箱と、名前のほかは同じ。12/29 0:00 に自動で消える）。
+             クリスマスの間は「ブラックフライデー」と書かない（12/10 のオーナーの決定。ホットペッパーのクーポン名は【ブラックフライデー】のまま） -->
+        <div class="xmas__box xmas__box--set bfset-on">
+          <p class="xmas__lbl"><span>初めての方限定セット</span></p>
+          <p class="xset__period"><b>12月28日（月）</b>まで</p>
+          <ul class="xset">
+            <li class="xset__item">
+              <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋ラッシュアディクト1本</h3>
+              <p class="xset__desc js-phrase">まつげパーマと眉毛WAXに、まつげ美容液「ラッシュアディクト」1本付き。パーマ後のおうちケアにどうぞ</p>
+              <p class="xset__price"><b>¥14,980</b><small>（税込）</small></p>
+              <div class="btns">
+                <a class="btn btn--book" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000013897704&amp;add=0" target="_blank" rel="noopener">
+                  <span class="btn__txt"><small>初回限定・12/28（月）まで</small>このクーポンで予約する</span>
+                  <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+                </a>
+              </div>
+            </li>
+            <li class="xset__item">
+              <h3 class="xset__name">まつげパーマ＋眉毛WAX<br>＋リファファインバブルU</h3>
+              <p class="xset__desc js-phrase">ReFaのシャワーヘッド「リファファインバブル U」（止水ボタンなし）付き。色はホワイト・シルバーから選べます</p>
+              <p class="xset__price"><b>¥38,000</b><small>（税込）</small></p>
+              <p class="xset__note">※在庫がなくなり次第終了</p>
+              <div class="btns">
+                <a class="btn btn--book" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000013897719&amp;add=0" target="_blank" rel="noopener">
+                  <span class="btn__txt"><small>初回限定・12/28（月）まで</small>このクーポンで予約する</span>
+                  <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+                </a>
+              </div>
+            </li>
+          </ul>
+          <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンです。土日祝も同じ価格です。<br>※マスカラはせずにお越しください。</p>
         </div>
 
         <div class="xmas__box xmas__box--gift">
