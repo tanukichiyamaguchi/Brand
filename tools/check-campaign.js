@@ -55,13 +55,14 @@
  *     通常価格や割引率を書いていないこと（オーナーの決定）。予約ボタンが、それぞれのクーポンの予約ページを新しいタブで開くこと。
  *     12/29 0:00 から（クリスマスの間も）と、期間後・?preview=after・JavaScript が動かない時は、箱も、その価格や言葉（SET_WORDS）も、ページのどこにも見えないこと。
  *     時刻ごとの表示・開いたままの切り替え・タブに戻った時の、どの場合でも確かめる（ページの時計の時刻で、見えるはずかを決める）
- *   帯と枠の文字が、枠からはみ出したり割引率の飾りに重なったりしないこと。見出しが2行のままであること（320・390・768・1366px、両方の名前で）
+ *   帯と枠の文字が、枠からはみ出したり割引率の飾りに重なったりしないこと。見出しが2行のままであること（320・360・375・390・768・1366px、両方の名前で）
  *     ブラックフライデーの帯の1行目（英字と残り）が1行で、右の矢印に重ならないこと。帯の1行目と2行目が、帯の上下からはみ出さないこと。
  *     一番上の帯の高さが、ブラックフライデーとクリスマスで同じこと（残りを出しても帯が高くならない。オーナーの決定「帯の高さは今のまま」）。
  *     枠の残りが「ブラックフライデー終了まで」の1行と、その下に横1列に並んだ同じ大きさの4つの箱で、数字が箱の中、単位が箱の下の真ん中にあること。
  *     画面の下の帯が1行で、ボタンの並びと同じ幅で、ボタンに重ならず、文字が帯の中に収まること。
  *     初めての方限定のセットの箱の札が1行で、セットの名前が2行（＋の前で改行）、セットの文字と予約ボタンがセットの四角からはみ出さず、
- *     予約ボタンの文字（期限・「このクーポンで予約する」）がそれぞれ1行で、ボタンの中、矢印の左に収まること
+ *     予約ボタンの文字（期限・「このクーポンで予約する」）がそれぞれ1行で、ボタンの中に、ボタンの左から 8px 以上内側・矢印の 4px 以上手前で
+ *     収まること（tools/check-layout.js のボタンの決まりと同じ。360px 前後は、セットのボタンが一番狭くなる幅）
  *   JavaScript のエラーがないこと
  *
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
@@ -433,7 +434,8 @@ function layout() {
     });
     /* 初めての方限定のセット：箱の札が1行。セットの名前が2行（＋の前の <br> で改行。それより多く折り返さない）。
        名前・説明・価格・在庫の注意・予約ボタンが、セットの四角からはみ出さない。
-       予約ボタンの文字（小さい字の期限と「このクーポンで予約する」）がそれぞれ1行で、ボタンの中（上下も）、矢印の左に収まる */
+       予約ボタンの文字（小さい字の期限と「このクーポンで予約する」）がそれぞれ1行で、ボタンの中（上下も）に、ボタンの左から 8px 以上内側・
+       矢印の 4px 以上手前で収まる（tools/check-layout.js のボタンの決まりと同じ。360px 前後は、セットのボタンが一番狭くなる幅） */
     document.querySelectorAll('.xmas__box--set .xmas__lbl span').forEach(el => {
         if (vis(el) && lines(el) !== 1) { out.push('セットの箱の札が1行でない（' + lines(el) + ' 行）: ' + el.textContent.trim()); }
     });
@@ -452,8 +454,8 @@ function layout() {
         const small = txt.querySelector('small'); const main = ownRects(txt);
         if (!small || lines(small) !== 1 || rowsOf(main) !== 1) { out.push('セットの予約ボタンの文字が、期限 1行・言葉 1行でない（期限 ' + (small ? lines(small) : 0) + ' 行・言葉 ' + rowsOf(main) + ' 行）: ' + who); }
         const t = textBox(txt);
-        if (!inside(t, b, 4) || t.top < b.top - 0.5 || t.bottom > b.bottom + 0.5) { out.push('セットの予約ボタンの文字がボタンからはみ出し: ' + who); }
-        if (arrow && vis(arrow) && t.right > box(arrow).left - 2) { out.push('セットの予約ボタンの文字が矢印に重なる: ' + who); }
+        if (t.left < b.left + 8 || !inside(t, b, 4) || t.top < b.top - 0.5 || t.bottom > b.bottom + 0.5) { out.push('セットの予約ボタンの文字がボタンからはみ出し: ' + who); }
+        if (arrow && vis(arrow) && t.right > box(arrow).left - 4) { out.push('セットの予約ボタンの文字が矢印に近すぎる（矢印の 4px 手前まで）: ' + who); }
     });
     document.querySelectorAll('.xmas__lbl span, .xmas__period, .xset__period, .xshop__plus, .xmas__fine').forEach(el => {
         if (!vis(el)) { return; }
@@ -960,7 +962,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
        一番上の帯の高さは、ブラックフライデーとクリスマスで同じ（残りを出しても帯は高くならない。12/9 のオーナーの決定「帯の高さは今のまま」） */
     const barOf = {};
     for (const [label, time, mode] of [['ブラックフライデー', CASES[0].time, 'bf'], ['クリスマス', jst('2026-12-20T12:00:00'), 'xmas']]) {
-        for (const [W, H] of [[320, 568], [390, 844], [768, 1024], [1366, 800]]) {
+        for (const [W, H] of [[320, 568], [360, 740], [375, 667], [390, 844], [768, 1024], [1366, 800]]) {
             const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 800, hasTouch: W < 800 });
             await ctx.clock.setFixedTime(time);
             await ctx.route(u => !u.href.startsWith(base), r => r.abort());

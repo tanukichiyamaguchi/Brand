@@ -136,6 +136,13 @@ html:not(.is-bfset) .bfset-on { display: none !important; }
 @media (min-width: 400px) { .xset__name { font-size: 18px; } }
 /* 320px 前後の狭い画面：予約ボタンの文字が欠けないよう、セットの枠の左右の余白を詰める */
 @media (max-width: 350px) { .xset__item { padding-inline: 10px; } }
+/* スマホの幅（429px まで）：セットの予約ボタンは、セットの四角の中にあって、上の初回価格の箱のボタンより 30px 狭い。
+   ボタンの左右の余白と矢印を、css/lp.css の 350px 以下の時と同じ大きさにする（そのままだと、351〜375px 前後で
+   「このクーポンで予約する」「初回限定・12/28（月）まで」が矢印に近づきすぎる。tools/check-layout.js・tools/check-campaign.js の決まりは、矢印の 4px 手前まで） */
+@media (max-width: 429px) {
+    .xset__item .btn { padding: 10px 38px 10px 14px; letter-spacing: .02em; }
+    .xset__item .btn__arrow { right: 11px; width: 20px; height: 20px; margin-top: -10px; }
+}
 
 /* ---------- 画面の下（追従のボタン。css/lp.css の .dock）：ボタンの上に、ブラックフライデーが終わるまでの残り（12/9 のオーナーの決定） ----------
    ボタンと一緒に、下へ進んだ時だけ出る。パソコン（1024px 以上）では .dock ごと出ない。ブラックフライデーの後は bf-on で隠れる。
