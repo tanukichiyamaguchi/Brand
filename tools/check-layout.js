@@ -4,6 +4,8 @@
  *   - 横スクロールの発生／LPカラムからはみ出した要素
  *   - 現れる演出（.rv / [data-io]）が発火しないまま残った要素、見えないまま残った文字
  *   - 1行のはずのラベルの折り返し、重なってはいけない部品同士の重なり、見出しの一文（.fv__lead）が枠からはみ出していないか
+ *   - 開きかっこの直後で改行できる所（文節で改行する文章 .is-typeset の中。iPhone の Safari は、そこで改行することがある。
+ *     js/typeset.js が、開きかっこと次の1文字を .u-nobr でくるむ。Chromium は改行しないので、見た目ではなく作りで確かめる）
  *   - 読み込めなかった画像（ビフォーアフターの2枚は「読み込まれないまま」も含む）、JavaScriptのエラー
  * 問題が1件でもあれば終了コード1で終わる。
  *
@@ -126,6 +128,28 @@ function inspect() {
     document.querySelectorAll('.steps__list h3, .benefits h3, .gcard__jp').forEach(el => {
         const n = lineCount(el);
         if (n > 2) { out.layout.push('語の途中で改行 ' + name(el) + ' ' + n + '行 "' + el.textContent.slice(0, 10) + '"'); }
+    });
+    /* 開きかっこの直後で改行できないこと。iPhone の Safari は、文節で改行する文章（.is-typeset。keep-all）で、開きかっこの直後でも改行することがある
+       （例:「…まつげ美容液「」で行が終わる）。js/typeset.js が、開きかっこと次の1文字を .u-nobr（white-space: nowrap）でくるむので、
+       開きかっこと次の文字（空白は飛ばす）が同じ .u-nobr の中にあり、その .u-nobr が折り返さないことを確かめる。見えていない要素（もう一方の枠など）も確かめる */
+    const OPEN = '「『（〈《〔｛【［〘〖〝“‘([{';
+    const noWrap = el => { const cs = getComputedStyle(el); return cs.textWrapMode ? cs.textWrapMode === 'nowrap' : /^(nowrap|pre)$/.test(cs.whiteSpace); };
+    document.querySelectorAll('.is-typeset').forEach(el => {
+        const chars = [];   /* [文字, その文字を囲む .u-nobr（なければ null）] */
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+            const nobr = walk.currentNode.parentElement.closest('.u-nobr');
+            for (const ch of walk.currentNode.data) { chars.push([ch, nobr]); }
+        }
+        chars.forEach(([ch, nobr], i) => {
+            if (!OPEN.includes(ch)) { return; }
+            let j = i + 1;
+            while (j < chars.length && /\s/.test(chars[j][0])) { j++; }
+            if (j >= chars.length) { return; }   /* 文の最後のかっこ */
+            if (!nobr || chars[j][1] !== nobr || !noWrap(nobr)) {
+                out.layout.push('開きかっこの直後で改行できる ' + name(el) + ' "' + chars.slice(Math.max(0, i - 6), j + 4).map(c => c[0]).join('').replace(/\s+/g, ' ') + '"');
+            }
+        });
     });
     document.querySelectorAll('.btn').forEach(el => {
         if (el.closest('.isheet, .side')) { return; }

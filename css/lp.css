@@ -225,6 +225,10 @@ button { font: inherit; color: inherit; }
     padding-inline: 3px;
 }
 .is-typeset { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+/* 途中で改行しない所（日付と曜日「12月31日（木）」、開きかっこと次の1文字）。開きかっこと次の1文字は js/typeset.js がくるむ
+   （iPhone の Safari は、.is-typeset の文章で、開きかっこの直後でも改行することがあるため）。js/typeset.js は .u-nobr の中を文節に区切らない。
+   css/xmas.css にも同じ決まりがあるが、キャンペーンの後にファイルごと消すので、ここにも置く */
+.u-nobr { white-space: nowrap; }
 .note-s { margin-top: 14px; text-align: center; font-size: 13px; line-height: 1.7; color: var(--mute); }
 .tx-d .note-s { color: var(--on-d-mute); }
 .img-note { font-size: 11.5px; line-height: 1.8; letter-spacing: .04em; }
