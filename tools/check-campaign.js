@@ -12,7 +12,8 @@
  *         … クリスマスの帯と枠だけが見え、ブラックフライデーの帯と枠は見えない。メニューの期間中の初回価格が見えている
  *     終わった直後（1/1 0:00）・?preview=after（ブラックフライデーの間・クリスマスの間）・期間後に ?preview=xmas
  *         … どちらの帯と枠も、終わった価格も一つも見えない。初回クーポンはホットペッパーで確かめる案内が見えている
- *     ファーストビューの通常の「初めての方限定クーポン」（平日の価格の書き方）は、どの時刻でも見えない
+ *     ファーストビューには、どの時刻でも、価格の文字が見えない（ファーストビューには価格を出さない。2026年12月のオーナーの指示。
+ *     キャンペーンの枠は、ページの後半の「メニュー・料金」の前にある。くわしい確かめは tools/check-fv.js）
  *     JavaScript が動かない時 … 期間を判定できないので、期間後と同じ表示（終わった価格を一つも出さない）
  *     見えている方の枠が、その名前（「ブラックフライデーキャンペーン」「クリスマスキャンペーン」）の領域として読み上げられること
  *   開いたままの切り替え（再読み込みしなくても、表示が変わること）
@@ -241,7 +242,8 @@ function collect() {
         cls: document.documentElement.className,
         bfBar: shown('.xbar.bf-on'), xmasBar: shown('.xbar.xmas-on'), bf: shown('#bf'), xmas: shown('#xmas'),
         bars: Array.from(document.querySelectorAll('.xbar')).filter(vis).map(a => a.getAttribute('href')),
-        fvOffer: shown('.fv .offer'),
+        /* ファーストビューの中の、見えている価格の文字（ファーストビューには価格を出さない。tools/check-fv.js の PRICE と同じ形） */
+        fvPrice: (/[¥￥]|[0-9０-９][0-9０-９,，.]*\s*円|[%％]\s*(OFF|オフ|引)|OFF|オフ|半額|割引|円引/.exec(document.querySelector('.fv').innerText) || [''])[0],
         until: shown('#first-visit .xmas-until'), after: shown('#first-visit .xmas-after'),
         afterLink: !!document.querySelector('#first-visit .xmas-after a[href^="https://beauty.hotpepper.jp/"]'),
         visible: document.body.innerText,
@@ -552,7 +554,7 @@ function shownWrong(d, mode) {
     if (d.xmasBar !== (mode === 'xmas') || d.xmas !== (mode === 'xmas')) { bad.push('クリスマスの帯 ' + d.xmasBar + ' / 枠 ' + d.xmas); }
     if (d.bars.join() !== BAR[mode].join()) { bad.push('見えている帯 ' + (d.bars.join(', ') || 'なし')); }
     if (d.until !== (mode !== 'after') || d.after !== (mode === 'after')) { bad.push('初めての方限定メニュー（期間中の価格 ' + d.until + ' / 期間後の案内 ' + d.after + '）'); }
-    if (d.fvOffer) { bad.push('ファーストビューの通常の「初めての方限定クーポン」（平日の価格）が見えている'); }
+    if (d.fvPrice) { bad.push('ファーストビューに価格の文字が見えている（「' + d.fvPrice + '」。ファーストビューには価格を出さない）'); }
     if (mode === 'after') {
         const left = GONE.filter(w => d.visible.includes(w));
         if (left.length) { bad.push('期間後なのに見えている: ' + left.join('、')); }

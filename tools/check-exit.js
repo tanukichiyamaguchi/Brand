@@ -18,8 +18,8 @@
  *     - バナーの中の LINE のボタンを押すと、バナーが閉じ、cta_click（lp_section=離脱バナー）・Google 広告のコンバージョン・
  *       Meta の Lead が送られる。閉じた後、フォーカスがバナーの中に残らない
  *     - Esc で閉じる（close_method=escape）
- *     - キーボードでファーストビューの予約ボタンにいた人が、下まで読んだ所で出た時：フォーカスがバナーへ移り（バナー全体に枠線は出ない）、
- *       Esc で閉じると元のボタンへ戻る。どちらもページは動かない（元のボタンは画面の外のまま）
+ *     - キーボードでファーストビューのリンク（続きへ送る一文）にいた人が、下まで読んだ所で出た時：フォーカスがバナーへ移り（バナー全体に枠線は出ない）、
+ *       Esc で閉じると元のリンクへ戻る。どちらもページは動かない（元のリンクは画面の外のまま）
  *     - キャンペーンの飾り：クリスマスキャンペーン（12/16〜31）は「Merry Christmas」が付き、「Black Friday」は付かない。期間後はどちらも付かない
  *   どの場合も：GA4 のイベントは GA4（G-29VF3FWBLH）だけに送る。LINE・予約のリンク先がページのほかのボタンと同じ。JavaScript のエラーがない
  *
@@ -193,11 +193,11 @@ const layout = page => page.evaluate(() => {
         await ctx.close();
     }
 
-    /* スマホ：予約ボタンを先に押した人には出さない */
+    /* スマホ：予約ボタンを先に押した人には出さない（ファーストビューには予約ボタンを置かないので、ページの最後の「ご予約」のボタンで確かめる） */
     {
         const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_BF });
         await page.clock.fastForward(16000);
-        await page.evaluate(() => document.querySelector('.fv a.btn--book').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+        await page.evaluate(() => document.querySelector('#reserve a.btn--book').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
         await fling(page);
         const s = await state(page);
         console.log('スマホ: 予約ボタンを押した後: 出た=' + !s.hidden + '  記録=' + s.stored);
@@ -268,19 +268,19 @@ const layout = page => page.evaluate(() => {
     }
     {
         const { ctx, page, errors } = await open(browser, base, { width: 1366, height: 800, mobile: false, time: AFTER_XMAS });
-        /* キーボードでファーストビューの予約ボタンまで進み、そのまま下まで読んだ人（フォーカスはボタンに残っていて、ボタンは画面の外）。
-           Tab を押してキーボード操作の状態にしてから、そのボタンへフォーカスを置く。
+        /* キーボードでファーストビューのリンク（続きへ送る一文）まで進み、そのまま下まで読んだ人（フォーカスはリンクに残っていて、リンクは画面の外）。
+           Tab を押してキーボード操作の状態にしてから、そのリンクへフォーカスを置く。
            画面に固定されたもの（上部のロゴなど）では、戻した時にページが動いても分からないので使わない */
         await page.keyboard.press('Tab');
         const start = await page.evaluate(() => {
-            const a = document.querySelector('.fv a.btn--book');
+            const a = document.querySelector('.fv a.fv__next');
             a.focus();
             a.setAttribute('data-check-focus', '');
             window.scrollTo({ top: 2000, behavior: 'instant' });
             const r = a.getBoundingClientRect();
             return { el: a.tagName + '.' + String(a.className).split(' ').join('.'), y: Math.round(window.scrollY), offscreen: r.bottom < 0 || r.top > window.innerHeight };
         });
-        if (!start.offscreen) { ng('パソコン（キーボード）: 検査の準備で、元のボタンを画面の外に出せなかった'); }
+        if (!start.offscreen) { ng('パソコン（キーボード）: 検査の準備で、元のリンクを画面の外に出せなかった'); }
         await page.clock.fastForward(6000);
         await mouseExit(page);
         /* このページは CSS でなめらかなスクロール（scroll-behavior: smooth）なので、フォーカスでページが動く時は少し遅れて動く。
@@ -296,14 +296,14 @@ const layout = page => page.evaluate(() => {
         await wait(800);   /* 上と同じく、なめらかなスクロールの分を待つ */
         const f2 = await page.evaluate(() => ({ back: !!document.activeElement && document.activeElement.hasAttribute('data-check-focus'), y: Math.round(window.scrollY) }));
         console.log('パソコン（期間後）: 飾り=' + xmas + '  Esc で閉じた=' + s.hidden + '  exit_banner_close=' + JSON.stringify(closes));
-        console.log('パソコン（キーボード）: 最初のフォーカス=' + start.el + '（ページの位置 ' + start.y + 'px・画面の外=' + start.offscreen + '）  出た時: バナー=' + f1.on + ' 枠線=' + f1.outline + ' 位置=' + f1.y + 'px  Esc の後: 元のボタン=' + f2.back + ' 位置=' + f2.y + 'px');
+        console.log('パソコン（キーボード）: 最初のフォーカス=' + start.el + '（ページの位置 ' + start.y + 'px・画面の外=' + start.offscreen + '）  出た時: バナー=' + f1.on + ' 枠線=' + f1.outline + ' 位置=' + f1.y + 'px  Esc の後: 元のリンク=' + f2.back + ' 位置=' + f2.y + 'px');
         if (!s.hidden) { ng('パソコン: Esc で閉じない'); }
         if (closes.length !== 1 || closes[0].close_method !== 'escape') { ng('パソコン: Esc の exit_banner_close が違う: ' + JSON.stringify(closes)); }
         if (start.y !== 2000) { ng('パソコン（キーボード）: 検査の準備でページを 2000px まで動かせなかった（' + start.y + 'px）'); }
         if (!f1.on) { ng('パソコン（キーボード）: 出た時にフォーカスがバナーへ移らない'); }
         if (f1.outline !== 'none') { ng('パソコン（キーボード）: バナー全体に枠線が出る（' + f1.outline + '）'); }
         if (f1.y !== start.y) { ng('パソコン（キーボード）: フォーカスを移した時にページが動いた（' + start.y + 'px → ' + f1.y + 'px）'); }
-        if (!f2.back) { ng('パソコン（キーボード）: Esc で閉じた後、フォーカスが元のボタンに戻らない'); }
+        if (!f2.back) { ng('パソコン（キーボード）: Esc で閉じた後、フォーカスが元のリンクに戻らない'); }
         if (f2.y !== start.y) { ng('パソコン（キーボード）: フォーカスを戻した時にページが動いた（' + start.y + 'px → ' + f2.y + 'px）'); }
         allErrors.push(...errors.map(e => 'パソコン（期間後）: ' + e));
         await ctx.close();
