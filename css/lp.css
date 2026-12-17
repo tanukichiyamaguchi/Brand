@@ -148,7 +148,12 @@ button { font: inherit; color: inherit; }
     color: transparent; -webkit-text-fill-color: transparent;
 }
 .side__lash { width: min(230px, 100%); color: var(--gold-d); }
-.side .btns { width: min(340px, 100%); text-align: left; }
+.side .btns { width: min(340px, 100%); text-align: left; container-type: inline-size; }
+/* 左パネルが狭い画面（幅 1024〜1290px ほど。横向きのタブレットなど）では、予約ボタンの字（17.5px）がボタンに入りきらず、端で切れていた。
+   ボタンの幅（100cqw）に合わせて字を小さくする。幅が足りる画面では、今までと同じ 17.5px。
+   式の 76px は、ボタンの左右の余白と枠（72px）＋ゆとり 4px。14.56 は、字の数 14 ×（1 ＋ 字間 .04em）。ボタンの字を変えたら、ここも直す
+   （node tools/check-layout.js が、字がボタンに入っているかを確かめる）。cqw が使えないブラウザでは、この指定は無視されて、今までと同じ */
+.side .btn { font-size: clamp(12.5px, (100cqw - 76px) / 14.56, 17.5px); }
 /* 左パネルの予約ボタンは、ファーストビューが画面にある間は出さない（ファーストビューは続きを読んでもらう所で、
    予約ボタンを置かない。2026年12月のオーナーの指示）。スマホの追従ボタン（.dock）と同じく、ファーストビューを過ぎたら、
    js/lp.js が .is-past を付けて出す。場所は空けたままにして、出る時に周りを動かさない。

@@ -149,7 +149,8 @@ function inspect() {
         });
     });
     document.querySelectorAll('.btn').forEach(el => {
-        if (el.closest('.isheet, .side')) { return; }
+        /* パソコンの左パネル（.side）の予約ボタンも見る（幅 1024px 未満では左パネルごと出ないので、下の「幅が 0」で外れる） */
+        if (el.closest('.isheet')) { return; }
         const b = el.getBoundingClientRect(); const t = el.querySelector('.btn__txt'); const a = el.querySelector('.btn__arrow');
         if (!b.width || !t) { return; }
         const tb = t.getBoundingClientRect(); const limit = a ? a.getBoundingClientRect().left - 4 : b.right - 10;
