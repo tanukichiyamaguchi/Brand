@@ -149,6 +149,12 @@ button { font: inherit; color: inherit; }
 }
 .side__lash { width: min(230px, 100%); color: var(--gold-d); }
 .side .btns { width: min(340px, 100%); text-align: left; }
+/* 左パネルの予約ボタンは、ファーストビューが画面にある間は出さない（ファーストビューは続きを読んでもらう所で、
+   予約ボタンを置かない。2026年12月のオーナーの指示）。スマホの追従ボタン（.dock）と同じく、ファーストビューを過ぎたら、
+   js/lp.js が .is-past を付けて出す。場所は空けたままにして、出る時に周りを動かさない。
+   JavaScript が動かない時は、いつも出す */
+.js .side--l .btns { transition: opacity .5s var(--e-out), transform .5s var(--e-out), visibility 0s; }
+.js .side--l:not(.is-past) .btns { opacity: 0; visibility: hidden; transform: translateY(10px); transition-delay: 0s, 0s, .5s; }
 .side__note { font-size: 13.5px; line-height: 1.8; color: var(--mute); }
 
 .index__ttl {
@@ -359,11 +365,13 @@ button { font: inherit; color: inherit; }
 }
 .hd__bar .logo { font-size: clamp(15px, 4.5vw, 20px); }
 .hd__act { display: flex; align-items: center; gap: 8px; }
+/* ヘッダーの「予約する」は、塗りのボタンにしない（目次のボタンと同じ細い縁）。ファーストビューは予約してもらう所ではなく、
+   続きを読んでもらう所なので、目立たせない。予約したい人のための入口としてだけ残す */
 .hd__cta {
     display: inline-flex; align-items: center; gap: 5px;
-    background: var(--g-rose); color: #fff; text-decoration: none;
+    border: 1px solid var(--hair-d); color: var(--gold-l); text-decoration: none;
     font-weight: 700; font-size: 13.5px; letter-spacing: .06em; line-height: 1;
-    padding: 11px 14px; border-radius: 99px; white-space: nowrap;
+    padding: 10px 13px; border-radius: 99px; white-space: nowrap;
 }
 .hd__cta svg { width: 11px; height: 11px; }
 .hd__menu {
@@ -374,7 +382,7 @@ button { font: inherit; color: inherit; }
 .hd__menu span { display: block; width: 16px; height: 1.5px; background: var(--gold-l); }
 @media (max-width: 350px) {
     .hd__bar { padding-left: 14px; }
-    .hd__cta { padding: 10px 11px; font-size: 12.5px; }
+    .hd__cta { padding: 9px 10px; font-size: 12.5px; }
     .hd__menu { width: 36px; height: 36px; }
 }
 @media (min-width: 1024px) { .hd__menu { display: none; } }
@@ -389,16 +397,26 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- FV ----------
-   入場の順序: 見出し(0s) → 写真が瞼のように開く(.55s) → リング(1.5s)
-              → デザインノート(1.9s) → ラベル帯(2.2s) → 測定完了で「目元」に光(約4s) */
-.fv { padding: 2px 12px 30px; }
+   型は「権威 → コンセプト → ベネフィット」。上から、見出し → 権威の印3つ → 写真とデザインノート（骨格 × 黄金比）→ ベネフィット3つ。
+   カードの下に、注記 →「女性専用・当日予約OK」→ 続きへ送る一文。
+   価格と予約ボタンは置かない。ここは予約してもらう所ではなく、続き（サロンについて）を読んでもらう所（2026年12月のオーナーの指示）。
+   価格は後半のキャンペーンの枠と「メニュー・料金」に、予約ボタンは本文の中と、ファーストビューを過ぎてから出る追従のボタンに任せる。
+   入場の順序: 見出し(0s) → 権威の印(.4s) → 写真が瞼のように開く(.55s) → ベネフィットの帯(1.2s) → リング(1.5s)
+              → 続きへ送る一文(1.7s) → デザインノート(1.9s) → 測定完了で「目元」に光(約4s) */
+.fv {
+    padding: 2px 12px 30px;
+    --fv-fs: 12px;      /* 権威の印・ベネフィットの、上の小さい字 */
+    --fv-fp: 18px;      /* 権威の印の太い字 */
+    --fv-fg: 17px;      /* ベネフィットの太い字 */
+    --fv-ff: 11.5px;    /* 注記 */
+}
 .fv__card {
     position: relative; border-radius: 28px; overflow: hidden;
     border: 1px solid var(--hair-2);
     background: rgba(255, 255, 255, .55);
     box-shadow: 0 18px 40px rgba(60, 45, 15, .1);
 }
-.fv__top { padding: 26px 20px 0; }
+.fv__top { position: relative; z-index: 3; padding: 26px 20px 0; }
 /* 上の一文は h1 の中にある（検索エンジン向け）。見た目は、以前の h1 の上の段落と同じにする */
 .fv__lead {
     display: block; margin-bottom: 12px;
@@ -408,19 +426,35 @@ button { font: inherit; color: inherit; }
 /* 両脇の ＼ ／ は飾り。読み上げでは読まない（「/ ""」に対応しないブラウザは1行目を使う） */
 .fv__lead::before { content: "＼ "; content: "＼ " / ""; }
 .fv__lead::after { content: " ／"; content: " ／" / ""; }
+/* 見出しは2行（「眉毛とまつ毛で、」「目元が変わる。」）。2行目は「目元」を一番大きく、「が」「変わる。」をその大きさに対する割合で並べる */
 .fv__h1 { font-family: var(--f-jp); line-height: 1.14; letter-spacing: .02em; color: var(--ink); }
 .fv__h1 .ln { display: block; overflow: hidden; padding-block: .09em; }
 .fv__h1 .ln > span { display: inline-block; animation: rise 1s var(--e-out) both; }
 .fv__h1 .l2 > span { animation-delay: .14s; }
-.fv__h1 .l3 > span { animation-delay: .28s; }
 .fv__h1 .l1 { font-weight: 600; font-size: clamp(25px, 7.2vw, 32px); letter-spacing: .05em; }
-.fv__h1 .l2 { font-weight: 800; font-size: clamp(64px, 20vw, 92px); line-height: 1.1; }
+.fv__h1 .l2 { font-weight: 800; font-size: clamp(64px, 20vw, 76px); line-height: 1.1; white-space: nowrap; }
 .fv__h1 .l2 .ga { font-size: .42em; font-weight: 600; margin-left: .08em; }
-.fv__h1 .l3 { font-weight: 800; font-size: clamp(42px, 12.4vw, 58px); }
+.fv__h1 .l2 .kw { font-size: .64em; margin-left: .03em; }
 .fv__h1 .gold { background-size: 200% 100%; animation: sheen 6.5s linear infinite; }
 .fv.is-done .fv__h1 .gold { animation: sheen 6.5s linear infinite, glow 1.5s var(--e-out); }
 
-.fv__stage { position: relative; aspect-ratio: 3 / 2; margin-top: 2px; cursor: pointer; }
+/* 権威の印（3つ）: 白い地に金の細い罫。上に小さい字、下に太い字。
+   真ん中（Googleの口コミ ★4.9 100件以上）は字が多いので、枠を左右より広くする（320px の画面でも、字が隣との間の罫に付かない） */
+.fv__proof {
+    display: grid; grid-template-columns: 1fr 1.1fr 1fr;
+    margin-top: 16px; padding-block: 9px;
+    border-block: 1px solid var(--hair-2);
+    text-align: center;
+    animation: fadeUp .8s .4s both;
+}
+.fv__proof li { display: grid; gap: 1px; min-width: 0; }
+.fv__proof li + li { border-left: 1px solid var(--hair); }
+.fv__proof small { font-size: var(--fv-fs); font-weight: 500; letter-spacing: .04em; line-height: 1.5; color: var(--gold-t); white-space: nowrap; }
+.fv__proof b { font-family: var(--f-jp); font-weight: 800; font-size: var(--fv-fp); letter-spacing: .06em; line-height: 1.4; color: var(--ink); white-space: nowrap; }
+.fv__proof b i { margin-left: .35em; font-family: var(--f-sans); font-style: normal; font-weight: 500; font-size: .58em; letter-spacing: 0; color: var(--mute); }
+.fv__star { margin-right: .08em; color: var(--gold-d); }
+
+.fv__stage { position: relative; aspect-ratio: 3 / 2; margin-top: 10px; cursor: pointer; }
 .fv__zoom {
     position: absolute; inset: 0; overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%);
@@ -461,17 +495,32 @@ button { font: inherit; color: inherit; }
     animation: caret .8s steps(1) infinite;
 }
 .fv__stage .img-note {
-    position: absolute; right: 10px; bottom: 30px;
+    position: absolute; right: 10px; bottom: 8px;
     color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
     animation: fade .8s 2.2s both;
 }
-.fv__label {
+
+/* ベネフィット（3つ）: カードの下の端の、黒大理石の帯。上に小さい字、下に金の太い字。左から右へワイプして現れる。
+   真ん中（15〜20分の余裕）は字が多いので、枠を左右より広くする（320px の画面でも、字が隣との間の罫に付かない。tools/check-fv.js） */
+.fv__gain {
     position: relative; z-index: 2;
-    display: grid; gap: 7px; justify-items: start;
-    margin-top: -24px; padding-left: 14px;
+    display: grid; grid-template-columns: 1fr 1.24fr 1fr;
+    background: var(--ink) var(--mb) center / 520px;
+    padding: 12px 0 13px;
+    text-align: center;
+    --gg: var(--gg-lit);
+    animation: barIn .7s var(--e-io) 1.2s both;
 }
-.fv__label .bar { font-size: clamp(17px, 5vw, 22px); white-space: nowrap; animation: barIn .7s var(--e-io) 2.2s both; }
-.fv__label .bar:nth-child(2) { animation-delay: 2.36s; }
+.fv__gain li { display: grid; gap: 1px; min-width: 0; }
+.fv__gain li + li { border-left: 1px solid var(--hair-d); }
+.fv__gain small { font-size: var(--fv-fs); font-weight: 500; letter-spacing: .08em; line-height: 1.5; color: var(--on-d-mute); white-space: nowrap; }
+.fv__gain b {
+    font-family: var(--f-jp); font-weight: 800; font-size: var(--fv-fg); letter-spacing: .04em; line-height: 1.4; white-space: nowrap;
+    background: var(--gg); -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+}
+
+/* ロゴの帯（ページの最後の「ご予約」で使う） */
 .band {
     position: relative; margin-top: 16px;
     background: var(--ink) var(--mb) center / 520px;
@@ -484,10 +533,12 @@ button { font: inherit; color: inherit; }
     line-height: 1.5; letter-spacing: .14em; color: var(--on-d-mute); text-align: right;
 }
 @media (max-width: 359px) { .band small { display: none; } }
-.fv .btns { margin-top: 22px; padding-inline: 4px; }
-.assure { margin-top: 12px; text-align: center; font-size: 13.5px; letter-spacing: .04em; color: var(--mute); }
-/* 「女性専用」の印（オーナーの決定。お客様もスタッフも女性だけ）。予約ボタンのすぐ下で、安心して予約できることを伝える。
-   印の高さは行の高さより低くし、行の高さを変えない（スマホでは、この行までが最初の画面に入る。下の --fv-rest と tools/check-fv.js）。
+
+/* 注記（口コミの数字の時点と、持続・効果の個人差）。カードのすぐ下に1行で置く */
+.fv__fine { margin-top: 9px; text-align: center; font-size: var(--fv-ff); line-height: 1.6; letter-spacing: .02em; color: var(--mute); white-space: nowrap; }
+.assure { margin-top: 10px; text-align: center; font-size: 13.5px; letter-spacing: .04em; color: var(--mute); }
+/* 「女性専用」の印（オーナーの決定。お客様もスタッフも女性だけ）。カードのすぐ下で、安心して読み進められることを伝える。
+   印の高さは行の高さより低くし、行の高さを変えない（スマホでは、この行も最初の画面に入る。下の --fv-rest と tools/check-fv.js）。
    文字は「女性専用・当日予約OK」のまま（読み上げ・文字のコピーでも同じ） */
 .assure__only {
     display: inline-block; vertical-align: .1em; margin-right: .15em;
@@ -495,69 +546,79 @@ button { font: inherit; color: inherit; }
     background: var(--rose-d); color: #fff;
     font-size: .84em; font-weight: 700; letter-spacing: .1em; line-height: 1.55; white-space: nowrap;
 }
-
-/* 初めての方限定クーポンの価格（予約ボタンの下）。広告に出している初回価格を、開いてすぐ確認できるようにする */
-.offer { margin: 14px 4px 0; padding: 11px 10px 10px; border: 1px solid var(--hair-2); border-radius: 12px; background: rgba(255, 255, 255, .72); text-align: center; }
-.offer__ttl { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; line-height: 1.5; color: var(--rose-d); white-space: nowrap; }
-.offer__list { display: grid; grid-template-columns: 1fr 1fr; margin-top: 5px; }
-.offer__list li { display: grid; gap: 1px; min-width: 0; padding-inline: 4px; }
-.offer__list li + li { border-left: 1px dashed var(--hair-2); }
-.offer__list span { font-size: 13px; line-height: 1.5; color: var(--mute); white-space: nowrap; }
-.offer__list b { font-family: var(--f-en); font-weight: 700; font-size: 25px; line-height: 1.25; letter-spacing: .01em; color: var(--ink); white-space: nowrap; }
-.offer__list b small { font-family: var(--f-sans); font-weight: 500; font-size: 13px; margin-left: 1px; }
-.offer__note { margin-top: 6px; font-size: 12px; line-height: 1.6; color: var(--mute); }
-@media (max-width: 359px) {
-    .offer__list span { font-size: 12px; letter-spacing: -.01em; }
-    .offer__list b { font-size: 23px; }
+/* 続きへ送る一文（「サロンについて」へ）。予約ボタンではないので、塗りのボタンにしない。押せる高さは 44px */
+.fv__next {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: fit-content; min-height: 44px; margin: 8px auto 0; padding: 0 12px;
+    font-family: var(--f-jp); font-weight: 600; font-size: 17px; letter-spacing: .1em; line-height: 1.4;
+    color: var(--ink); text-decoration: none; white-space: nowrap;
+    animation: fade .8s 1.7s both;
 }
+.fv__next-txt { padding-bottom: 3px; border-bottom: 1px solid var(--gold); }
+.fv__next-go {
+    flex: none; display: grid; place-items: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--gold-d); color: var(--gold-d);
+    animation: bob 2.6s ease-in-out 3s infinite;
+}
+.fv__next-go svg { width: 11px; height: 11px; }
 
 /* ---------- スマホ：ファーストビューを、開いた時の最初の画面に収める ----------
-   ヘッダーから、予約ボタンの下の「女性専用・当日予約OK」までが、開いた時の画面の高さ
+   ヘッダーから、最後の「その理由を、順に見る」までが、開いた時の画面の高さ
    （アドレスバーなどが出ている時の高さ＝100svh）に入るようにする。タブレット・パソコン（幅 481px 以上）は上の指定のまま。
-   ・流れるタグの帯、カードの下のロゴの帯、ボタンの下の案内の2行目（空席は〜）は出さない（オーナーの決定。
-     ロゴはヘッダーとページの最後にもある）
-   ・見出し・ラベル帯・デザインノートを少し小さくし、余白を詰める
+   ・流れるタグの帯は出さない（オーナーの決定）
+   ・見出し・権威の印・ベネフィット・デザインノートの字を画面の幅に合わせて小さくし、余白を詰める
    ・写真の高さは「画面の高さ − 写真以外の高さ（--fv-rest）」。本来の高さ（横幅 × 2/3）より高くせず、
      140px より低くもしない（画面がとても低い機種では、下の方が画面からはみ出す）。
      写真は上下を切り、目元（写真の高さの 58.6% の所。リングと、瞼が開く演出の中心）の位置を保つ
    --fv-rest は、ここで決めた文字の大きさ・行の高さ・余白を足したもの。どれかを変えたら --fv-rest も直し、
    node tools/check-fv.js で確かめる */
 @media (max-width: 480px) {
-    .tags, .fv .band, .fv .assure__more { display: none; }
+    .tags { display: none; }
     .fv {
         --fv-hd: 72px;                          /* ヘッダー（.hd の上の余白 12px ＋ バー 60px） */
         --fv-xb: 0px;                           /* キャンペーンの帯（ブラックフライデー・クリスマス）と、その下の余白（期間中だけ css/xmas.css が入れる） */
         --fv-f0: clamp(11px, 3.2vw, 14px);      /* 見出しの上の一文 */
         --fv-f1: clamp(19px, 5.8vw, 28px);      /* 眉毛とまつ毛で、 */
-        --fv-f2: clamp(46px, 14.4vw, 70px);     /* 目元が */
-        --fv-f3: clamp(30px, 9.6vw, 46px);      /* 変わる。 */
-        --fv-fb: clamp(15px, 4.4vw, 21px);      /* ラベル帯 */
+        --fv-f2: clamp(46px, 14.4vw, 70px);     /* 目元（「が」「変わる。」は、この大きさに対する割合） */
+        --fv-fs: clamp(9.5px, 2.75vw, 12px);    /* 権威の印・ベネフィットの、上の小さい字 */
+        --fv-fp: clamp(13.5px, 4.1vw, 18px);    /* 権威の印の太い字 */
+        --fv-fg: clamp(12.5px, 3.75vw, 17px);   /* ベネフィットの太い字 */
+        --fv-ff: clamp(9.5px, 2.8vw, 11.5px);   /* 注記 */
         --fv-rest: calc(
             var(--fv-hd) + 10px + var(--fv-xb)                                    /* ヘッダー、その下の余白、キャンペーンの帯 */
             + 1px + 16px + var(--fv-f0) * 1.6 + 4px                              /* カードの枠、上の余白、上の一文 */
-            + var(--fv-f1) * 1.32 + var(--fv-f2) * 1.28 + var(--fv-f3) * 1.32   /* 見出し3行（行の高さ ＋ 上下の .09em） */
-            + 2px                                                                /* 写真の上の余白 */
-            + var(--fv-fb) * 2.7 + 36px - 34px                                  /* ラベル帯2本（写真に 34px 重ねる） */
-            + 12px + 1px                                                         /* カードの下の余白と枠 */
-            + 12px + 68px                                                        /* 予約ボタン */
-            + 6px + 18px                                                         /* 女性専用・当日予約OK（印は行の高さを変えない） */
-            + 6px);                                                              /* 画面の下の端との間 */
+            + var(--fv-f1) * 1.32 + var(--fv-f2) * 1.28                          /* 見出し2行（行の高さ ＋ 上下の .09em） */
+            + 8px + 14px + var(--fv-fs) * 1.5 + 1px + var(--fv-fp) * 1.4         /* 権威の印（上の余白、罫と内側の余白、小さい字、すき間、太い字） */
+            + 6px                                                                /* 写真の上の余白 */
+            + 17px + var(--fv-fs) * 1.5 + 1px + var(--fv-fg) * 1.4               /* ベネフィットの帯（内側の余白、小さい字、すき間、太い字） */
+            + 1px                                                                /* カードの下の枠 */
+            + 7px + var(--fv-ff) * 1.6                                           /* 注記 */
+            + 5px + 18px                                                         /* 女性専用・当日予約OK（印は行の高さを変えない） */
+            + 2px + 44px                                                         /* 続きへ送る一文 */
+            + 5px);                                                              /* 画面の下の端との間 */
         padding-top: 10px; padding-bottom: 24px;
     }
-    .fv__card { padding-bottom: 12px; }
     .fv__top { padding: 16px 18px 0; }
     .fv__lead { margin-bottom: 4px; font-size: var(--fv-f0); line-height: 1.6; }
     .fv__h1 .l1 { font-size: var(--fv-f1); }
     .fv__h1 .l2 { font-size: var(--fv-f2); }
-    .fv__h1 .l3 { font-size: var(--fv-f3); }
+    .fv__proof { margin-top: 8px; padding-block: 6px; }
+    .fv__stage { margin-top: 6px; }
     .fv .note { left: 10px; top: 10px; width: 152px; padding: 6px 10px 7px; border-radius: 10px; font-size: 11px; line-height: 1.6; }
     .fv .note__hd { margin-bottom: 1px; font-size: 10px; }
-    .fv__label { margin-top: -34px; gap: 6px; }
-    .fv__label .bar { font-size: var(--fv-fb); }
-    .fv .btns { margin-top: 12px; }
-    .fv .assure { margin-top: 6px; font-size: 12.5px; line-height: 18px; }
+    .fv__gain { padding: 8px 0 9px; }
+    .fv__fine { margin-top: 7px; }
+    .fv .assure { margin-top: 5px; font-size: 12.5px; line-height: 18px; }
+    .fv__next { margin-top: 2px; font-size: clamp(14.5px, 4.2vw, 17px); }
 }
-@media (max-width: 350px) { .fv { --fv-hd: 68px; } }   /* ヘッダーのバーが 56px になる幅 */
+@media (max-width: 350px) {
+    .fv { --fv-hd: 68px; }   /* ヘッダーのバーが 56px になる幅 */
+    /* 320px 前後の画面：3つ並びの太い字の間を詰め、ベネフィットの帯は左右を少し空ける（字が、隣との間の罫や、カードの角の丸みに近づかないように） */
+    .fv__proof b { letter-spacing: .02em; }
+    .fv__gain { padding-inline: 3px; }
+    .fv__gain b { letter-spacing: 0; }
+}
 /* 写真の高さを画面に合わせる。コンテナクエリの単位（cqw）か svh が使えないブラウザでは、写真は本来の 3:2 のまま */
 @supports (container-type: inline-size) and (height: 100svh) {
     @media (max-width: 480px) {
@@ -763,32 +824,6 @@ button { font: inherit; color: inherit; }
 .ba__pts b::before { content: ""; flex: none; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
 .ba__pts span { font-size: 14px; line-height: 1.7; }
 .ba .note-s { text-align: left; }
-
-/* ---------- 印（初めての方限定クーポン）: 入場の最後に、ひとつ押される ---------- */
-.stamp {
-    position: relative; display: grid; place-content: center; justify-items: center; gap: 2px;
-    width: 96px; height: 96px; border-radius: 50%;
-    border: 1.5px solid var(--rose-d); color: var(--rose-d);
-    background: rgba(255, 255, 255, .88);
-    text-decoration: none; text-align: center; transform: rotate(-10deg);
-    box-shadow: 0 8px 18px rgba(156, 53, 73, .16);
-    -webkit-tap-highlight-color: transparent;
-}
-.stamp::before { content: ""; position: absolute; inset: 4px; border: 1px solid currentColor; border-radius: 50%; opacity: .55; }
-.stamp small { font-size: 9.5px; font-weight: 700; letter-spacing: .04em; line-height: 1.3; white-space: nowrap; }
-.stamp b { font-family: var(--f-jp); font-weight: 800; font-size: 19px; letter-spacing: .04em; line-height: 1.25; white-space: nowrap; }
-.stamp i {
-    font-style: normal; font-weight: 700; font-size: 10.5px; letter-spacing: .3em; line-height: 1.3;
-    color: #fff; background: var(--rose-d); border-radius: 99px; padding: 1px 7px 2px 10px;
-}
-.fv__top { position: relative; z-index: 3; }
-.fv__stamp { position: absolute; right: 16px; bottom: -12px; animation: stamp .45s cubic-bezier(.5, 0, .3, 1.4) 3s both; }
-@media (max-width: 350px) {
-    .stamp { width: 82px; height: 82px; }
-    .stamp small { font-size: 8.5px; }
-    .stamp b { font-size: 16.5px; }
-    .fv__stamp { right: 10px; }
-}
 
 /* ---------- クーポン券 ---------- */
 .coupon {
@@ -1718,7 +1753,7 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
 }
 @keyframes glint { 0% { left: -60%; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 130%; opacity: 0; } }
 @keyframes lift { 0%, 100% { transform: none; } 50% { transform: rotate(-7deg) scaleY(1.1); } }
-@keyframes stamp { from { opacity: 0; transform: rotate(-10deg) scale(2.3); } to { opacity: 1; transform: rotate(-10deg) scale(1); } }
+@keyframes bob { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(4px); } }
 @keyframes nudge { 0%, 55%, 100% { transform: none; } 68% { transform: translateX(-3px); } 84% { transform: translateX(3px); } }
 
 /* ---------- 動きを減らす設定 ---------- */
@@ -1728,6 +1763,6 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
         transition-duration: .001ms !important; transition-delay: 0s !important;
     }
     html { scroll-behavior: auto; }
-    .ring, .tags__track, .ticker__track, .feed__row, .fv__kb, .btn::after, .must__img, .dock__btn--book svg, .fv__h1 .gold, .ba__knob svg { animation: none !important; }
+    .ring, .tags__track, .ticker__track, .feed__row, .fv__kb, .btn::after, .must__img, .dock__btn--book svg, .fv__h1 .gold, .fv__next-go, .ba__knob svg { animation: none !important; }
     .fv__ring { opacity: 1; }
 }

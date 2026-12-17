@@ -55,10 +55,11 @@ const NOT_ALLOWED = { 'lin.ee': 'エルメを経由しない LINE リンク（li
 const SCROLL_MARKS = [10, 25, 50, 75, 90, 100];
 /* js/measure.js のセクション名（ページ上の順番） */
 const SECTIONS = [
-    ['.fv', '01 ファーストビュー'], ['#bf', '01b ブラックフライデーキャンペーン'], ['#xmas', '01b クリスマスキャンペーン'], ['#about', '02 サロンについて'], ['#method', '03 独自技術（持ち約2倍）'],
+    ['.fv', '01 ファーストビュー'], ['#about', '02 サロンについて'], ['#method', '03 独自技術（持ち約2倍）'],
     ['#ba', '04 ビフォーアフター'], ['#gallery', '05 施術事例'], ['#commitment', '06 なぜ仕上がりが違うのか'],
     ['.promises', '07 5つのこだわり'], ['.must', '08 目元が変われば世界が変わる'], ['#voice', '09 お客様の声'],
     ['#continuity', '10 まつ育'], ['#eyebrow', '11 眉毛スタイリング'], ['#set-recommend', '12 眉とまつ毛のセット'],
+    ['#bf', '12b ブラックフライデーキャンペーン'], ['#xmas', '12b クリスマスキャンペーン'],
     ['#menu', '13 メニュー・料金'], ['#first-visit', '14 初めての方限定メニュー'], ['#flow', '15 施術の流れ'],
     ['#faq', '16 よくあるご質問'], ['#access', '17 サロン情報・地図'], ['#reserve', '18 ご予約（ページ最後）'],
     ['.foot', '19 フッター']
@@ -383,9 +384,13 @@ async function openPage(browser, base, url, viewport, mobile) {
         await ctx.close();
     }
 
-    /* 3. PC幅：左パネルのボタンと右の目次 */
+    /* 3. PC幅：左パネルのボタンと右の目次。
+       左パネルの予約ボタンは、ファーストビューを過ぎてから出る（ファーストビューには予約ボタンを置かない。tools/check-fv.js が確かめる）。
+       そのため、先にファーストビューを過ぎる所まで下ろしてから押す */
     {
         const { ctx, page, errors } = await openPage(browser, base, base + 'index.html', { width: 1366, height: 800 }, false);
+        await page.evaluate(() => window.scrollTo({ top: document.querySelector('.fv').getBoundingClientRect().bottom + window.scrollY + 40, behavior: 'instant' }));
+        await wait(900);
         const p0 = await page.evaluate(() => window.dataLayer.length);
         await page.locator('.side--l a.btn--book').click();
         await page.locator('.side--r a[href="#faq"]').click();

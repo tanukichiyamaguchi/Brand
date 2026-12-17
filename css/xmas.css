@@ -2,7 +2,7 @@
    KATE stage LASH - クリスマスキャンペーン（2026年12月31日 23:59 まで）
    html の is-xmas（期間中）/ is-after-xmas（期間後）は、index.html の <head> のスクリプトが
    data-xmas-end（2027-01-01T00:00:00+09:00）と今の時刻を比べて付ける。
-   12/15 までは、後に読み込む css/bf.css が、帯・枠・ファーストビューの印・離脱バナーをブラックフライデーの名前と見た目に替える
+   12/15 までは、後に読み込む css/bf.css が、帯・枠・離脱バナーをブラックフライデーの名前と見た目に替える
    （価格・割引・条件は同じ。期限の日付は、ブラックフライデーの間は 12/15（火）。CAMPAIGN.md）。
    キャンペーンが終わったら、このファイルと index.html の該当部分を CAMPAIGN.md の手順で取り除く。
    ===================================================== */
@@ -16,9 +16,6 @@ html:not(.is-xmas) .xmas-on { display: none !important; }
 html:not(.is-xmas) .xmas-until { display: none !important; }
 /* 期間中は出さないもの（初回クーポンはホットペッパーで確かめてもらう案内）。期間後と、JavaScript が動かない時に出る */
 html.is-xmas .xmas-after { display: none !important; }
-/* ファーストビューの「初めての方限定クーポン」（平日の価格と書いてあり、12/31 で終わる価格）は、いつも出さない。
-   期間中は下のクリスマスの枠に任せる。1月に価格を直してからこのファイルを消すと、また出る（CAMPAIGN.md） */
-.fv .offer { display: none !important; }
 
 /* ---------- 色と雪 ---------- */
 :root {
@@ -41,7 +38,8 @@ html.is-xmas .xmas-after { display: none !important; }
 @keyframes x-fall { from { transform: translateY(0); } to { transform: translateY(220px); } }
 @keyframes x-fall-bg { from { background-position: 0 0, 0 0; } to { background-position: 0 110px, 0 220px; } }
 
-/* ---------- ファーストビュー：一番上の帯（押すと下のキャンペーンへ） ---------- */
+/* ---------- ファーストビュー：一番上の帯 ----------
+   帯には価格を書かない。押すと、ページの後半（「メニュー・料金」の前）のキャンペーンの枠へ移る */
 .xbar {
     position: relative; isolation: isolate; overflow: hidden;
     display: grid; justify-items: center; row-gap: 1px;
@@ -96,13 +94,6 @@ html.is-xmas .fv__stage::after {
     background-size: 110px 110px, 220px 220px; opacity: .7;
     animation: x-fall-bg 18s linear infinite;
 }
-/* 「初めての方限定 クーポン あり」の印を、赤と金のオーナメントの色に */
-html.is-xmas .fv__stamp {
-    color: var(--x-red); border-color: var(--x-red);
-    background: rgba(255, 253, 247, .95);
-    box-shadow: 0 0 0 3px rgba(201, 164, 92, .6), 0 8px 18px rgba(92, 13, 27, .2);
-}
-html.is-xmas .fv__stamp i { background: var(--x-red); }
 
 /* ---------- クリスマスキャンペーンの枠 ---------- */
 .xmas { padding: 4px 12px 34px; }

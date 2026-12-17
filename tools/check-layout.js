@@ -64,7 +64,7 @@ function inspect() {
     });
 
     /* 期間限定の表示の切り替え（css/xmas.css・css/bf.css）で隠している部分は、見えていなくて正しいので数えない */
-    const CAMPAIGN = '.bf-on, .xmas-on, .xmas-until, .xmas-after, .fv .offer';
+    const CAMPAIGN = '.bf-on, .xmas-on, .xmas-until, .xmas-after';
     const campaignHidden = el => el.getClientRects().length === 0 && !!el.closest(CAMPAIGN);
     document.querySelectorAll('.rv, [data-io]').forEach(el => { if (!el.classList.contains('is-in') && !campaignHidden(el)) { out.notIn.push(name(el)); } });
 
@@ -76,8 +76,8 @@ function inspect() {
         const el = t.parentElement;
         if (!el || el.closest('.sr, .skip, [hidden], script, style, .isheet') || el.matches('[data-type-done]') || campaignHidden(el)) { continue; }
         if (el.closest('.band') && window.innerWidth < 360) { continue; }   /* 狭い画面では意図的に隠している */
-        /* スマホでは、ファーストビューを最初の画面に収めるため意図的に隠している（css/lp.css。tools/check-fv.js で確かめる） */
-        if (el.closest('.tags, .fv .band, .fv .assure__more') && window.innerWidth <= 480) { continue; }
+        /* スマホでは、ファーストビューを最初の画面に収めるため、流れるタグの帯を意図的に隠している（css/lp.css。tools/check-fv.js で確かめる） */
+        if (el.closest('.tags') && window.innerWidth <= 480) { continue; }
         let opacity = 1; let visible = true; let node = el;
         while (node && node !== document.body) {
             const cs = getComputedStyle(node);
@@ -102,8 +102,9 @@ function inspect() {
     const box = sel => { const el = document.querySelector(sel); return el && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect() : null; };
 
     [['.k3__gauge', '.k3__rows'], ['.k5__dial', '.k5__chips'], ['.k1__keep', '.seal'], ['.k1__bars', '.k1__keep'], ['.k4__grid', '.k4__num'],
-        ['.serum__img', '.serum__txt'], ['.hd__bar .logo', '.hd__act'], ['.band .logo', '.band small'], ['.note', '.fv__label'],
-        ['.k0__num', '.k0 .seal'], ['.ba__lbl--a', '.ba__lbl--b'], ['.fv__stamp', '.note']].forEach(([x, y]) => {
+        ['.serum__img', '.serum__txt'], ['.hd__bar .logo', '.hd__act'], ['.band .logo', '.band small'],
+        ['.note', '.fv__proof'], ['.note', '.fv__gain'], ['.note', '.fv__stage .img-note'],
+        ['.k0__num', '.k0 .seal'], ['.ba__lbl--a', '.ba__lbl--b']].forEach(([x, y]) => {
         const A = box(x); const B = box(y);
         if (A && B && hit(A, B)) { out.layout.push('重なり ' + x + ' × ' + y); }
     });
@@ -111,15 +112,11 @@ function inspect() {
     if (disc) {
         ['.duo__a', '.duo__b'].forEach(sel => { const el = document.querySelector(sel); if (el && hit(textRect(el), disc)) { out.layout.push('重なり .duo__c × ' + sel + ' の文字'); } });
     }
-    const stamp = box('.fv__stamp');   /* クーポンの印が見出しの文字にかからないこと */
-    if (stamp) {
-        document.querySelectorAll('.fv__h1 .ln > span').forEach(el => { if (hit(textRect(el), stamp)) { out.layout.push('重なり .fv__stamp × 見出し "' + el.textContent.trim().slice(0, 6) + '"'); } });
-    }
     document.querySelectorAll('.coupon').forEach(el => {
         const body = el.querySelector('.coupon__body'); const arrow = el.querySelector('.coupon__arrow');
         if (body && arrow && textRect(body).right > arrow.getBoundingClientRect().left - 2) { out.layout.push('重なり クーポン券の文字 × 矢印'); }
     });
-    document.querySelectorAll('.dock__btn > span, .hd__cta, .coupon__body small, .coupon__body b, .stamp small, .stamp b, .offer__ttl, .offer__list span, .offer__list b, .ba__lbl, .ba__hint, .usp__lead, .k0__num b, .k0__row > span:first-child, .gain__so, .mitem__badge, .feed__badge, .koma__cap, .step__when, .index__ttl, .btn__txt, .bar, .k5__chips span, .k3__row, .serum__name, .gcard__tag').forEach(el => {
+    document.querySelectorAll('.dock__btn > span, .hd__cta, .coupon__body small, .coupon__body b, .fv__proof small, .fv__proof b, .fv__gain small, .fv__gain b, .fv__fine, .fv__next-txt, .ba__lbl, .ba__hint, .usp__lead, .k0__num b, .k0__row > span:first-child, .gain__so, .mitem__badge, .feed__badge, .koma__cap, .step__when, .index__ttl, .btn__txt, .bar, .k5__chips span, .k3__row, .serum__name, .gcard__tag').forEach(el => {
         if (!el.offsetParent) { return; }
         const allowed = el.matches('.dock__btn > span, .btn__txt, .serum__name') ? 2 : 1;
         const n = lineCount(el);

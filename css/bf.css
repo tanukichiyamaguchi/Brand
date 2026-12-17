@@ -49,13 +49,6 @@ html.is-bf .xmas-on { display: none !important; }
 
 /* ファーストビューの写真には雪を降らせない */
 html.is-xmas.is-bf .fv__stage::after { content: none; }
-/* 「初めての方限定 クーポン あり」の印を、黒と金に */
-html.is-xmas.is-bf .fv__stamp {
-    color: var(--gold-l); border-color: var(--gold);
-    background: radial-gradient(circle at 50% 30%, #3B3229 0%, var(--ink) 72%);
-    box-shadow: 0 0 0 3px rgba(201, 164, 92, .55), 0 8px 18px rgba(25, 21, 18, .3);
-}
-html.is-xmas.is-bf .fv__stamp i { color: var(--ink); background: var(--g-gold); }
 
 /* ---------- ブラックフライデーの枠（黒大理石の台に、白大理石のカード） ---------- */
 .xmas--bf .xmas__card {

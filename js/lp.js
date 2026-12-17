@@ -315,7 +315,7 @@
         });
     }
 
-    /* ---------- スクロール連動: 金のレール／5つの丸／追従CTA／目次の現在地 ---------- */
+    /* ---------- スクロール連動: 金のレール／5つの丸／追従CTA／パソコンの左パネルの予約ボタン／目次の現在地 ---------- */
     function initScrollLinked() {
         var railSteps = $('.rail__steps');
         var railLine = $('.rail__line');
@@ -325,11 +325,16 @@
         var fv = $('.fv');
         var closing = $('#reserve');
         var dock = $('#dock');
+        var sidePanel = $('.side--l');
         var links = $$('#index a');
         var sections = links.map(function (a) { return $(a.getAttribute('href')); });
 
         function update() {
             var vh = window.innerHeight;
+
+            /* パソコンの左パネルの予約ボタンは、ファーストビューを過ぎてから出す（ファーストビューには予約ボタンを置かない。
+               css/lp.css の .side--l .btns）。先頭に置くのは、この下の処理が止まっても、ボタンが隠れたままにならないようにするため */
+            if (sidePanel) { sidePanel.classList.toggle('is-past', !fv || fv.getBoundingClientRect().bottom < 0); }
 
             if (railSteps && railLine) {
                 var r = railSteps.getBoundingClientRect();
