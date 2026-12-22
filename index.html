@@ -107,8 +107,10 @@
          （価格・割引・条件はクリスマスキャンペーンと同じ。期限の表示だけ、ブラックフライデーの間は「12/15（火）まで」、クリスマスの間は「12/31（木）まで」。
          12/9 のオーナーの決定）。12/16 0:00 からはクリスマスキャンペーンの表示に戻る。
          開いたまま切り替わりの時刻を過ぎた時と、タブに戻った時（「戻る」で表示し直した時を含む）にも判定し直す。
-         ブラックフライデーの間は、data-countdown（一番上の帯・キャンペーンの枠・画面の下の帯）に、data-bf-end までの残りを書き、1秒ごとに書き直す
-         （帯は「6日 14:23:45」の形、枠は日・時間・分・秒の4つの箱。12/9 のオーナーの決定。CAMPAIGN.md）。
+         期間中は、data-countdown（一番上の帯・キャンペーンの枠・画面の下の帯）に終わるまでの残り（カウントダウン）を書き、1秒ごとに書き直す。
+         数える先は、ブラックフライデーの間は data-bf-end（12/15 23:59 まで。12/9 のオーナーの決定）、
+         クリスマスの間は data-xmas-end（12/31 23:59 まで。12/22 のオーナーの指示）
+         （帯は「9日 08:15:30」の形、枠は日・時間・分・秒の4つの箱。CAMPAIGN.md）。
          期間中のうち data-bfset-end（2026年12月29日 0:00 日本時間）より前は is-bfset も付け、初めての方限定のセット
          （ホットペッパーの新規のブラックフライデークーポン2つ。有効期限が 12/28 まで）の箱を出す（12/15 まではブラックフライデーの枠、
          12/16〜12/28 はクリスマスの枠の中。12/10 のオーナーの決定。CAMPAIGN.md）。
@@ -128,7 +130,7 @@
           var s = Math.ceil(ms / 1000);
           return [String(Math.floor(s / 86400)), two(Math.floor(s % 86400 / 3600)), two(Math.floor(s % 3600 / 60)), two(s % 60)];
         }
-        /* data-countdown に残りを書く。"clock" は「6日 14:23:45」の形（一番上の帯と、画面の下の帯）、"tiles" は日・時間・分・秒の4つの箱（キャンペーンの枠）。
+        /* data-countdown に残りを書く。"clock" は「9日 08:15:30」の形（一番上の帯と、画面の下の帯）、"tiles" は日・時間・分・秒の4つの箱（キャンペーンの枠）。
            初めて書く時に形を作り、その後は、変わった数字だけを書き直す */
         function draw(el, p) {
           var tiles = el.getAttribute('data-countdown') === 'tiles';
@@ -153,16 +155,17 @@
           set('is-after-xmas', after);
           set('is-bf', bf);
           set('is-bfset', bfset);
-          if (bf) {
-            /* 帯・枠・画面の下の帯の残りを書き直す */
-            var p = parts(bfEnd - now), els = document.querySelectorAll('[data-countdown]');
-            for (var i = 0; i < els.length; i++) { draw(els[i], p); }
-          }
-          /* ブラックフライデーの間は、残りの表示が次に変わる時（1秒ごと。その 20 ミリ秒後）。そのほかは次の切り替わりの時刻
-             （セットの箱が消える 12/29 0:00 と、キャンペーンが終わる 1/1 0:00 の早い方。長くても1時間後） */
-          return after ? 0 : bf ? ((bfEnd - now) % 1000 || 1000) + 20 : Math.min((bfset ? Math.min(end, setEnd) : end) - now + 50, 3600000);
+          if (after) { return 0; }
+          /* 見えている方（ブラックフライデーは bf-on、クリスマスは xmas-on）の、帯・枠・画面の下の帯の残りを書き直す。
+             数える先は、ブラックフライデーの間はその終わり（data-bf-end）、クリスマスの間はキャンペーンの終わり（data-xmas-end） */
+          var left = (bf ? bfEnd : end) - now, p = parts(left);
+          var els = document.querySelectorAll((bf ? '.bf-on' : '.xmas-on') + ' [data-countdown]');
+          for (var i = 0; i < els.length; i++) { draw(els[i], p); }
+          /* 次は、残りの表示が変わる時（1秒ごと。その 20 ミリ秒後）。表示の切り替わり（12/16・12/29・1/1 の 0:00）も、
+             ちょうどの秒なので、この確認の時に変わる */
+          return (left % 1000 || 1000) + 20;
         }
-        /* 次の切り替わりの時刻（ブラックフライデーの間は、残りの表示が変わる時刻）になったら、その場で表示を変える */
+        /* 残りの表示が変わる時刻と、表示の切り替わりの時刻になったら、その場で変える */
         (function tick() { var next = apply(); if (next) { setTimeout(tick, next); } })();
         /* 帯・枠・画面の下の帯はこのスクリプトより後に読み込まれるので、読み込まれたらすぐに残りを書く（空のまま見えないように）。
            読み込みが終わったら見張りをやめる */
@@ -197,12 +200,12 @@
     <link rel="stylesheet" href="css/exit.css">
     <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く）。
          ?v= は版の印。css/xmas.css を直して公開する時は、この値も変える（ブラウザに古い css/xmas.css が残ったまま、
-         新しい index.html が読まれると、店販の写真に古い並べ方が当たるため。下の css/bf.css と同じ） -->
-    <link rel="stylesheet" href="css/xmas.css?v=20261217a">
+         新しい index.html が読まれると、帯の残り（カウントダウン）や店販の写真に古い並べ方が当たるため。下の css/bf.css と同じ） -->
+    <link rel="stylesheet" href="css/xmas.css?v=20261222a">
     <!-- ブラックフライデー（12/15 まで。初めての方限定のセットの箱は 12/28 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md）。
          ?v= は版の印。css/bf.css を直して公開する時は、この値も変える（ブラウザに古い css/bf.css が残ったまま、
-         新しい index.html が読まれると、帯の残りやセットの写真に古い見た目が当たって崩れるため。公開の直後に再読み込みした時など） -->
-    <link rel="stylesheet" href="css/bf.css?v=20261217a">
+         新しい index.html が読まれると、ブラックフライデーの残りやセットの写真に古い見た目が当たって崩れるため。公開の直後に再読み込みした時など） -->
+    <link rel="stylesheet" href="css/bf.css?v=20261222a">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
@@ -380,7 +383,11 @@
         <span class="xbar__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
       </a>
       <a class="xbar xmas-on" href="#xmas">
-        <span class="xbar__en" aria-hidden="true">Merry Christmas</span>
+        <!-- 1行目：英字の名前と、キャンペーンが終わる（12/31 23:59）までの残り（12/22 のオーナーの指示）。書き方と読み上げは、上のブラックフライデーの帯と同じ -->
+        <span class="xbar__top">
+          <span class="xbar__en" aria-hidden="true">Merry Christmas</span>
+          <span class="xbar__cd" aria-hidden="true">終了まで<b data-countdown="clock"></b></span>
+        </span>
         <span class="xbar__jp">クリスマスキャンペーン<small>12/31（木）まで</small></span>
         <span class="xbar__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
       </a>
@@ -849,7 +856,7 @@
          価格を出すのは、ここから（ファーストビューには価格を出さず、サロン・技術・事例・お客様の声を読んでもらった後に出す。2026年12月のオーナーの指示）。
          ファーストビューの上の帯（.xbar）を押すと、ここへ移る -->
     <!-- ===== ブラックフライデー（2026年12月15日 23:59 まで。12/16 0:00 から下のクリスマスキャンペーンに自動で切り替わる。CAMPAIGN.md） =====
-         名前と見た目（黒大理石×金）と、見出しの下のブラックフライデーが終わるまでの残り（カウントダウン）と、期限の日付だけが違い、
+         名前と見た目（黒大理石×金）と、期限の日付（見出しの下の残り〈カウントダウン〉の数える先も）だけが違い、
          中身は下のクリスマスキャンペーンの枠と同じ（価格・割引・条件。オーナーの決定）。期限の日付は、期間・予約ボタン・注意書きの3か所とも
          「12月15日（火）」「12/15（火）」にしている（クリスマスの枠は 12/31（木）。12/9 のオーナーの決定。CAMPAIGN.md）。
          どちらかを直す時は、もう一方も同じに直す（tools/check-campaign.js が、2つの枠の中身が、期限の日付のほかは同じかを確かめる）。
@@ -955,6 +962,8 @@
           <p class="xmas__en">Merry Christmas</p>
           <h2 class="xmas__ttl" id="xmasTtl">クリスマス<br>キャンペーン</h2>
           <p class="xmas__period"><b>12月31日（木）</b>まで</p>
+          <!-- キャンペーンが終わる（12/31 23:59）までの残り（12/22 のオーナーの指示）。書き方と読み上げは、上のブラックフライデーの枠と同じ -->
+          <p class="xmas__cd">クリスマスキャンペーン終了まで<span class="xmas__tiles" data-countdown="tiles"></span></p>
         </div>
 
         <div class="xmas__box">
@@ -1346,9 +1355,11 @@
 
 <!-- 追従CTA（スマホ・タブレット） -->
 <div class="dock" id="dock">
-  <!-- ブラックフライデーの間だけ、ボタンの上に、終わる（12/15 23:59）までの残りを細い帯で出す（12/9 のオーナーの決定。CAMPAIGN.md）。
+  <!-- キャンペーンの間、ボタンの上に、終わるまでの残りを細い帯で出す（CAMPAIGN.md）。どちらか一方だけが見える。
+       ブラックフライデー（bf-on）は 12/15 23:59 まで（12/9 のオーナーの決定）、クリスマス（xmas-on）は 12/31 23:59 まで（12/22 のオーナーの指示）。
        残りは <head> のスクリプトが data-countdown に書き、1秒ごとに書き直す。読み上げは、キャンペーンの枠の残りに任せる -->
   <p class="dock__cd bf-on" aria-hidden="true"><span class="dock__en">Black Friday</span>終了まで<b data-countdown="clock"></b></p>
+  <p class="dock__cd xmas-on" aria-hidden="true">クリスマスキャンペーン終了まで<b data-countdown="clock"></b></p>
   <button class="dock__idx" type="button" data-index-open aria-controls="indexSheet" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
     <span>目次</span>
