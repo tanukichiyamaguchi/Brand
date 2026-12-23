@@ -5,16 +5,17 @@
  *
  * 決まり（2026年12月のオーナーの指示。css/lp.css の「FV」）
  *   - 型は「権威 → コンセプト → ベネフィット」。上から、見出し → 権威の印3つ → 写真とデザインノート → ベネフィット3つ
- *   - その下に、クーポンへつながるボタンを1つ置く（すぐに予約したい人が、最初の画面から進めるように。12/23 の指示）。
- *     押すとクーポンの案内（1問目「気になるメニューは？」）が開く。ホットペッパーへ直接は飛ばさない（案内の検査は tools/check-guide.js）
- *   - 価格は、ファーストビューに書かない（12/17 の指示。価格は、クーポンの案内と、ページの後半に出す）
+ *   - その下に、クーポンへつながる予約ボタンを1つ置く（すぐに予約したい人が、最初の画面から進めるように。12/23 の指示）。
+ *     押すと、ホットペッパービューティーのクーポンの一覧が、新しいタブで開く（ほかの予約ボタンの行き先は tools/check-guide.js が確かめる）
+ *   - 価格は、ファーストビューに書かない（12/17 の指示。価格は、ページの後半と、押した先のクーポンの一覧で分かる）
  *   - 開いた瞬間から、すべて見えている。後から現れる演出・開く時の演出を入れない。外のサイトの書体を読み込まない（待たせないため。12/23 の指示）
  *
  * 確かめること（どの画面でも）
  *   - ファーストビューの中に、価格（¥・円・OFF・割引など）の文字がないこと
- *   - ファーストビューの中のリンクが、キャンペーンの帯（期間中だけ）・クーポンへつながるボタン（#guide）・続きへ送る一文（#about）の順で、それだけであること
- *     （予約サイト・LINE への直接のリンクがないこと。塗りのボタンは、クーポンへつながるボタンの1つだけ）
- *   - 開いた直後の画面に見えている予約のリンクは、ヘッダーの「予約する」（塗りのボタンでない）と、パソコンの左パネルだけであること
+ *   - ファーストビューの中のリンクが、キャンペーンの帯（期間中だけ）・クーポンへつながるボタン（ホットペッパーのクーポンの一覧）・
+ *     続きへ送る一文（#about）の順で、それだけであること（塗りのボタンは、クーポンへつながるボタンの1つだけ）
+ *   - 開いた直後の画面に見えている予約のリンクは、ヘッダーの「予約する」（塗りのボタンでない）・クーポンへつながるボタン・
+ *     パソコンの左パネルだけであること
  *     （追従のボタンは、ファーストビューを過ぎてから出る）
  *   - 権威の印とベネフィットが3つずつあり、どれも1行に収まっていること。見出し・ボタンの文字・注記・続きへ送る一文も、はみ出していないこと
  *   - 上から決めた順に並んでいること。「女性専用」の印が見えていること
@@ -62,8 +63,8 @@ const MAX_ROOM = 12;     /* スマホで、写真を画面に合わせて低く�
 const MAX_KB = 300;      /* 開いた時に読み込む、写真と書体の合計の上限（2026年12月23日は 約230KB） */
 /* 予約のリンク先（ホットペッパーと、LINE の友だち追加） */
 const BOOK_HOSTS = ['beauty.hotpepper.jp', 's.lmes.jp', 'lin.ee'];
-/* クーポンへつながるボタンと、その移動先（JavaScript が動かない時は、ページの最後の同じ案内へ移る） */
-const CTA = '.fv__cta', CTA_HREF = '#guide';
+/* クーポンへつながるボタンと、その行き先（ホットペッパービューティーの、この店のクーポンの一覧） */
+const CTA = '.fv__cta', CTA_HREF = 'https://beauty.hotpepper.jp/kr/slnH000797013/coupon/';
 /* ファーストビューに書かない、価格の文字 */
 const PRICE = /[¥￥]|[0-9０-９][0-9０-９,，.]*\s*円|[%％]\s*(OFF|オフ|引)|OFF|オフ|半額|割引|円引/;
 /* 上から並ぶ順 */
@@ -157,10 +158,10 @@ function measure(arg) {
         /* ファーストビューの中のリンク（見えているもの） */
         links: qa('a[href]', fv).filter(shown).map(a => ({ href: a.getAttribute('href'), host: a.hostname, cls: a.className })),
         /* 開いた直後の画面に見えている、予約のリンク */
-        bookAtTop: qa('a[href]').filter(a => arg.hosts.includes(a.hostname) && shown(a) && inView(a)).map(a => ({ cls: a.className, text: text(a).slice(0, 24), ok: a === hd || !!a.closest('.side--l') })),
+        bookAtTop: qa('a[href]').filter(a => arg.hosts.includes(a.hostname) && shown(a) && inView(a)).map(a => ({ cls: a.className, text: text(a).slice(0, 24), ok: a === hd || a === cta || !!a.closest('.side--l') })),
         hd: hd ? { shown: shown(hd), filled: filled(hd) } : null,
         /* クーポンへつながるボタン */
-        cta: cta ? { shown: shown(cta), box: box(cta), href: cta.getAttribute('href'), opens: cta.hasAttribute('data-guide-open'), target: !!destOf(cta),
+        cta: cta ? { shown: shown(cta), box: box(cta), href: cta.getAttribute('href'), opens: cta.hasAttribute('data-guide-open'), tab: cta.target === '_blank' && /(^|\s)noopener(\s|$)/.test(cta.rel),
             text: text(cta), filled: filled(cta), over: glyphs(cta.querySelector('.btn__txt')).right - cta.querySelector('.btn__arrow').getBoundingClientRect().left, lines: glyphs(cta.querySelector('.btn__txt')).lines,
             wide: box(cta).width / (inner(fv).right - inner(fv).left) } : null,
         /* ファーストビューの中の塗りのボタン（.btn）の数 */
@@ -233,19 +234,19 @@ function measure(arg) {
             /* 決まり：価格を書かない。クーポンへつながるボタンを1つだけ置く */
             const price = PRICE.exec(m.fvText);
             if (price) { ng('ファーストビューに価格の文字がある（「' + m.fvText.slice(Math.max(0, price.index - 12), price.index + 14).replace(/\s+/g, ' ') + '」）'); }
-            m.links.filter(a => BOOK_HOSTS.includes(a.host)).forEach(a => ng('ファーストビューに、予約サイト・LINE への直接のリンクがある（' + a.cls + ' → ' + a.host + '）'));
             const wantLinks = wantBars.concat([CTA_HREF, '#about']);
             if (m.links.map(a => a.href).join() !== wantLinks.join()) { ng('ファーストビューの中のリンクが、キャンペーンの帯・クーポンへつながるボタン・続きへ送る一文だけでない（' + m.links.map(a => a.href).join(', ') + '）'); }
             if (!m.cta || !m.cta.shown) { ng('クーポンへつながるボタンが見えない'); }
             else {
-                if (m.cta.href !== CTA_HREF || !m.cta.target || !m.cta.opens) { ng('クーポンへつながるボタンが、クーポンの案内（' + CTA_HREF + '）を開かない（' + m.cta.href + '）'); }
+                if (m.cta.href !== CTA_HREF || m.cta.opens) { ng('クーポンへつながるボタンが、ホットペッパーのクーポンの一覧（' + CTA_HREF + '）を直接開かない（' + m.cta.href + (m.cta.opens ? '・data-guide-open' : '') + '）'); }
+                if (!m.cta.tab) { ng('クーポンへつながるボタンが、新しいタブ（target="_blank" rel="noopener"）で開かない'); }
                 if (!m.cta.filled || m.filledCount !== 1) { ng('ファーストビューの塗りのボタンが1つだけでない（' + m.filledCount + ' つ）'); }
-                if (!m.cta.text.includes('クーポン')) { ng('ボタンの文字に「クーポン」がない（' + m.cta.text + '）'); }
+                if (!m.cta.text.includes('クーポン') || !m.cta.text.includes('ホットペッパー')) { ng('ボタンの文字に「クーポン」と、行き先の「ホットペッパー」がない（' + m.cta.text + '）'); }
                 if (m.cta.box.height < 48 - 0.5 || m.cta.wide < 0.95) { ng('クーポンへつながるボタンが小さい（高さ ' + m.cta.box.height.toFixed(1) + 'px・幅 ' + (m.cta.wide * 100).toFixed(0) + '%）'); }
                 if (m.cta.over > 0) { ng('クーポンへつながるボタンの文字が、右の矢印に重なる（' + m.cta.over.toFixed(1) + 'px）'); }
                 if (m.cta.lines !== 2) { ng('クーポンへつながるボタンの文字が2行（小さい字と太い字）でない（' + m.cta.lines + ' 行）'); }
             }
-            m.bookAtTop.filter(a => !a.ok).forEach(a => ng('開いた直後の画面に、ヘッダーと左パネルのほかの予約のリンクが見えている（' + a.cls + '「' + a.text + '」）'));
+            m.bookAtTop.filter(a => !a.ok).forEach(a => ng('開いた直後の画面に、ヘッダー・クーポンへつながるボタン・左パネルのほかの予約のリンクが見えている（' + a.cls + '「' + a.text + '」）'));
             if (!m.hd || !m.hd.shown) { ng('ヘッダーの「予約する」が見えない'); }
             else if (m.hd.filled) { ng('ヘッダーの「予約する」が塗りのボタンになっている（最初の画面の塗りのボタンは、クーポンへつながるボタンだけにする）'); }
             if (m.side && m.side.rendered && !m.side.shown) { ng('左パネルの予約ボタンが、開いた直後に見えない'); }

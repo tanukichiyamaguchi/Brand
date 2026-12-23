@@ -387,7 +387,7 @@ b, strong { font-weight: 700; }
    型は「権威 → コンセプト → ベネフィット」。上から、見出し → 権威の印3つ → 写真とデザインノート（骨格 × 黄金比）→ ベネフィット3つ。
    カードの下に、クーポンへつながるボタン（.fv__cta）→「女性専用・当日予約OK」と、続きへ送る一文 → 注記。
    ボタンは、すぐに予約したい人が最初の画面から迷わず進めるように置く（2026年12月23日のオーナーの指示）。
-   押すと、クーポンの案内（.guide の1問目「気になるメニューは？」）が開く。価格は書かない（押した先と、後半の枠・「メニュー・料金」に出す）。
+   押すと、ホットペッパービューティーのクーポンの一覧が開く。価格は書かない（後半の枠・「メニュー・料金」と、押した先の一覧で分かる）。
    どれも、開いた瞬間から見えている（入場の演出・文字を打つ演出は入れない） */
 .fv {
     padding: 2px 12px 30px;
@@ -1085,7 +1085,11 @@ b, strong { font-weight: 700; }
 }
 .must__ring { inset: -22px; border-color: rgba(233, 218, 176, .5); animation: spin 36s linear infinite; }
 .must__logo { margin-top: 38px; font-size: clamp(28px, 8.6vw, 38px); }
-.must .btns { margin-top: 28px; }
+/* 1問目「気になるメニューは？」の選択肢（文字と箱の見た目は、下の「クーポンの案内」と同じもの）。黒大理石の上なので、見出しは白、箱は金の縁で浮かせる */
+.ask { margin-top: 30px; }
+.ask .guide__ttl { color: var(--on-d); }
+.ask .guide__sub { color: var(--on-d-mute); }
+.ask .guide__opt { border-radius: 14px; text-decoration: none; }
 .img-note--s { display: block; margin-top: 16px; color: var(--mute); }
 .tx-d .img-note--s { color: var(--on-d-mute); }
 
@@ -1511,6 +1515,7 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
 
 /* ---------- クーポンの案内（.guide）: 1問目「気になるメニューは？」→ 合う初回クーポン ----------
    ページの最後の「ご予約」の中と、下から出るシート（#guideSheet）で、同じものを使う（index.html の #guide、js/lp.js の initGuide）。
+   ページの中ほど（.must の中の .ask）には、1問目の選択肢だけを出す。押すと、そのクーポンが出た状態でシートが開く。
    クーポンはすべて同じ場所に重ねてあり、選んだもの（.guide の data-pick）だけが見える。選んでも、まわりの文字やボタンはずれない。
    選ぶ前は、同じ場所に、まだ何も書いていないクーポンの枠（.guide__blank）を見せる。
    JavaScript が動かない時は、選択肢を出さず、すべてのクーポンを縦に並べる */
@@ -1541,7 +1546,7 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
     font-style: normal; font-weight: 700; font-size: 11px; line-height: 17px; letter-spacing: .08em;
 }
 @media (hover: hover) { .guide__opt:hover .guide__box { border-color: var(--gold-d); box-shadow: 0 0 0 1px var(--gold-d), 0 3px 8px rgba(60, 45, 15, .07); } }
-.guide__opt input:active + .guide__box { transform: scale(.98); }
+.guide__opt:active .guide__box { transform: scale(.98); }
 .guide__opt input:focus-visible + .guide__box { outline: 2px solid var(--rose); outline-offset: 2px; }
 .guide__opt input:checked + .guide__box {
     background: var(--ink) var(--mb) center / 420px; color: var(--gold-l); border-color: var(--ink);
@@ -1628,7 +1633,7 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
 }
 .js .guide[data-pick] .guide__blank { visibility: hidden; }
 
-html:not(.js) .guide__sub, html:not(.js) .guide__opts, html:not(.js) .guide__blank { display: none; }
+html:not(.js) .guide .guide__sub, html:not(.js) .guide .guide__opts, html:not(.js) .guide__blank { display: none; }
 html:not(.js) .guide__res { gap: 14px; }
 html:not(.js) .tkt { grid-area: auto; }
 

@@ -7,8 +7,8 @@
  *     - 指を使わない移動（ページ内リンク・プログラムでのスクロール）では出ない。ページ内リンクを押した直後も出ない
  *     - 15 秒たった後、指で上へ素早く戻すと出る（GA4 に exit_banner_view・exit_trigger=scroll_up、Clarity にイベントとタグ）
  *     - × で閉じる（exit_banner_close・close_method=button）。同じ訪問では二度と出ない（再読み込みしても出ない）
- *     - 予約（ホットペッパー）のボタンを先に押した人には出ない（ヘッダーの「予約する」と、クーポンの案内の中の予約ボタンで確かめる）
- *     - クーポンの案内を開いている間は出ない。案内を開いただけ・メニューを選んだだけの人には、閉じた後に出る
+ *     - 予約（ホットペッパー）のボタンを先に押した人には出ない（ヘッダーの「予約する」・ファーストビューのボタン・クーポンの案内の中の予約ボタンで確かめる）
+ *     - クーポンの案内を開いている間は出ない。メニューを選んで案内を開いただけの人には、閉じた後に出る
  *     - sessionStorage が使えないブラウザでも、エラーにならずに出る
  *     - 出た時に、カードが画面の幅に収まり、高さが画面の 50% 以下（本文を覆いすぎない）、閉じるボタンが 44px 以上、ボタンとリンクの文字がはみ出さない
  *     - 出た時にフォーカスがバナーへ移り、ページが動かない。× で閉じた後、フォーカスがバナーの中に残らず、ページが動かない
@@ -97,12 +97,11 @@ async function fling(page, { touch = true } = {}) {
 /* マウスがページの上端から外へ出る */
 const mouseExit = page => page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, clientX: 600, clientY: -4, relatedTarget: null })));
 
-/* クーポンの案内を、ファーストビューのボタンから開いて、1つ選ぶ／閉じる（時計を止めているので、動きが終わるまで進める） */
+/* クーポンの案内を、ページの中ほどの選択肢から開く／閉じる（時計を止めているので、動きが終わるまで進める） */
 async function openGuide(page, value) {
-    await page.click('.fv__cta');
+    await page.click('[data-guide-open="' + value + '"]');
     await page.clock.fastForward(600);
     await wait(500);
-    await page.click('#guideInSheet .guide__opt:has(input[value="' + value + '"])');
 }
 async function closeGuide(page) {
     await page.click('#guideSheet .isheet__close');
@@ -207,12 +206,14 @@ const layout = page => page.evaluate(() => {
         await ctx.close();
     }
 
-    /* スマホ：予約ボタンを先に押した人には出さない。ヘッダーの「予約する」と、ファーストビューのボタンから開くクーポンの案内の中の予約ボタンで確かめる */
-    for (const from of ['ヘッダーの「予約する」', 'クーポンの案内の中の予約ボタン']) {
+    /* スマホ：予約ボタンを先に押した人には出さない。ヘッダーの「予約する」・ファーストビューのボタン・クーポンの案内の中の予約ボタンで確かめる */
+    for (const from of ['ヘッダーの「予約する」', 'ファーストビューのボタン', 'クーポンの案内の中の予約ボタン']) {
         const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_BF });
         await page.clock.fastForward(16000);
         if (from === 'ヘッダーの「予約する」') {
             await page.click('.hd__cta');
+        } else if (from === 'ファーストビューのボタン') {
+            await page.click('.fv__cta');
         } else {
             await openGuide(page, 'lash');
             await page.locator('#guideInSheet .tkt[data-for="lash"] a:visible').first().click();

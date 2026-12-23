@@ -318,8 +318,8 @@
 
     /* ---------- クーポンの案内: 1問目「気になるメニューは？」→ 合うクーポン → ホットペッパー ----------
        元の案内は、ページの最後の「ご予約」の中（#guide）に1つだけ書いてある。
-       data-guide-open の付いたボタンを押すと、その写しを下から出るシート（#guideSheet）に入れて開く
-       （data-guide-open="lash" のように書くと、そのメニューを選んだ状態で開く）。
+       ページの中ほどの選択肢（data-guide-open="lash" など）を押すと、その写しを下から出るシート（#guideSheet）に入れて、
+       そのメニューのクーポンが出た状態で開く。
        選んだメニューは .guide の data-pick に入れ、合うクーポンだけを見せる（css/lp.css の .guide） */
     function initGuide() {
         var source = $('#guide');

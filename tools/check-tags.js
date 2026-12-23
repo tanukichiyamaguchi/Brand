@@ -12,12 +12,12 @@
  *       scroll_depth（10/25/50/75/90/100% を一度ずつ）、section_view（1秒とどまったセクションだけ・一度ずつ。
  *       目次で一気に飛んだ時に通り過ぎたセクションは数えない）、cta_click（すべての予約ボタンで、種類と押された場所つき）、
  *       lp_nav（すべてのページ内リンクで、移動先と押された場所つき）、index_open、faq_open（開いた時だけ）。
- *       guide_open（クーポンの案内を開くボタンが押された時。lp_nav・コンバージョン・Lead は送らない）、
- *       guide_answer（案内でメニューが選ばれた時。選んだメニューと、シートかページの最後か）。
+ *       guide_answer（クーポンの案内「気になるメニューは？」で、メニューが選ばれた時。選んだメニューと、選ばれた場所つき
+ *       ＝ページの中ほどの選択肢・下から出るシート・ページの最後。lp_nav・コンバージョン・Lead は送らない）。
  *       どれも send_to で GA4（G-29VF3FWBLH）だけに送っていること（Google 広告へは送らない）
  *     と、Clarity へのカスタム タグ（このページの目印 lp=brand、押したボタンの種類、Google 広告・Meta 広告などから来た訪問）
  *     と、Clarity への API イベント（hotpepper_click・line_click はボタンを押すたびに1回、
- *     予約でも LINE でもないリンクでは送らない。menu_view は「13 メニュー・料金」を見た時だけ一度。guide_open・guide_answer）
+ *     予約でも LINE でもないリンクでは送らない。menu_view は「13 メニュー・料金」を見た時だけ一度。guide_answer）
  *   - クーポンの案内（シート）の中の予約ボタンでも、cta_click（link_url で、どのクーポンか分かる）・Google 広告のコンバージョン・
  *     Meta の Lead が1回ずつ送られること
  *   - Meta ピクセル（データセット META_PIXEL_ID）のタグが入っていて、init と PageView が1回ずつ呼ばれること。
@@ -71,7 +71,7 @@ const SECTIONS = [
 const LABELS = SECTIONS.map(s => s[1]);
 const PLACES = ['下部固定ボタン', '目次シート', 'クーポン案内シート', 'PC左パネル', 'PC目次', '離脱バナー', 'ヘッダー', 'スキップリンク'];
 /* js/measure.js が送るイベント。すべて GA4 だけに送る */
-const MEASURE_EVENTS = ['scroll_depth', 'section_view', 'cta_click', 'lp_nav', 'index_open', 'guide_open', 'guide_answer', 'faq_open', 'exit_banner_view', 'exit_banner_close'];
+const MEASURE_EVENTS = ['scroll_depth', 'section_view', 'cta_click', 'lp_nav', 'index_open', 'guide_answer', 'faq_open', 'exit_banner_view', 'exit_banner_close'];
 const GA4_ID = 'G-29VF3FWBLH';
 /* Meta ピクセル：データセット「ケイト広告」と、Lead に付ける値 */
 const META_PIXEL_ID = '2010357583154509';
@@ -184,14 +184,14 @@ function pressEveryLink(sendTo) {
     return out;
 }
 
-/* 予約ボタンとページ内リンクを1つずつ押し、cta_click / lp_nav / guide_open の中身を集める（押すのはリンク本体と中の要素） */
+/* 予約ボタンとページ内リンクを1つずつ押し、cta_click / lp_nav / guide_answer の中身を集める（押すのはリンク本体と中の要素） */
 function pressForMeasure(arg) {
     const out = { cta: [], nav: [], guide: [], bad: [] };
     const labelOk = v => arg.labels.includes(v) || arg.places.includes(v);
     document.querySelectorAll('a[href]').forEach(a => {
         const type = arg.ctaType[a.hostname] || null;
         const href = a.getAttribute('href') || '';
-        const isGuide = a.hasAttribute('data-guide-open');   /* クーポンの案内を開くボタン（行き先は #guide だが、移動しないので lp_nav では数えない） */
+        const isGuide = a.hasAttribute('data-guide-open');   /* 「気になるメニューは？」の選択肢（行き先は #guide だが、移動しないので lp_nav では数えない） */
         const isNav = !isGuide && href.charAt(0) === '#' && href.length > 1;
         const targets = [a];
         const inner = a.querySelector('*');
@@ -202,7 +202,7 @@ function pressForMeasure(arg) {
             t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
             const cta = window.__events('cta_click', from);
             const nav = window.__events('lp_nav', from);
-            const guide = window.__events('guide_open', from);
+            const guide = window.__events('guide_answer', from);
             const tags = window.__clarity().slice(qFrom);
             const clicks = tags.filter(x => x[0] === 'event' && /_click$/.test(x[1])).map(x => x[1]);
             const where = href + '（' + (t === a ? 'a' : t.tagName.toLowerCase()) + '）';
@@ -222,10 +222,11 @@ function pressForMeasure(arg) {
                 if (t === a) { out.cta.push(type + '｜' + e.lp_section); }
             } else if (isGuide) {
                 const e = guide[0] || {};
-                if (guide.length !== 1 || cta.length || nav.length) { out.bad.push('guide_open の数が違う: ' + where + ' → guide_open ' + guide.length + ' / cta ' + cta.length + ' / nav ' + nav.length); return; }
+                if (guide.length !== 1 || cta.length || nav.length) { out.bad.push('guide_answer の数が違う: ' + where + ' → guide_answer ' + guide.length + ' / cta ' + cta.length + ' / nav ' + nav.length); return; }
                 if (!labelOk(e.lp_section)) { out.bad.push('押された場所が分からない: ' + where + ' → ' + e.lp_section); }
-                if (tags.filter(x => x[0] === 'event' && x[1] === 'guide_open').length !== 1) { out.bad.push('Clarity の guide_open が1回でない: ' + where); }
-                if (t === a) { out.guide.push(e.lp_section); }
+                const said = tags.map(x => x.slice(1).join('=')).join('、'), want = 'guide=' + a.getAttribute('data-guide-open') + '、guide_answer';
+                if (said !== want) { out.bad.push('Clarity のタグかイベントが違う: ' + where + ' → ' + (said || 'なし') + '（' + want + ' のはず）'); }
+                if (t === a) { out.guide.push(e.nav_to + '｜' + e.lp_section); }
             } else if (isNav) {
                 const e = nav[0] || {};
                 if (nav.length !== 1 || cta.length !== 0) { out.bad.push('lp_nav の数が違う: ' + where + ' → nav ' + nav.length + ' / cta ' + cta.length); return; }
@@ -243,7 +244,7 @@ function pressForMeasure(arg) {
 const countBy = list => list.reduce((m, k) => { m[k] = (m[k] || 0) + 1; return m; }, {});
 /* クーポンの案内のシートの中身は、はじめて開いた時に作られる。シートの中のリンクも確かめられるよう、一度開いて閉じておく */
 async function buildGuide(page) {
-    await page.evaluate(() => document.querySelector('.fv__cta').click());
+    await page.evaluate(() => document.querySelector('[data-guide-open]').click());
     await closeGuide(page);
 }
 async function closeGuide(page) {
@@ -393,32 +394,31 @@ async function openPage(browser, base, url, viewport, mobile) {
         if (idx.open.length !== 1 || idx.open[0].lp_section !== '下部固定ボタン') { problems.push('index_open が違う: ' + JSON.stringify(idx.open)); }
         if (idx.nav.length !== 1 || idx.nav[0].nav_to !== '13 メニュー・料金' || idx.nav[0].lp_section !== '目次シート') { problems.push('目次シートからの lp_nav が違う: ' + JSON.stringify(idx.nav)); }
 
-        /* クーポンの案内：開いた場所と、選んだメニュー。シートとページの最後の案内の両方で。
-           開くだけ・選ぶだけでは、広告のコンバージョンも Lead も送らない。シートの中の予約ボタンで、1回ずつ送る */
+        /* クーポンの案内：選んだメニューと、選んだ場所。中ほどの選択肢・そこから開いたシート・ページの最後の案内のどれでも。
+           選ぶだけでは、広告のコンバージョンも Lead も送らない。シートの中の予約ボタンで、1回ずつ送る */
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         await wait(300);
         const g0 = await page.evaluate(() => ({ data: window.dataLayer.length, clarity: window.__clarity().length, leads: window.__leads().length }));
         const sofar = () => page.evaluate(f => ({
-            open: window.__events('guide_open', f.data).map(e => e.lp_section), answer: window.__events('guide_answer', f.data).map(e => e.nav_to + '｜' + e.lp_section),
+            answer: window.__events('guide_answer', f.data).map(e => e.nav_to + '｜' + e.lp_section),
             nav: window.__events('lp_nav', f.data).length, conv: window.__sentSince(f.data), leads: window.__leads().length - f.leads,
             cta: window.__events('cta_click', f.data).map(e => e.cta_type + '｜' + e.lp_section + '｜' + ((/couponId=([^&]+)/.exec(e.link_url) || [])[1] || 'クーポンなし')),
             clarity: window.__clarity().slice(f.clarity).filter(x => x[1] === 'guide' || /^guide_/.test(x[1])).map(x => x.slice(1).join('='))
         }), g0);
-        await page.locator('.fv__cta').click();
+        await page.locator('[data-guide-open="set"]').click();
         await wait(500);
-        await page.locator('#guideInSheet .guide__opt:has(input[value="set"])').click();
+        await page.locator('#guideInSheet .guide__opt:has(input[value="lash"])').click();
         await wait(500);
         const picked = await sofar();
-        await page.locator('#guideInSheet .tkt[data-for="set"] a >> visible=true').first().click();
+        await page.locator('#guideInSheet .tkt[data-for="lash"] a >> visible=true').first().click();
         await closeGuide(page);
         await page.locator('#guide .guide__opt:has(input[value="any"])').click();
         const guide = await sofar();
-        console.log('クーポンの案内: guide_open=' + guide.open.join('、') + '  guide_answer=' + guide.answer.join('、') + '  Clarity=' + guide.clarity.join('、'));
+        console.log('クーポンの案内: guide_answer=' + guide.answer.join('、') + '  Clarity=' + guide.clarity.join('、'));
         console.log('クーポンの案内の中の予約ボタン: cta_click=' + guide.cta.join('、') + '  コンバージョン=' + guide.conv.join('、') + '  Lead=' + guide.leads + ' 件');
         if (picked.conv.length || picked.leads || picked.cta.length || picked.nav) { problems.push('クーポンの案内を開いて選んだだけで、予約のイベントか lp_nav を送った: ' + JSON.stringify(picked)); }
-        if (guide.open.join() !== '01 ファーストビュー') { problems.push('guide_open が違う: ' + guide.open.join('、')); }
-        if (guide.answer.join() !== 'まつ毛パーマ＋眉毛WAX｜クーポン案内シート,まだ迷っている｜18 ご予約（ページ最後）') { problems.push('guide_answer が違う: ' + guide.answer.join('、')); }
-        if (guide.clarity.join() !== 'guide_open,guide=set,guide_answer,guide=any,guide_answer') { problems.push('クーポンの案内の Clarity のタグかイベントが違う: ' + guide.clarity.join('、')); }
+        if (guide.answer.join() !== 'まつ毛パーマ＋眉毛WAX｜08 目元が変われば世界が変わる,まつ毛パーマ｜クーポン案内シート,まだ迷っている｜18 ご予約（ページ最後）') { problems.push('guide_answer が違う: ' + guide.answer.join('、')); }
+        if (guide.clarity.join() !== 'guide=set,guide_answer,guide=lash,guide_answer,guide=any,guide_answer') { problems.push('クーポンの案内の Clarity のタグかイベントが違う: ' + guide.clarity.join('、')); }
         if (guide.cta.length !== 1 || !/^hotpepper｜クーポン案内シート｜/.test(guide.cta[0])) { problems.push('クーポンの案内の中の予約ボタンの cta_click が違う: ' + guide.cta.join('、')); }
         if (guide.conv.join() !== SEND_TO['beauty.hotpepper.jp']) { problems.push('クーポンの案内の中の予約ボタンの、Google 広告のコンバージョンが違う: ' + (guide.conv.join('、') || 'なし')); }
         if (guide.leads !== 1) { problems.push('クーポンの案内の中の予約ボタンの Meta Lead が ' + guide.leads + ' 件（1件のはず）'); }
@@ -428,7 +428,10 @@ async function openPage(browser, base, url, viewport, mobile) {
         m.bad.forEach(b => problems.push(b));
         const ctaCount = countBy(m.cta);
         console.log('cta_click（種類｜押された場所）: ' + Object.entries(ctaCount).map(([k, n]) => k + (n > 1 ? ' ×' + n : '')).join('、'));
-        console.log('lp_nav（移動先｜押された場所）: ' + m.nav.length + ' 件  guide_open: ' + Object.entries(countBy(m.guide)).map(([k, n]) => k + (n > 1 ? ' ×' + n : '')).join('、'));
+        console.log('lp_nav（移動先｜押された場所）: ' + m.nav.length + ' 件  guide_answer（選んだメニュー｜選ばれた場所）: ' + m.guide.join('、'));
+        const chips = ['まつ毛パーマ', 'まつ毛パーマ＋眉毛WAX', '眉毛WAX', 'まだ迷っている'].map(k => k + '｜08 目元が変われば世界が変わる');
+        if (m.guide.join() !== chips.join()) { problems.push('中ほどの選択肢の guide_answer が違う: ' + m.guide.join('、')); }
+        if (!m.cta.some(k => k === 'hotpepper｜01 ファーストビュー')) { problems.push('ファーストビューのボタンが、予約ボタン（cta_click）として数えられていない'); }
         if (!m.cta.some(k => k === 'hotpepper｜クーポン案内シート')) { problems.push('クーポンの案内のシートの中の予約ボタンを確かめられていない'); }
         const targets = await page.evaluate(wrongTargets, { names: MEASURE_EVENTS, id: GA4_ID });
         console.log('計測イベントの送り先: ' + targets.total + ' 件中、GA4 だけでないもの ' + targets.bad.length + ' 件');

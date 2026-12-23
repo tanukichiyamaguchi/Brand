@@ -1,32 +1,40 @@
 #!/usr/bin/env node
 /**
- * クーポンの案内の検査。「気になるメニューは？」（1問目）→ 合う初回クーポン → ホットペッパーの予約ページ、の流れを確かめる。
+ * 予約ボタンの行き先と、クーポンの案内（「気になるメニューは？」→ 合う初回クーポン → ホットペッパーの予約ページ）の検査。
  * 問題が1件でもあれば終了コード1で終わる。
  *
- * 決まり（2026年12月23日のオーナーの指示：いきなり予約ボタンで終わらせず、1問目の選択肢を出して、はじめの一歩を軽くする）
- *   - 案内を書くのは、ページの最後の「ご予約」の中（#guide）の1か所だけ。data-guide-open の付いたボタンを押すと、その写しが、下から出るシート（#guideSheet）で開く
+ * 決まり（2026年12月23日のオーナーの指示）
+ *   - 予約ボタンを押すと、ホットペッパービューティーの、この店のクーポンの一覧（LIST）が、新しいタブで開く。店の入口のページへはつながない。
+ *     例外は、決まったクーポンを予約するボタンだけ（キャンペーンの枠の「このクーポンで予約する」と、クーポンの案内のクーポンの中のボタン）
+ *   - 質問（1問目の選択肢）は、予約ボタンには付けず、ページの中ほど（「目元が変われば、世界が変わる。」の下の .ask）と、ページの最後の「ご予約」に置く
+ *     （いきなり予約ボタンで終わらせず、答えやすい1問目を出して、はじめの一歩を軽くする）
+ *   - 案内を書くのは、ページの最後の「ご予約」の中（#guide）の1か所だけ。中ほどの選択肢（data-guide-open）を押すと、その写しが、下から出るシート（#guideSheet）で開く
  *   - 1問目で選ぶと、そのメニューのクーポンだけが出て、押すと、そのクーポンを選んだ状態のホットペッパーの予約ページが、新しいタブで開く
  *   - 価格は 12/31 まで。期間後と、JavaScript が動かない時は、価格を出さず、ホットペッパーのクーポンの一覧へ案内する
  *   - 「平日」とは書かない（クーポンが分かれている日は「土日祝以外」「土日祝」と書く）
  *   メニューごとの価格とリンク先は、下の MENU。サロンボードでクーポンを作り直した時は、index.html の #guide と一緒に、MENU も直す（CAMPAIGN.md）
  *
  * 確かめること
- *   開くボタン（ブラックフライデー・クリスマス・期間後の3つの時刻で、見えているボタンをすべて実際に押す）
- *     - 案内を開くボタンが OPENERS のとおりで、それだけであること。行き先が #guide で、ホットペッパーのリンクになっていないこと
- *       （ホットペッパーのリンクにすると、選ぶ前に、予約のコンバージョンとして数えられてしまう）
- *     - 押すとシートが開き、ページは動かず、フォーカスがシートへ移ること。メニューの決まっているボタンでは、そのメニューのクーポンが出た状態で開くこと
- *     - ×・背景・Esc のどれでも閉じ、フォーカスが押したボタンへ戻ること。Tab がシートの中だけを回ること
+ *   予約ボタンの行き先（見えていないものも含めて、ホットペッパーへのリンクをすべて見る）
+ *     - 例外のボタンのほかは、すべてクーポンの一覧（LIST）で、新しいタブで開くこと。BOOKS の場所に、予約ボタンがあること
+ *     - ファーストビューのボタンを実際に押すと、クーポンの一覧が新しいタブで開き、クーポンの案内は開かないこと
+ *   中ほどの選択肢（ブラックフライデー・クリスマス・期間後の3つの時刻で、すべて実際に押す）
+ *     - data-guide-open の付いたものが、4つの選択肢だけであること。行き先が #guide で、ホットペッパーのリンクになっていないこと
+ *       （ホットペッパーのリンクにすると、メニューを選んだだけで、予約のコンバージョンとして数えられてしまう）
+ *     - 質問の文と、選択肢の絵と文字が、ページの最後の案内と同じであること
+ *     - 押すとシートが開き、ページは動かず、フォーカスがシートへ移り、そのメニューのクーポンが出ていること
+ *     - ×・背景・Esc のどれでも閉じ、フォーカスが押した選択肢へ戻ること。Tab がシートの中だけを回ること
  *     - 新しいタブで開く操作（Ctrl・⌘・Shift を押しながら）は、じゃましないこと
  *   答え（シートと、ページの最後の案内の両方で、4つの答えをすべて選ぶ）
- *     - 選ぶ前は、クーポンが出ていないこと。選ぶと、そのメニューのクーポンだけが出ること。矢印キーでも選べること。読み上げの文が変わること
+ *     - ページの最後の案内は、選ぶ前は、クーポンが出ていないこと。選ぶと、そのメニューのクーポンだけが出ること。矢印キーでも選べること。読み上げの文が変わること
  *     - メニューの名前・通常価格・来店の日ごとの価格・リンク先・ボタンの文字が、MENU のとおりであること。リンクが新しいタブで開くこと
  *     - 価格が、「メニュー・料金」の「初めての方限定」と、キャンペーンの枠に書いてある価格（土日祝の価格も）と同じであること
  *     - 期限の日付が、ブラックフライデーの間は「12月15日（火）」、クリスマスの間は「12月31日（木）」だけであること
  *     - 期間後は、価格も期限も出ないこと。「平日」と書いていないこと
  *     - シートとページの最後の案内が、互いの答えに影響しないこと。読み込み直すと、選ぶ前に戻ること
  *   開いたままの切り替え … シートを開いたまま 12/16 0:00・1/1 0:00 を迎えると、期限の日付や価格が、読み込み直さなくても変わること
- *   JavaScript が動かない時・js/lp.js が読み込めない時 … ファーストビューのボタンでページの最後の案内へ移り、4つのクーポンがすべて見えること
- *   見た目（SIZES の画面）… シートが画面の中に収まり、文字がはみ出さず、押す所が 44px 以上あること。
+ *   JavaScript が動かない時・js/lp.js が読み込めない時 … 中ほどの選択肢でページの最後の案内へ移り、4つのクーポンがすべて見えること
+ *   見た目（SIZES の画面）… 中ほどの選択肢・シート・ページの最後の案内で、文字がはみ出さず、押す所が 44px 以上あること。シートが画面の中に収まること。
  *     選んだクーポンの予約ボタンが、画面の中に見えていること（TALL の画面では、シートの中を動かさなくても、すべて見えていること）
  *   JavaScript のエラーがないこと
  *
@@ -63,14 +71,16 @@ const MENU = [
     { value: 'any', label: 'まだ迷っている', name: 'メニューは、ご来店後に決められます',
         links: [['無料カウンセリングを予約する', RESERVE('CP00000012757522')], ['先にLINEで相談する', LINE]], notes: ['※施術の料金は別にかかります。', '※当日キャンセルは¥5,000です。'] }
 ];
-/* 案内を開くボタン（ページの上から順に）：pick … 開いた時に選ばれているメニュー、on … 見えているはずの時期 */
-const OPENERS = [
-    { sel: '.fv__cta', what: 'ファーストビューのボタン', pick: '', on: ['bf', 'xmas', 'after'] },
-    { sel: '#bf a[data-guide-open]', what: 'ブラックフライデーの枠のボタン', pick: '', on: ['bf'] },
-    { sel: '#xmas a[data-guide-open]', what: 'クリスマスの枠のボタン', pick: '', on: ['xmas'] },
-    { sel: '#first-visit a[data-guide-open="lash"]', what: '「初めての方限定」のまつ毛パーマ', pick: 'lash', on: ['bf', 'xmas'] },
-    { sel: '#first-visit a[data-guide-open="set"]', what: '「初めての方限定」のセット', pick: 'set', on: ['bf', 'xmas'] }
+/* 予約ボタンのある場所（[セレクター, 名前]。どれも、クーポンの一覧（LIST）へつなぐ） */
+const BOOKS = [
+    ['.hd__cta', 'ヘッダー'], ['.fv__cta', 'ファーストビュー'], ['.side--l .btn--book', 'パソコンの左パネル'], ['.dock__btn--book', '画面の下の追従のボタン'],
+    ['#continuity .btn--book', '「まつ育」の下'], ['#set-recommend .btn--book', '「眉とまつ毛のセット」の下'], ['#menu .coupon', '「メニュー・料金」のクーポンの札'],
+    ['#first-visit .xmas-until .mitem__book', '「初めての方限定」'], ['#first-visit .xmas-after .mitem__book', '「初めての方限定」（期間後）'], ['#menu .btns .btn--book', '「メニュー・料金」の下'],
+    ['#access a[href*="hotpepper"]', '「サロン情報」'], ['.foot a[href*="hotpepper"]', 'フッター'], ['#exitBanner .exit__book', '離脱バナー'], ['#indexSheet .btn--book', '目次シート']
 ];
+/* 中ほどの選択肢（ページの上から順に）。押すと、そのメニューのクーポンが出た状態で、案内のシートが開く */
+const ASK = '.must .ask';
+const OPENERS = MENU.map(m => ({ sel: ASK + ' a[data-guide-open="' + m.value + '"]', what: '中ほどの選択肢「' + m.label + '」', pick: m.value }));
 const TITLE = '気になるメニューは？';
 const BLANK = '上から1つ選んでください';
 const TIMES = { bf: jst('2026-12-10T12:00:00'), xmas: jst('2026-12-23T12:00:00'), after: jst('2027-01-05T12:00:00') };
@@ -143,7 +153,7 @@ function sheetState() {
     };
 }
 
-/* ページの中で実行する：シート（または、ページの最後の案内）の見た目の問題 */
+/* ページの中で実行する：シート・ページの最後の案内・中ほどの選択肢（.ask）の、見た目の問題 */
 function layout(arg) {
     const out = [];
     const guide = document.querySelector(arg.sel); const panel = arg.sheet ? guide.closest('.isheet__panel') : null;
@@ -196,9 +206,10 @@ function layout(arg) {
     guide.querySelectorAll('.guide__opt').forEach(o => {
         const b = o.getBoundingClientRect();
         if (b.height < 44) { out.push('選択肢が 44px より低い: ' + name(o)); }
-        inside(o.querySelector('b'), o.querySelector('.guide__box'), 4, o.querySelector('input').value === 'set' ? 2 : 1);
+        inside(o.querySelector('b'), o.querySelector('.guide__box'), 4, (o.getAttribute('data-guide-open') || o.querySelector('input').value) === 'set' ? 2 : 1);
     });
-    if (guide.querySelector('.guide__blank').getClientRects().length && seen(guide.querySelector('.guide__blank'))) { inside(guide.querySelector('.guide__blank'), guide.querySelector('.guide__blank'), 8); }
+    const blank = guide.querySelector('.guide__blank');
+    if (blank && seen(blank)) { inside(blank, blank, 8); }
     const books = [];
     guide.querySelectorAll('.tkt').forEach(t => {
         if (!seen(t)) { return; }
@@ -268,6 +279,8 @@ function frameWrong(g, where) {
     const base = 'http://127.0.0.1:' + server.address().port + '/';
     const browser = await chromium.launch();
     const lines = [], problems = [];
+    /* 1つの検査の中で見つけた問題を書きとめる。すぐに全体の一覧にも足すので、途中で止まっても、そこまでの分が出る */
+    const report = prefix => { const bad = []; return [bad, m => { bad.push(prefix + m); problems.push(prefix + m); }]; };
 
     async function open({ w = 390, h = 664, time = TIMES.xmas, js = true, clock = 'fixed', block = null, reduce = true }) {
         const touch = w < 1024;
@@ -289,36 +302,83 @@ function frameWrong(g, where) {
         await page.waitForFunction(([r, v]) => { const t = document.querySelector(r + ' .tkt[data-for="' + v + '"]'); const c = getComputedStyle(t); return c.visibility === 'visible' && parseFloat(c.opacity) > 0.99; }, [root, value], { timeout: 2000 }).catch(() => {});
     }
     const isOpen = page => page.waitForFunction(() => { const s = document.getElementById('guideSheet'); return !s.hidden && s.classList.contains('is-open') && getComputedStyle(s.firstElementChild).transform === 'none'; }, null, { timeout: 3000 }).then(() => true, () => false);
-    /* ファーストビューのボタンで案内を開く。開かなければ、中を確かめられないので、理由を出して検査を終える */
-    async function openGuide(page) {
-        await page.click('.fv__cta');
-        if (!(await isOpen(page))) { throw new Error('ファーストビューのボタンを押しても、クーポンの案内のシートが開かない（この先は確かめられない）'); }
+    /* 中ほどの選択肢を押す・押して案内を開く。押せない時と開かない時は、その先を確かめられないので、理由を出してその検査を終える */
+    const chip = value => ASK + ' a[data-guide-open="' + value + '"]';
+    const press = (page, value) => page.click(chip(value), { timeout: 5000 }).catch(() => { throw new Error('中ほどの選択肢（' + value + '）が押せない。無いか、見えないか、ほかのものに隠れている（この先は確かめられない）'); });
+    async function openGuide(page, value) {
+        await press(page, value);
+        if (!(await isOpen(page))) { throw new Error('中ほどの選択肢（' + value + '）を押しても、クーポンの案内のシートが開かない（この先は確かめられない）'); }
     }
     const isClosed = page => page.waitForFunction(() => document.getElementById('guideSheet').hidden, null, { timeout: 3000 }).then(() => true, () => false);
 
-    /* 開くボタンと答え（時期ごと。動く演出は、クリスマスの時だけ止めずに確かめる） */
+    /* 予約ボタンの行き先（見えていないものも含めて、ホットペッパーへのリンクをすべて見る） */
+    async function books() {
+        const [bad, ng] = report('予約ボタンの行き先: ');
+        const { ctx, page, errors } = await open({});
+        const all = await page.evaluate(() => Array.from(document.querySelectorAll('a[href]')).filter(a => /hotpepper/.test(a.href)).map(a => ({
+            href: a.href, text: a.textContent.replace(/\s+/g, ''), tab: a.target === '_blank' && /(^|\s)noopener(\s|$)/.test(a.rel), guide: a.hasAttribute('data-guide-open'),
+            ticket: !!a.closest('.tkt'), offer: !!a.closest('#bf, #xmas')
+        })));
+        let own = 0;
+        all.forEach(a => {
+            const name = '「' + a.text.slice(0, 24) + '」';
+            /* 決まったクーポンを予約するボタン（例外）：クーポンを選んだ状態の予約ページか、クーポンの一覧 */
+            if (a.ticket || (a.offer && a.text.includes('このクーポンで予約する'))) {
+                own += 1;
+                const id = (/couponId=(CP\d+)/.exec(a.href) || [])[1];
+                if (a.href !== LIST && a.href !== RESERVE(id)) { ng(name + 'が、クーポンの予約ページにも、クーポンの一覧にもつながらない（' + a.href + '）'); }
+            } else if (a.href !== LIST) { ng(name + 'が、クーポンの一覧につながらない（' + a.href + '）'); }
+            if (!a.tab) { ng(name + 'が、新しいタブ（target="_blank" rel="noopener"）で開かない'); }
+            if (a.guide) { ng(name + 'に data-guide-open が付いている（予約ボタンでは、質問を開かない）'); }
+        });
+        const found = await page.evaluate(list => list.map(([sel]) => Array.from(document.querySelectorAll(sel)).map(a => a.href)), BOOKS.concat([['#bf .btn--book', ''], ['#xmas .btn--book', '']]));
+        BOOKS.forEach(([sel, name], i) => { if (!found[i].length || found[i].some(h => h !== LIST)) { ng(name + 'の予約ボタン（' + sel + '）がないか、クーポンの一覧につながらない（' + (found[i].join('、') || 'なし') + '）'); } });
+        ['ブラックフライデーの枠', 'クリスマスの枠'].forEach((name, i) => { const n = found[BOOKS.length + i].filter(h => h === LIST).length; if (n !== 1) { ng(name + 'の、クーポンの一覧へつながるボタンが ' + n + ' つ（1つのはず）'); } });
+
+        /* 実際に押す：クーポンの一覧が新しいタブで開き、このページはそのまま（質問は開かない） */
+        const asked = new Promise(resolve => ctx.on('request', r => { if (r.isNavigationRequest() && !r.url().startsWith(base)) { resolve(r.url()); } }));
+        const tab = ctx.waitForEvent('page', { timeout: 5000 }).then(() => true, () => false);
+        await page.click('.fv__cta');
+        const went = await Promise.race([asked, page.waitForTimeout(5000).then(() => 'なし')]);
+        if (went !== LIST || !(await tab)) { ng('ファーストビューのボタンを押しても、クーポンの一覧が新しいタブで開かない（' + went + '）'); }
+        if (!page.url().startsWith(base) || !(await page.evaluate(sheetState)).hidden) { ng('ファーストビューのボタンを押すと、クーポンの案内が開くか、ページが移る'); }
+        errors.forEach(e => ng('JSエラー: ' + e));
+        await ctx.close();
+        lines.push(['a-books', '予約ボタンの行き先: ホットペッパーへのリンク ' + all.length + ' つ（クーポンの一覧 ' + all.filter(a => a.href === LIST).length + '・決まったクーポンの予約ページ ' + all.filter(a => a.href !== LIST).length + '。例外のボタン ' + own + '）、ファーストビューのボタン → ' + went + ' … ' + (bad.length ? '問題 ' + bad.length + ' 件' : '問題なし')]);
+    }
+
+    /* 中ほどの選択肢と答え（時期ごと。動く演出は、クリスマスの時だけ止めずに確かめる） */
     async function flow(mode) {
-        const say = [], bad = [], ng = m => bad.push(MODE_NAME[mode] + ': ' + m);
+        const say = [], [bad, ng] = report(MODE_NAME[mode] + ': ');
         const { ctx, page, errors } = await open({ time: TIMES[mode], reduce: mode !== 'xmas' });
-        const place = await page.evaluate(() => Array.from(document.querySelectorAll('[data-guide-open]')).map(o => ({ pick: o.getAttribute('data-guide-open'), tag: o.tagName, href: o.getAttribute('href'), target: o.target, popup: o.getAttribute('aria-haspopup'), text: o.innerText.replace(/\s+/g, ''), shown: o.getClientRects().length > 0 })));
-        const known = await page.evaluate(list => list.map(s => document.querySelectorAll(s).length), OPENERS.map(o => o.sel));
-        known.forEach((n, i) => { if (n !== 1) { ng(OPENERS[i].what + 'が ' + n + ' つ（1つのはず）'); } });
-        if (place.length !== OPENERS.length) { ng('案内を開くボタンが ' + place.length + ' つ（' + OPENERS.length + ' つのはず。増やした時は、検査の OPENERS も直す）'); }
+        const place = await page.evaluate(() => Array.from(document.querySelectorAll('[data-guide-open]')).map(o => ({ pick: o.getAttribute('data-guide-open'), tag: o.tagName, href: o.getAttribute('href'), target: o.target, popup: o.getAttribute('aria-haspopup'), shown: o.getClientRects().length > 0 })));
+        const known = await page.evaluate(list => list.map(s => Array.from(document.querySelectorAll(s)).filter(o => o.getClientRects().length > 0).length), OPENERS.map(o => o.sel));
+        known.forEach((n, i) => { if (n !== 1) { ng(OPENERS[i].what + 'が ' + n + ' つ見えている（1つのはず）'); } });
+        if (place.length !== OPENERS.length) { ng('data-guide-open の付いたものが ' + place.length + ' つ（中ほどの選択肢の ' + OPENERS.length + ' つだけのはず。予約ボタンには付けない）'); }
         place.forEach((o, i) => {
-            const want = OPENERS[i] || { what: (i + 1) + ' 番目のボタン', on: [] };
+            const want = OPENERS[i] || { what: (i + 1) + ' 番目の data-guide-open' };
             if (o.tag !== 'A' || o.href !== '#guide' || o.target) { ng(want.what + 'の行き先が違う（' + o.href + '。#guide のはず）'); }
             if (o.pick !== want.pick) { ng(want.what + 'の data-guide-open が「' + o.pick + '」（「' + want.pick + '」のはず）'); }
             if (o.popup !== 'dialog') { ng(want.what + 'に aria-haspopup="dialog" がない'); }
-            if (o.shown !== want.on.includes(mode)) { ng(want.what + 'が' + (o.shown ? '見えている' : '見えない')); }
-            if (o.shown && !o.text.includes('クーポン')) { ng(want.what + 'の文字に「クーポン」がない（' + o.text + '）'); }
+            if (!o.shown) { ng(want.what + 'が見えない'); }
         });
+        /* 質問の文と、選択肢の絵と文字は、ページの最後の案内と同じ */
+        const twin = await page.evaluate(([ask, values]) => {
+            const a = document.querySelector(ask), g = document.getElementById('guide');
+            const html = el => (el ? el.outerHTML : 'なし');
+            const words = ['.guide__ttl', '.guide__sub'].map(s => [a, g].map(r => { const el = r && r.querySelector(s); return el ? el.innerText.trim() : 'なし'; }));
+            const boxes = values.filter(v => html(a && a.querySelector('[data-guide-open="' + v + '"] .guide__box')) !== html(g.querySelector('.guide__opt:has(input[value="' + v + '"]) .guide__box')));
+            return { words, boxes, order: a ? Array.from(a.children).map(e => e.className).join('、') : 'なし' };
+        }, [ASK, MENU.map(m => m.value)]);
+        twin.words.forEach(([mid, end]) => { if (mid !== end || mid === 'なし') { ng('中ほどの質問の文が、ページの最後の案内と違う（「' + mid + '」と「' + end + '」）'); } });
+        if (twin.boxes.length) { ng('中ほどの選択肢の絵か文字が、ページの最後の案内と違う（' + twin.boxes.join('、') + '）'); }
         const first = await page.evaluate(sheetState);
         if (!first.hidden || first.guides) { ng('開く前から、シートが出ているか、写しができている'); }
 
-        /* 見えているボタンを、上から順に押す。閉じ方は ×・背景・Esc の順に替える */
+        /* 4つの選択肢を、上から順に押す。閉じ方は ×・背景・Esc の順に替える */
         const ways = ['×', '背景', 'Esc'];
         let turn = 0;
-        for (const o of OPENERS.filter(x => x.on.includes(mode))) {
+        for (const o of OPENERS.filter((_, i) => known[i] === 1)) {
             await page.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), o.sel);
             const y = await page.evaluate(() => Math.round(window.scrollY));
             await page.click(o.sel);
@@ -329,19 +389,18 @@ function frameWrong(g, where) {
             if (s.overflow !== 'hidden' || s.expanded !== 'true') { ng(o.what + ': 開いている間の、ページの止め方か aria-expanded が違う（' + s.overflow + '・' + s.expanded + '）'); }
             if (s.named !== TITLE || s.guides !== 1) { ng(o.what + ': シートの名前か、中の案内の数が違う（「' + s.named + '」・' + s.guides + '）'); }
             frameWrong(g, o.what).forEach(ng);
-            (o.pick ? answerWrong(g, MENU.find(m => m.value === o.pick), mode, o.what) : blankWrong(g, o.what)).forEach(ng);
+            answerWrong(g, MENU.find(m => m.value === o.pick), mode, o.what).forEach(ng);
             const how = ways[turn++ % 3];
             if (how === '×') { await page.click('#guideSheet .isheet__close'); } else if (how === 'Esc') { await page.keyboard.press('Escape'); } else { await page.mouse.click(195, 8); }
             if (!(await isClosed(page))) { ng(o.what + ': ' + how + 'で閉じない'); continue; }
             const c = await page.evaluate(sheetState); const back = await page.evaluate(q => document.activeElement === document.querySelector(q), o.sel);
-            if (!back) { ng(o.what + ': ' + how + 'で閉じた後、フォーカスが押したボタンへ戻らない（' + c.focus + '）'); }
+            if (!back) { ng(o.what + ': ' + how + 'で閉じた後、フォーカスが押した選択肢へ戻らない（' + c.focus + '）'); }
             if (c.y !== y || c.overflow || c.expanded !== 'false') { ng(o.what + ': ' + how + 'で閉じた後の様子が違う（位置 ' + y + ' → ' + c.y + '・' + c.overflow + '・' + c.expanded + '）'); }
-            say.push(o.what + '（' + (o.pick || '選ぶ前') + '。' + how + 'で閉じる）');
+            say.push(o.what + '（' + how + 'で閉じる）');
         }
 
         /* 4つの答え：シートの中と、ページの最後の案内。片方で選んでも、もう片方は変わらない */
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-        await openGuide(page);
+        await openGuide(page, 'any');
         for (const m of MENU) {
             await choose(page, '#guideInSheet', m.value);
             const g = await page.evaluate(read, '#guideInSheet');
@@ -373,9 +432,9 @@ function frameWrong(g, where) {
         for (let i = 0; i < loop + 3; i++) { await page.keyboard.press('Tab'); if (!(await page.evaluate(() => document.querySelector('#guideSheet .isheet__panel').contains(document.activeElement)))) { out += 1; } }
         if (out) { ng('Tab で、シートの外へ出る（' + out + ' 回）'); }
         await page.keyboard.press('Escape'); await isClosed(page);
-        /* もう一度開くと、前の答えは残らない */
-        await openGuide(page);
-        blankWrong(await page.evaluate(read, '#guideInSheet'), 'もう一度開いた時').forEach(ng);
+        /* もう一度開くと、前の答えは残らず、押した選択肢のクーポンが出る */
+        await openGuide(page, 'brow');
+        answerWrong(await page.evaluate(read, '#guideInSheet'), MENU[2], mode, 'もう一度開いた時').forEach(ng);
         await page.keyboard.press('Escape'); await isClosed(page);
 
         /* ページの最後の案内 */
@@ -408,12 +467,12 @@ function frameWrong(g, where) {
 
         /* 新しいタブで開く操作は、じゃましない。読み込み直すと、選ぶ前に戻る */
         for (const key of ['ctrlKey', 'metaKey', 'shiftKey']) {
-            const r = await page.evaluate(k => {
-                const a = document.querySelector('.fv__cta'); let stopped = null;
+            const r = await page.evaluate(([k, s]) => {
+                const a = document.querySelector(s); let stopped = null;
                 document.addEventListener('click', e => { stopped = e.defaultPrevented; e.preventDefault(); }, { once: true });
                 a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [k]: true }));
                 return { stopped, open: !document.getElementById('guideSheet').hidden };
-            }, key);
+            }, [key, chip('lash')]);
             if (r.stopped !== false || r.open) { ng(key + ' を押しながらのクリックを、じゃましている（止めた=' + r.stopped + '・シート=' + r.open + '）'); }
         }
         await page.reload({ waitUntil: 'load' });
@@ -421,27 +480,34 @@ function frameWrong(g, where) {
         errors.forEach(e => ng('JSエラー: ' + e));
         await ctx.close();
         lines.push(['flow-' + mode, MODE_NAME[mode] + '（390×664）: ' + say.join('、') + '。4つの答え × シートとページの最後 … ' + (bad.length ? '問題 ' + bad.length + ' 件' : '問題なし')]);
-        problems.push(...bad);
     }
 
-    /* 見た目（クリスマスと期間後。シートと、ページの最後の案内） */
+    /* 見た目（クリスマスと期間後。中ほどの選択肢と、シートと、ページの最後の案内） */
     async function looks(size) {
-        const [w, h] = size, notes = [], bad = [];
+        const [w, h] = size, notes = [], found = [];
         for (const mode of ['xmas', 'after']) {
+            const [bad, ng] = report(MODE_NAME[mode] + ' ' + w + '×' + h + ': '); found.push(bad);
             const { ctx, page, errors } = await open({ w, h, time: TIMES[mode] });
-            const ng = m => bad.push(MODE_NAME[mode] + ' ' + w + '×' + h + ': ' + m);
-            await openGuide(page);
+            (await page.evaluate(layout, { sel: ASK })).out.forEach(m => ng('中ほどの選択肢: ' + m));
+            /* シート：4つの選択肢から、それぞれ開いた時と、シートの中で選び直した時 */
             const arg = { sel: '#guideInSheet', sheet: true, tall: TALL(size) };
-            const r0 = await page.evaluate(layout, arg);
-            r0.out.forEach(m => ng('選ぶ前: ' + m));
-            for (const m of MENU) {
-                await choose(page, '#guideInSheet', m.value);
+            const sheet = async (m, how) => {
                 await page.waitForTimeout(60);
                 const r = await page.evaluate(layout, arg);
-                r.out.forEach(x => ng('シート「' + m.label + '」: ' + x));
-                if (!r.books) { ng('シート「' + m.label + '」: 予約ボタンが見つからない'); }
+                r.out.forEach(x => ng('シート「' + m.label + '」（' + how + '）: ' + x));
+                if (!r.books) { ng('シート「' + m.label + '」（' + how + '）: 予約ボタンが見つからない'); }
+                return r;
+            };
+            let r0 = null;
+            for (const m of MENU) {
+                await openGuide(page, m.value);
+                r0 = await sheet(m, '開いた時');
+                await page.keyboard.press('Escape'); await isClosed(page);
             }
+            await openGuide(page, 'any');
+            for (const m of MENU) { await choose(page, '#guideInSheet', m.value); await sheet(m, '選び直した時'); }
             await page.keyboard.press('Escape'); await isClosed(page);
+            (await page.evaluate(layout, { sel: '#guide' })).out.forEach(x => ng('ページの最後（選ぶ前）: ' + x));
             for (const m of MENU) {
                 await choose(page, '#guide', m.value);
                 (await page.evaluate(layout, { sel: '#guide' })).out.forEach(x => ng('ページの最後「' + m.label + '」: ' + x));
@@ -450,15 +516,15 @@ function frameWrong(g, where) {
             notes.push(MODE_NAME[mode] + ' シートの高さ ' + r0.height + 'px' + (r0.room > 0 ? '（中を ' + r0.room + 'px 動かせる）' : ''));
             await ctx.close();
         }
-        lines.push(['size-' + String(w).padStart(4, '0'), '見た目 ' + w + '×' + h + ': ' + notes.join('、') + ' … ' + (bad.length ? '問題 ' + bad.length + ' 件' : '問題なし')]);
-        problems.push(...bad);
+        const count = found.reduce((n, bad) => n + bad.length, 0);
+        lines.push(['size-' + String(w).padStart(4, '0'), '見た目 ' + w + '×' + h + ': ' + notes.join('、') + ' … ' + (count ? '問題 ' + count + ' 件' : '問題なし')]);
     }
 
     /* シートを開いたまま、時期が変わる時：[名前, 開く時刻, 前, 後] */
     async function turnOver(label, time, from, to) {
-        const bad = [], ng = m => bad.push(label + ': ' + m);
+        const [bad, ng] = report(label + ': ');
         const { ctx, page, errors } = await open({ time, clock: 'steps' });
-        await page.click('.fv__cta'); await page.clock.runFor(500);
+        await press(page, 'lash'); await page.clock.runFor(500);
         await page.click(option('#guideInSheet', 'set')); await page.clock.runFor(500);
         answerWrong(await page.evaluate(read, '#guideInSheet'), MENU[1], from, '前').forEach(ng);
         await page.clock.runFor(15000);
@@ -466,18 +532,17 @@ function frameWrong(g, where) {
         errors.forEach(e => ng('JSエラー: ' + e));
         await ctx.close();
         lines.push(['turn-' + from, label + ': ' + MODE_NAME[from] + ' → ' + MODE_NAME[to] + ' … ' + (bad.length ? '問題 ' + bad.length + ' 件' : '問題なし')]);
-        problems.push(...bad);
     }
 
     /* JavaScript が動かない時と、js/lp.js が読み込めない時：ボタンでページの最後の案内へ移り、クーポンがすべて見える */
     async function noScript(label, opts, mode) {
-        const bad = [], ng = m => bad.push(label + ': ' + m);
+        const [bad, ng] = report(label + ': ');
         const { ctx, page } = await open(opts);
         if (opts.clock === 'steps') { await page.clock.runFor(6000); }
         const js = await page.evaluate(() => document.documentElement.classList.contains('js'));
         if (js) { ng('html に js の class が残っている（案内が隠れたままになる）'); }
-        await page.click('.fv__cta');
-        await page.waitForFunction(() => { const b = document.getElementById('guide').getBoundingClientRect(); return b.top > -1 && b.top < window.innerHeight * 0.6; }, null, { timeout: 5000 }).catch(() => ng('ファーストビューのボタンを押しても、ページの最後の案内へ移らない'));
+        await press(page, 'lash');
+        await page.waitForFunction(() => { const b = document.getElementById('guide').getBoundingClientRect(); return b.top > -1 && b.top < window.innerHeight * 0.6; }, null, { timeout: 5000 }).catch(() => ng('中ほどの選択肢を押しても、ページの最後の案内へ移らない'));
         const g = await page.evaluate(read, '#guide');
         if (g.title !== TITLE && g.title !== '') { ng('見出しが違う: ' + g.title); }
         if (g.blank || g.options.length) { ng('選べない選択肢が見えている'); }
@@ -485,24 +550,36 @@ function frameWrong(g, where) {
         g.tickets.forEach(t => answerWrong(Object.assign({}, g, { tickets: [t], checked: [t.value], text: t.text }), MENU.find(m => m.value === t.value), mode, '').forEach(ng));
         await ctx.close();
         lines.push(['z-' + label, label + ': クーポン ' + g.tickets.length + ' 枚が見えている … ' + (bad.length ? '問題 ' + bad.length + ' 件' : '問題なし')]);
-        problems.push(...bad);
     }
 
-    const jobs = ['bf', 'xmas', 'after'].map(m => () => flow(m)).concat(SIZES.map(s => () => looks(s)), [
-        () => turnOver('シートを開いたまま 12/16 0:00 を迎えた時', jst('2026-12-15T23:59:50'), 'bf', 'xmas'),
-        () => turnOver('シートを開いたまま 1/1 0:00 を迎えた時', jst('2026-12-31T23:59:50'), 'xmas', 'after'),
-        () => noScript('JavaScript が動かない時', { js: false, clock: 'none' }, 'after'),
-        () => noScript('js/lp.js が読み込めない時', { clock: 'steps', block: /\/js\/lp\.js/ }, 'xmas')
-    ]);
-    /* 4つずつ同時に進める */
-    await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { await jobs.shift()(); } }));
+    /* [名前, 検査] */
+    const jobs = [['予約ボタンの行き先', () => books()]].concat(
+        ['bf', 'xmas', 'after'].map(m => [MODE_NAME[m], () => flow(m)]),
+        SIZES.map(s => ['見た目 ' + s.join('×'), () => looks(s)]),
+        [
+            ['シートを開いたまま 12/16 0:00 を迎えた時', jst('2026-12-15T23:59:50'), 'bf', 'xmas'],
+            ['シートを開いたまま 1/1 0:00 を迎えた時', jst('2026-12-31T23:59:50'), 'xmas', 'after']
+        ].map(t => [t[0], () => turnOver(...t)]),
+        [
+            ['JavaScript が動かない時', { js: false, clock: 'none' }, 'after'],
+            ['js/lp.js が読み込めない時', { clock: 'steps', block: /\/js\/lp\.js/ }, 'xmas']
+        ].map(t => [t[0], () => noScript(...t)])
+    );
+    /* 4つずつ同時に進める。途中で止まった検査があっても、ほかの検査は続け、止まった理由を問題として出す */
+    await Promise.all([0, 1, 2, 3].map(async () => {
+        while (jobs.length) {
+            const [name, run] = jobs.shift();
+            await run().catch(e => { problems.push(name + ': ' + String((e && e.message) || e).split('\n')[0]); });
+        }
+    }));
 
     await browser.close();
     server.close();
     lines.sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach(l => console.log(l[1]));
     if (problems.length) {
-        console.log('\n問題 ' + problems.length + ' 件');
-        problems.forEach(p => console.log('  - ' + p));
+        const list = Array.from(new Set(problems));
+        console.log('\n問題 ' + list.length + ' 件');
+        list.forEach(p => console.log('  - ' + p));
         process.exit(1);
     }
     console.log('\nALL CLEAR');

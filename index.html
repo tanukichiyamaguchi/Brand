@@ -339,7 +339,7 @@
     <p class="side__note">当日予約OK<br>蒲田駅西口から徒歩2分<br>8:30–21:00（最終受付 20:00）</p>
     <!-- 予約ボタン。開いた瞬間から、ページの最後まで、ずっと見えている（すぐに予約したい人のため。2026年12月23日のオーナーの指示） -->
     <div class="btns">
-      <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+      <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
         <span class="btn__txt"><small>初めての方限定クーポンあり</small>無料カウンセリングを予約する</span>
         <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
       </a>
@@ -353,7 +353,7 @@
       <div class="hd__bar">
         <a class="logo logo--w" href="#top" aria-label="KATE stage LASH ページの先頭へ"><span>KATE</span><i>stage</i><span>LASH</span></a>
         <div class="hd__act">
-          <a class="hd__cta" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="hd__cta" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <button class="hd__menu" type="button" data-index-open aria-controls="indexSheet" aria-expanded="false" aria-label="目次を開く"><span></span><span></span></button>
         </div>
       </div>
@@ -362,8 +362,8 @@
 
     <!-- ===== FV =====
          型は「権威 → コンセプト → ベネフィット」（見出し → 権威の印3つ → 写真とデザインノート → ベネフィット3つ）。
-         その下に、クーポンへつながるボタンを1つ置く。すぐに予約したい人が、最初の画面から迷わず進めるようにするため（2026年12月23日のオーナーの指示）。
-         価格はファーストビューに書かない（12月17日のオーナーの指示）。ボタンを押した先のクーポンの案内と、ページの後半に出す。
+         その下に、クーポンへつながる予約ボタンを1つ置く。すぐに予約したい人が、最初の画面から迷わず進めるようにするため（2026年12月23日のオーナーの指示）。
+         価格はファーストビューに書かない（12月17日のオーナーの指示）。ページの後半と、ボタンを押した先のクーポンの一覧で分かる。
          並べ方は css/lp.css の「FV」、確かめ方は tools/check-fv.js -->
     <section class="fv">
       <!-- 一番上の帯。12/15 まではブラックフライデー（bf-on）、12/16 からはクリスマス（xmas-on）のどちらか一方だけが見える（CAMPAIGN.md）。
@@ -421,10 +421,10 @@
           <li><small>通うほど、</small><b>きれいが育つ</b></li>
         </ul>
       </div>
-      <!-- クーポンへつながるボタン。押すと、クーポンの案内（1問目「気になるメニューは？」）が下から出る（js/lp.js の initGuide）。
-           JavaScript が動かない時は、ページの最後の同じ案内（#guide）へ移る。ホットペッパーへ直接は飛ばさない -->
-      <a class="btn btn--book fv__cta" href="#guide" data-guide-open>
-        <span class="btn__txt"><small>気になるメニューを選ぶだけ</small>初回限定クーポンを見る</span>
+      <!-- クーポンへつながる予約ボタン。押すと、ホットペッパービューティーのクーポンの一覧が、新しいタブで開く
+           （予約ボタンは、どれもクーポンの一覧へつなぐ。2026年12月23日のオーナーの指示。CAMPAIGN.md） -->
+      <a class="btn btn--book fv__cta" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
+        <span class="btn__txt"><small>ホットペッパービューティーで予約</small>初回限定クーポンを見る</span>
         <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
       </a>
       <div class="fv__foot">
@@ -659,11 +659,18 @@
           <img class="must__img" src="images/statement-eye.webp" alt="金色の光に浮かぶ、上向きのまつ毛" width="880" height="880" loading="lazy" decoding="async">
         </div>
         <p class="must__logo"><span class="logo logo--w"><span>KATE</span><i>stage</i><span>LASH</span></span></p>
-        <div class="btns">
-          <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
-            <span class="btn__txt"><small>初めての方限定クーポンあり</small>無料カウンセリングを予約する</span>
-            <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
-          </a>
+        <!-- 1問目「気になるメニューは？」の選択肢。予約ボタンの代わりに、ここから答えてもらう（2026年12月23日のオーナーの指示。
+             質問は予約ボタンに付けず、別のボタンの位置に置く）。押すと、そのメニューのクーポンが出た状態で、クーポンの案内が下から出る（js/lp.js の initGuide）。
+             JavaScript が動かない時は、ページの最後の案内（#guide）へ移る。選択肢の絵と文字は #guide と同じ（直す時は両方。tools/check-guide.js） -->
+        <div class="ask">
+          <p class="guide__ttl" id="askTtl">気になるメニューは？</p>
+          <p class="guide__sub">1つ選ぶと、初回限定クーポンが出ます</p>
+          <div class="guide__opts" role="group" aria-labelledby="askTtl">
+            <a class="guide__opt" href="#guide" data-guide-open="lash"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></svg><b>まつ毛パーマ</b></span></a>
+            <a class="guide__opt" href="#guide" data-guide-open="set"><span class="guide__box"><i class="guide__pop">人気</i><svg class="guide__ic guide__ic--both" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -4)"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></g><g transform="translate(0 13)"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></g></svg><b>まつ毛パーマ<br>＋眉毛WAX</b></span></a>
+            <a class="guide__opt" href="#guide" data-guide-open="brow"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></svg><b>眉毛WAX</b></span></a>
+            <a class="guide__opt" href="#guide" data-guide-open="any"><span class="guide__box"><i class="guide__ic guide__ic--q" aria-hidden="true">?</i><b>まだ迷っている</b></span></a>
+          </div>
         </div>
         <small class="img-note img-note--s">※画像はイメージです</small>
       </div>
@@ -771,7 +778,7 @@
         <div class="care__cta">
           <p>キープで終わらせない、<br>育てるケア。<b>+¥3,300</b></p>
           <div class="btns">
-            <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+            <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
               <span class="btn__txt">まずは初回施術を予約する</span>
               <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
             </a>
@@ -847,7 +854,7 @@
         </ul>
         <p class="set__no1"><span class="marker">当店人気No.1のセットメニュー</span></p>
         <div class="btns">
-          <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+          <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
             <span class="btn__txt">セットメニューを予約する</span>
             <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
           </a>
@@ -893,12 +900,12 @@
             </li>
           </ul>
           <div class="btns">
-            <a class="btn btn--book" href="#guide" data-guide-open>
+            <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
               <span class="btn__txt"><small>初回限定・12/15（火）まで</small>クーポンを選んで予約する</span>
               <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
             </a>
           </div>
-          <p class="xmas__fine js-phrase">※メニューと来店の日を選ぶと、ホットペッパービューティーの予約ページへ進めます。</p>
+          <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。</p>
         </div>
 
         <!-- 初めての方限定のセット（ホットペッパービューティーの新規のブラックフライデークーポン2つ。有効期限は 2026年12月28日まで）。
@@ -986,12 +993,12 @@
             </li>
           </ul>
           <div class="btns">
-            <a class="btn btn--book" href="#guide" data-guide-open>
+            <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
               <span class="btn__txt"><small>初回限定・12/31（木）まで</small>クーポンを選んで予約する</span>
               <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
             </a>
           </div>
-          <p class="xmas__fine js-phrase">※メニューと来店の日を選ぶと、ホットペッパービューティーの予約ページへ進めます。</p>
+          <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。</p>
         </div>
 
         <!-- 初めての方限定のセット（12/16〜12/28。上のブラックフライデーの枠の同じ箱と、名前のほかは同じ。12/29 0:00 に自動で消える）。
@@ -1060,7 +1067,7 @@
           <div class="feed__row feed__row--rev" data-dup><span>眉毛WAX</span><span>アイブロウスタイリング</span><span><b>人気</b>ハリウッドブロウリフト</span><span>ナチュラル眉</span></div>
         </div>
 
-        <a class="coupon" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+        <a class="coupon" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
           <span class="coupon__in">
             <span class="coupon__stub" aria-hidden="true">Coupon</span>
             <span class="coupon__body"><small>初めての方限定</small><b>クーポンあり</b><span class="coupon__go">ホットペッパービューティーの予約ページで選べます</span></span>
@@ -1077,13 +1084,13 @@
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
             <div class="mitem__hd"><h4>パリジェンヌ／まつげパーマ</h4><p class="mitem__price">¥4,400<small>〜（税込）</small></p></div>
             <p class="mitem__desc js-phrase">通常 ¥8,800 のまつ毛パーマが、初めての方は50%OFF。土日祝は＋500円です。<span class="u-nobr bf-on">12月15日（火）</span><span class="u-nobr xmas-on">12月31日（木）</span>までの価格です。</p>
-            <a class="mitem__book" href="#guide" data-guide-open="lash">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
           <div class="mitem mitem--pick xmas-until">
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
             <div class="mitem__hd"><h4>【SET】まつ毛パーマ＋眉毛WAX<small>※間引き込</small></h4><p class="mitem__price">¥7,980<small>〜（税込）</small></p></div>
             <p class="mitem__desc js-phrase">通常 ¥14,800 のセットが、初めての方は46%OFF。土日祝は ¥8,500 です。<span class="u-nobr bf-on">12月15日（火）</span><span class="u-nobr xmas-on">12月31日（木）</span>までの価格です。眉毛とまつ毛を同時に整えるセットです。<span class="mitem__note">※眉毛は2週間以上放置した状態でお越しください。</span></p>
-            <a class="mitem__book" href="#guide" data-guide-open="set">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
           <div class="mitem mitem--pick xmas-after">
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
@@ -1099,7 +1106,7 @@
             <span class="mitem__badge">人気No.1</span>
             <div class="mitem__hd"><h4>パリジェンヌ／まつげパーマ</h4><p class="mitem__price">¥8,800<small>（税込）</small></p></div>
             <p class="mitem__desc js-phrase">パリジェンヌ／韓国風／ワンホン／まつげパーマ／まつげカール／まつぱ／まつ毛パーマ。お好みのデザインに合わせてお選びいただけます。</p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
         </div>
 
@@ -1109,12 +1116,12 @@
             <span class="mitem__badge mitem__badge--gold">人気セット</span>
             <div class="mitem__hd"><h4>【SET】まつ毛パーマ＋眉毛<span class="u-nobr">＋間引き</span></h4><p class="mitem__price">¥14,800<small>（税込）</small></p></div>
             <p class="mitem__desc js-phrase">まつげパーマ＋眉毛＋間引き。<span class="mitem__note">※眉毛は2週間以上放置した状態でお越しください。</span></p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
           <div class="mitem mitem--pick">
             <div class="mitem__hd"><h4>【SET】まつ毛パーマ＋HBL</h4><p class="mitem__price">¥13,800<small>（税込）</small></p></div>
             <p class="mitem__desc js-phrase">間引きカット等は行わない施術です。まつ毛パーマはパリジェンヌとまつげパーマからお選びいただけます。<span class="mitem__note">※眉毛は2週間程放置した状態でお越しください。</span></p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
         </div>
 
@@ -1124,12 +1131,12 @@
             <span class="mitem__badge">おすすめ</span>
             <div class="mitem__hd"><h4>眉毛WAX＋間引き</h4><p class="mitem__price">¥7,800<small>（税込）</small></p></div>
             <p class="mitem__desc js-phrase">眉毛＋間引き／アイブロウ／美眉／アイブロウスタイリング。骨格に合わせた似合わせデザインで即垢抜けを実現。メイク仕上げ付きです。</p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
           <div class="mitem">
             <div class="mitem__hd"><h4>HBL（ハリウッドブロウリフト）<small>※間引きカット無</small></h4><p class="mitem__price">¥9,900<small>（税込）</small></p></div>
             <p class="mitem__desc js-phrase">HBL／眉毛パーマ／美眉／ハリウッドブロウリフト／ナチュラル眉。毛流れを自由自在に整え、立体感のある垢抜けた印象に。</p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
         </div>
 
@@ -1150,7 +1157,7 @@
         </div>
 
         <div class="btns">
-          <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+          <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
             <span class="btn__txt">ホットペッパーで予約する</span>
             <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
           </a>
@@ -1252,7 +1259,7 @@
           <div><dt>店内</dt><dd>女性専用サロンです（スタッフも全員女性）。<br>半個室で、無理な勧誘はありません。</dd></div>
           <div><dt>口コミ</dt><dd>Googleの口コミ ★4.9（100件以上・2026年12月時点）<br><a class="tlink" href="https://maps.google.com/maps?cid=12663300649398044844" target="_blank" rel="noopener">Googleマップで口コミを見る<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></dd></div>
           <div><dt>ご予約</dt><dd>
-            <a class="tlink" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">ホットペッパーで予約<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><br>
+            <a class="tlink" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">ホットペッパーで予約<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><br>
             <a class="tlink" href="https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg" target="_blank" rel="noopener">LINE予約はこちら<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </dd></div>
         </dl>
@@ -1295,8 +1302,8 @@
           <!-- ===== クーポンの案内 =====
                1問目「気になるメニューは？」を選ぶと、合う初回クーポンが出て、押すと、そのクーポンを選んだ状態のホットペッパーの予約ページが開く
                （予約ボタンだけを置いて終わらせず、答えやすい1問目から始めてもらう。2026年12月23日のオーナーの指示）。
-               案内を書くのは、ここの1か所だけ。ファーストビューなどのボタン（data-guide-open）を押した時は、js/lp.js の initGuide が、
-               これを写して下から出るシート（#guideSheet）に入れる。
+               案内を書くのは、ここの1か所だけ。ページの中ほど（「目元が変われば、世界が変わる。」の下）の選択肢（data-guide-open）を押した時は、
+               js/lp.js の initGuide が、これを写して下から出るシート（#guideSheet）に入れる。
                ・価格とリンク先（couponId）は、ホットペッパーに公開されているクーポンのとおり（2026年12月23日に確かめた）。クーポンを作り直した時は、ここも直す（CAMPAIGN.md）
                ・土日祝とそれ以外で、クーポンが分かれている。「平日」とは書かない（オーナーの決定）
                ・価格は 12/31 まで（xmas-until）。1/1 からと、JavaScript が動かない時は、価格のない案内（xmas-after）に替わる
@@ -1407,7 +1414,7 @@
         <a href="#gallery">施術事例</a>
         <a href="#faq">よくある質問</a>
         <a href="#access">アクセス</a>
-        <a href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">ホットペッパーで予約</a>
+        <a href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">ホットペッパーで予約</a>
         <a href="https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg" target="_blank" rel="noopener">LINE予約</a>
         <a href="privacy.html">プライバシーポリシー</a>
       </nav>
@@ -1454,7 +1461,7 @@
     </svg>
     <span>LINEで相談<small>特別優待あり</small></span>
   </a>
-  <a class="dock__btn dock__btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+  <a class="dock__btn dock__btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
     <span>空席確認・予約<small>初回クーポンあり</small></span>
   </a>
@@ -1474,7 +1481,7 @@
       <span class="btn__txt"><small>登録者限定の特別優待あり</small>LINEで相談する</span>
       <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
     </a>
-    <a class="exit__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約（ホットペッパー）<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    <a class="exit__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">空席確認・予約（ホットペッパー）<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
   </div>
 </div>
 
@@ -1487,7 +1494,7 @@
     </div>
     <ol class="index index--sheet"></ol>
     <div class="btns">
-      <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+      <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">
         <span class="btn__txt">空席確認・予約する</span>
         <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
       </a>
@@ -1495,7 +1502,7 @@
   </div>
 </div>
 
-<!-- クーポンの案内シート：data-guide-open の付いたボタン（ファーストビュー・キャンペーンの枠・「初めての方限定」）を押すと、下から出る。
+<!-- クーポンの案内シート：ページの中ほどの「気になるメニューは？」の選択肢（data-guide-open）を押すと、下から出る。
      中身は、はじめて開いた時に js/lp.js の initGuide が #guide（ページの最後の「ご予約」）から写す -->
 <div class="isheet isheet--guide" id="guideSheet" hidden>
   <div class="isheet__panel" role="dialog" aria-modal="true" aria-labelledby="guideSheetTtl" tabindex="-1">
