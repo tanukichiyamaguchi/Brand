@@ -328,6 +328,15 @@ function frameWrong(g, where) {
     /* 1つの検査の中で見つけた問題を書きとめる。すぐに全体の一覧にも足すので、途中で止まっても、そこまでの分が出る */
     const report = prefix => { const bad = []; return [bad, m => { bad.push(prefix + m); problems.push(prefix + m); }]; };
 
+    /* ページを開く。js/lp.js の起動に5秒より長くかかると、ページは JavaScript なしの表示になる（index.html の __lpGuard）。
+       ほかの検査と同時に走らせて、パソコンが混み合っている時に起きるので、開き直す。何度開いても同じなら、ページの問題 */
+    async function load(page, go) {
+        for (let i = 0; i < 3; i++) {
+            await (i ? page.reload({ waitUntil: 'load' }) : go());
+            if (await page.evaluate(() => document.documentElement.classList.contains('js'))) { return; }
+        }
+        throw new Error('html に js の class がない（js/lp.js が5秒以内に起動しないか、案内を組めない）');
+    }
     async function open({ w = 390, h = 664, time = TIMES.xmas, js = true, clock = 'fixed', block = null, reduce = true }) {
         const touch = w < 1024;
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, javaScriptEnabled: js, reducedMotion: reduce ? 'reduce' : 'no-preference' });
@@ -337,7 +346,8 @@ function frameWrong(g, where) {
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
-        await page.goto(base + 'index.html', { waitUntil: 'load' });
+        const go = () => page.goto(base + 'index.html', { waitUntil: 'load' });
+        await (js && !block && clock === 'fixed' ? load(page, go) : go());
         if (clock === 'steps') { await page.clock.pauseAt(time); }
         return { ctx, page, errors };
     }
@@ -422,12 +432,10 @@ function frameWrong(g, where) {
         if (!first.hidden || first.guides) { ng('開く前から、シートが出ているか、写しができている'); }
 
         /* 押している間は、下の厚みの分だけ沈む（指を離さずに外へずらして、押したことにはしない） */
-        await page.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), OPENERS[0].sel);
-        const sunk = await page.evaluate(s => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, OPENERS[0].sel);
-        await page.mouse.move(sunk.x, sunk.y); await page.mouse.down(); await page.waitForTimeout(250);
-        const down = await page.evaluate(s => new DOMMatrix(getComputedStyle(document.querySelector(s + ' .guide__box')).transform).m42, OPENERS[0].sel);
-        await page.mouse.move(sunk.x, 2); await page.mouse.up();
-        if (down < 3) { ng('中ほどの選択肢を押している間、ボタンが沈まない（' + down + 'px）'); }
+        await page.hover(OPENERS[0].sel); await page.mouse.down();
+        const sinks = await page.waitForFunction(s => new DOMMatrix(getComputedStyle(document.querySelector(s + ' .guide__box')).transform).m42 >= 3, OPENERS[0].sel, { timeout: 3000 }).then(() => true, () => false);
+        await page.mouse.move(2, 2); await page.mouse.up();
+        if (!sinks) { ng('中ほどの選択肢を押している間、ボタンが沈まない'); }
         /* キーボードの枠（:focus-visible）が当たった状態にした時の、選択肢の枠。iPhone のブラウザは、閉じて戻したフォーカスにも当てる */
         const cdp = await ctx.newCDPSession(page);
         await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
@@ -555,7 +563,7 @@ function frameWrong(g, where) {
             }, [key, chip('lash')]);
             if (r.stopped !== false || r.open) { ng(key + ' を押しながらのクリックを、じゃましている（止めた=' + r.stopped + '・シート=' + r.open + '）'); }
         }
-        await page.reload({ waitUntil: 'load' });
+        await load(page, () => page.reload({ waitUntil: 'load' }));
         blankWrong(await page.evaluate(read, '#guide'), '読み込み直した後').forEach(ng);
         errors.forEach(e => ng('JSエラー: ' + e));
         await ctx.close();
@@ -600,15 +608,18 @@ function frameWrong(g, where) {
         lines.push(['size-' + String(w).padStart(4, '0'), '見た目 ' + w + '×' + h + ': ' + notes.join('、') + ' … ' + (count ? '問題 ' + count + ' 件' : '問題なし')]);
     }
 
-    /* 画面の幅を 1px ずつ変えた時の、中ほどとページの最後の選択肢 */
+    /* 画面の幅を 1px ずつ変えた時の、中ほどとページの最後の選択肢。同じ問題は、起きる幅の範囲にまとめて出す */
     async function everyWidth(from, to) {
-        const [bad, ng] = report('幅 ' + from + '〜' + to + 'px: ');
+        const [bad, ng] = report('幅を 1px ずつ変えた時: '), found = new Map();
         const { ctx, page } = await open({ w: from, h: 700, time: TIMES.xmas });
         for (let w = from; w <= to; w++) {
             await page.setViewportSize({ width: w, height: 700 });
             await page.waitForFunction(x => window.innerWidth === x, w);
-            for (const [sel, where] of [[ASK, '中ほど'], ['#guide', 'ページの最後']]) { (await page.evaluate(layout, { sel })).out.forEach(m => ng(where + '（' + w + 'px）: ' + m)); }
+            for (const [sel, where] of [[ASK, '中ほど'], ['#guide', 'ページの最後']]) {
+                (await page.evaluate(layout, { sel })).out.forEach(m => { const key = where + ': ' + m.replace(/-?[\d.]+px/g, '…px'); found.set(key, [(found.get(key) || [w])[0], w]); });
+            }
         }
+        found.forEach(([a, b], key) => ng(key + ' … 幅 ' + (a === b ? a : a + '〜' + b) + 'px'));
         await ctx.close();
         lines.push(['size-w' + from, '選択肢を、幅 ' + from + '〜' + to + 'px で 1px ずつ … ' + (bad.length ? '問題 ' + bad.length + ' 件' : '問題なし')]);
     }
