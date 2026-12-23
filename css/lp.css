@@ -109,6 +109,9 @@ ul, ol { padding: 0; list-style: none; }
 button { font: inherit; color: inherit; }
 [id] { scroll-margin-top: 14px; }
 :focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 6px; }
+/* 指やマウスでシートを閉じて、フォーカスを元のボタンへ戻した時は、枠を出さない（js/lp.js の makeSheet）。
+   iPhone のブラウザでは、戻したボタンに枠が残り、選ばれているボタンのように見えるため。キーを押すと、また出る */
+.is-quiet:focus-visible { outline: none; }
 /* 太字の中の太字を 700 で止める（ブラウザの決まりでは 900 になり、端末のゴシック体だと、そこだけ極端に太くなる） */
 b, strong { font-weight: 700; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -261,7 +264,6 @@ b, strong { font-weight: 700; }
 .u-nobr { white-space: nowrap; }
 .note-s { margin-top: 14px; text-align: center; font-size: 13px; line-height: 1.7; color: var(--mute); }
 .tx-d .note-s { color: var(--on-d-mute); }
-.img-note { font-size: 11.5px; line-height: 1.8; letter-spacing: .04em; }
 
 /* 黒大理石のラベル帯 */
 .bars { display: grid; justify-items: center; gap: 8px; }
@@ -385,7 +387,8 @@ b, strong { font-weight: 700; }
 
 /* ---------- FV ----------
    型は「権威 → コンセプト → ベネフィット」。上から、見出し → 権威の印3つ → 写真とデザインノート（骨格 × 黄金比）→ ベネフィット3つ。
-   カードの下に、クーポンへつながるボタン（.fv__cta）→「女性専用・当日予約OK」と、続きへ送る一文 → 注記。
+   カードの下に、クーポンへつながるボタン（.fv__cta）→「女性専用・当日予約OK」と、続きへ送る一文。
+   注記（口コミの時点・個人差）は、ここには置かない（2026年12月23日のオーナーの指示。同じ内容は、本文と「サロン情報」に書いてある）。
    ボタンは、すぐに予約したい人が最初の画面から迷わず進めるように置く（2026年12月23日のオーナーの指示）。
    押すと、ホットペッパービューティーのクーポンの一覧が開く。価格は書かない（後半の枠・「メニュー・料金」と、押した先の一覧で分かる）。
    どれも、開いた瞬間から見えている（入場の演出・文字を打つ演出は入れない） */
@@ -394,7 +397,6 @@ b, strong { font-weight: 700; }
     --fv-fs: 12px;      /* 権威の印・ベネフィットの、上の小さい字 */
     --fv-fp: 18px;      /* 権威の印の太い字 */
     --fv-fg: 17px;      /* ベネフィットの太い字 */
-    --fv-ff: 11.5px;    /* 注記 */
 }
 .fv__card {
     position: relative; border-radius: 28px; overflow: hidden;
@@ -468,10 +470,6 @@ b, strong { font-weight: 700; }
 .note__row { white-space: nowrap; }
 .note__p { color: var(--gold-d); margin-right: 5px; font-size: 9px; vertical-align: 1px; }
 .note__ok { color: var(--rose-d); font-weight: 700; }
-.fv__stage .img-note {
-    position: absolute; right: 10px; bottom: 8px;
-    color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .55);
-}
 
 /* ベネフィット（3つ）: カードの下の端の、黒大理石の帯。上に小さい字、下に金の太い字。
    真ん中（15〜20分の余裕）は字が多いので、枠を左右より広くする（320px の画面でも、字が隣との間の罫に付かない。tools/check-fv.js） */
@@ -536,17 +534,15 @@ b, strong { font-weight: 700; }
     border: 1px solid var(--gold-d); color: var(--gold-d);
 }
 .fv__next-go svg { width: 9px; height: 9px; }
-/* 注記（口コミの数字の時点と、持続・効果の個人差）。ファーストビューの最後に1行で置く */
-.fv__fine { margin-top: 12px; text-align: center; font-size: var(--fv-ff); line-height: 1.6; letter-spacing: .02em; color: var(--mute); white-space: nowrap; }
 
 /* ---------- スマホ：ファーストビューを、開いた時の最初の画面に収める ----------
-   ヘッダーから、クーポンへつながるボタンと最後の注記までが、開いた時の画面の高さ
+   ヘッダーから、クーポンへつながるボタンと、その下の1行（女性専用・当日予約OK／その理由を、順に見る）までが、開いた時の画面の高さ
    （アドレスバーなどが出ている時の高さ＝100svh）に入るようにする。タブレット・パソコン（幅 481px 以上）は上の指定のまま。
    ・流れるタグの帯は出さない（オーナーの決定）
    ・見出し・権威の印・ベネフィット・デザインノートの字を画面の幅に合わせて小さくし、余白を詰める
    ・写真の高さは「画面の高さ − 写真以外の高さ（--fv-rest）」。本来の高さ（横幅 × 2/3）より高くせず、
      100px より低くもしない（iPhone SE のように低い画面では 100px で止まり、クーポンへつながるボタンまでが最初の画面に入る。
-     その下の1行と注記は、画面からはみ出す）。写真は上下を切り、目元（写真の高さの 58.6% の所。リングの中心）の位置を保つ
+     その下の1行は、画面からはみ出す）。写真は上下を切り、目元（写真の高さの 58.6% の所。リングの中心）の位置を保つ
    --fv-rest は、ここで決めた文字の大きさ・行の高さ・余白を足したもの。どれかを変えたら --fv-rest も直し、
    node tools/check-fv.js で確かめる */
 @media (max-width: 480px) {
@@ -560,7 +556,6 @@ b, strong { font-weight: 700; }
         --fv-fs: clamp(9.5px, 2.75vw, 12px);    /* 権威の印・ベネフィットの、上の小さい字 */
         --fv-fp: clamp(13.5px, 4.1vw, 18px);    /* 権威の印の太い字 */
         --fv-fg: clamp(12.5px, 3.75vw, 17px);   /* ベネフィットの太い字 */
-        --fv-ff: clamp(9.5px, 2.8vw, 11.5px);   /* 注記 */
         --fv-rest: calc(
             var(--fv-hd) + 8px + var(--fv-xb)                                     /* ヘッダー、その下の余白、キャンペーンの帯 */
             + 1px + 13px + var(--fv-f0) * 1.6 + 3px                              /* カードの枠、上の余白、上の一文 */
@@ -571,8 +566,7 @@ b, strong { font-weight: 700; }
             + 1px                                                                /* カードの下の枠 */
             + 10px + 54px                                                        /* クーポンへつながるボタン（外側の細い縁は余白に入る） */
             + 8px + 20px                                                         /* 女性専用・当日予約OK と、続きへ送る一文（印は行の高さを変えない） */
-            + 4px + var(--fv-ff) * 1.6                                           /* 注記 */
-            + 4px);                                                              /* 画面の下の端との間 */
+            + 8px);                                                              /* 画面の下の端との間 */
         padding-top: 8px; padding-bottom: 22px;
     }
     .fv__top { padding: 13px 18px 0; }
@@ -590,7 +584,6 @@ b, strong { font-weight: 700; }
     .fv .assure { font-size: 12.5px; line-height: 20px; }
     .fv__next { gap: 6px; font-size: 13.5px; line-height: 20px; }
     .fv__next-go { width: 18px; height: 18px; }
-    .fv__fine { margin-top: 4px; }
 }
 @media (max-width: 350px) {
     .fv { --fv-hd: 68px; }   /* ヘッダーのバーが 56px になる幅 */
@@ -766,7 +759,6 @@ b, strong { font-weight: 700; }
 }
 .ba__lbl--b { left: 12px; }
 .ba__lbl--a { right: 12px; }
-.ba__imgnote { position: absolute; left: 12px; bottom: 9px; z-index: 2; pointer-events: none; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
 .ba__strip { position: absolute; top: 0; bottom: 0; left: var(--pos); z-index: 3; width: 48px; margin-left: -24px; cursor: ew-resize; touch-action: none; }
 .ba__strip::before {
     content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px;
@@ -1085,13 +1077,11 @@ b, strong { font-weight: 700; }
 }
 .must__ring { inset: -22px; border-color: rgba(233, 218, 176, .5); animation: spin 36s linear infinite; }
 .must__logo { margin-top: 38px; font-size: clamp(28px, 8.6vw, 38px); }
-/* 1問目「気になるメニューは？」の選択肢（文字と箱の見た目は、下の「クーポンの案内」と同じもの）。黒大理石の上なので、見出しは白、箱は金の縁で浮かせる */
+/* 1問目「気になるメニューは？」の選択肢（ボタンの見た目は、下の「クーポンの案内」と同じもの）。黒大理石の上なので、見出しと説明は白 */
 .ask { margin-top: 30px; }
 .ask .guide__ttl { color: var(--on-d); }
-.ask .guide__sub { color: var(--on-d-mute); }
-.ask .guide__opt { border-radius: 14px; text-decoration: none; }
-.img-note--s { display: block; margin-top: 16px; color: var(--mute); }
-.tx-d .img-note--s { color: var(--on-d-mute); }
+.ask .guide__sub { color: var(--on-d); }
+.ask .guide__opt { text-decoration: none; }
 
 /* ---------- VOICE ---------- */
 .voice { padding-bottom: 64px; }
@@ -1282,11 +1272,6 @@ b, strong { font-weight: 700; }
 .ratio .l2 { left: 63%; top: 3.5%; }
 .ratio .l3 { right: 3%; top: 26%; }
 .ratio .l4 { left: 41%; top: 23%; }
-.ratio figcaption {
-    position: absolute; right: 10px; bottom: 8px;
-    font-size: 11px; line-height: 1.8; color: #fff;
-    background: rgba(25, 21, 18, .55); padding: 0 8px; border-radius: 4px;
-}
 .js .ratio:not(.is-in) .ratio__g { stroke-dashoffset: 740; }
 .ratio.is-in .ratio__g { transition: stroke-dashoffset .6s var(--e-out); }
 .ratio.is-in .ratio__g.g2 { transition-delay: .15s; }
@@ -1494,7 +1479,7 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
 .close .band { margin-top: 30px; }
 .close__cta { padding: 26px 16px 28px; background: rgba(240, 234, 222, .7); }
 .close__note { margin-top: 14px; font-size: 13.5px; line-height: 1.7; color: var(--mute); }
-.close__cta .img-note--s { margin-top: 6px; }
+.close__fine { display: block; margin-top: 6px; font-size: 11.5px; line-height: 1.8; letter-spacing: .04em; color: var(--mute); }
 
 /* ---------- FOOTER ---------- */
 .foot {
@@ -1523,36 +1508,47 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
 .guide__q { min-width: 0; margin: 0; padding: 0; border: 0; }
 .guide__q legend { display: block; width: 100%; padding: 0; }
 .guide__ttl { font-family: var(--f-jp); font-weight: 800; font-size: clamp(21px, 6.2vw, 26px); line-height: 1.4; letter-spacing: .06em; color: var(--ink); }
-.guide__sub { margin-top: 2px; font-size: 13.5px; line-height: 1.6; letter-spacing: .02em; color: var(--mute); }
+.guide__sub { margin-top: 2px; font-size: clamp(13px, 3.75vw, 15px); line-height: 1.6; letter-spacing: .02em; color: var(--mute); }
 
-/* 選択肢（2×2）。中のラジオボタンは見えないまま全体に広げ、どこを押しても選べる。選ぶと黒大理石と金に変わる */
-.guide__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
-.guide__opt { position: relative; display: block; }
+/* 選択肢：押せるボタンだと分かるように、ページのほかのボタンと同じ横長の丸い形にして、厚み（下の金の縁。--edge）と、右の矢印を付ける。
+   押すと、縁の分だけ沈む（2026年12月23日のオーナーの指示「押せる旨がわかるようにして欲しい」）。
+   中のラジオボタンは見えないまま全体に広げ、どこを押しても選べる。選ぶと黒大理石と金に変わり、沈んだままになる */
+.guide__opts { --edge: 4px; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--edge) + 9px) 8px; margin-top: 14px; padding-bottom: var(--edge); }
+.guide__opt { position: relative; display: block; border-radius: 99px; }
 .guide__opt input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .guide__box {
-    position: relative; display: flex; align-items: center; justify-content: center; gap: 9px;
-    height: 100%; min-height: 60px; padding: 8px 8px 9px;
-    border: 1px solid var(--hair-2); border-radius: 14px; background: #fff; color: var(--ink);
-    box-shadow: 0 3px 8px rgba(60, 45, 15, .07);
-    transition: background-color .15s, color .15s, box-shadow .15s, transform .15s;
+    position: relative; display: flex; align-items: center; gap: 12px;
+    height: 100%; min-height: 58px; padding: 7px 50px 8px 22px;
+    border: 1px solid var(--gold); border-radius: inherit;
+    background: linear-gradient(#fff 45%, #F6EFE1); color: var(--ink);
+    box-shadow: 0 var(--edge) 0 var(--gold-d), 0 calc(var(--edge) + 6px) 14px rgba(25, 21, 18, .2);
+    transition: color .15s, box-shadow .12s, transform .12s;
 }
-.guide__box b { font-family: var(--f-jp); font-weight: 800; font-size: clamp(14px, 4.1vw, 16.5px); line-height: 1.32; letter-spacing: .02em; text-align: left; white-space: nowrap; }
-.guide__ic { flex: none; width: 34px; height: 17px; color: var(--gold-d); }
-.guide__ic--both { height: 24px; }
-.guide__ic--q { width: 20px; height: auto; font-family: var(--f-en); font-style: italic; font-weight: 700; font-size: 28px; line-height: 1; }
+.guide__box b { font-family: var(--f-jp); font-weight: 800; font-size: clamp(14px, 4.4vw, 18px); line-height: 1.32; letter-spacing: .02em; text-align: left; white-space: nowrap; }
+.ask .guide__box br, .close__cta .guide__box br { display: none; }   /* 横長のボタンでは、セットの名前も1行 */
+.guide__ic { flex: none; width: 38px; height: 19px; color: var(--gold-d); }
+.guide__ic--both { height: 27px; }
+.guide__ic--q { height: auto; text-align: center; font-family: var(--f-en); font-style: italic; font-weight: 700; font-size: 28px; line-height: 1; }
 .guide__pop {
-    position: absolute; right: 10px; top: -8px;
+    position: absolute; right: 50px; top: -9px;
     padding: 0 8px; border-radius: 99px; background: var(--rose); color: #fff;
     font-style: normal; font-weight: 700; font-size: 11px; line-height: 17px; letter-spacing: .08em;
 }
-@media (hover: hover) { .guide__opt:hover .guide__box { border-color: var(--gold-d); box-shadow: 0 0 0 1px var(--gold-d), 0 3px 8px rgba(60, 45, 15, .07); } }
-.guide__opt:active .guide__box { transform: scale(.98); }
-.guide__opt input:focus-visible + .guide__box { outline: 2px solid var(--rose); outline-offset: 2px; }
+/* 右の矢印。ページの最後では、クーポンがすぐ下に出るので、下向きにする */
+.guide__go { position: absolute; right: 13px; top: 50%; display: grid; place-items: center; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; background: var(--g-rose); color: #fff; }
+.guide__go svg { width: 12px; height: 12px; }
+.close__cta .guide__go svg { transform: rotate(90deg); }
+@media (hover: hover) { .guide__opt:hover .guide__box { box-shadow: 0 0 0 1px var(--gold-d), 0 var(--edge) 0 1px var(--gold-d), 0 calc(var(--edge) + 6px) 14px rgba(25, 21, 18, .2); } }
+.guide__opt:active .guide__box { transform: translateY(var(--edge)); box-shadow: 0 1px 4px rgba(25, 21, 18, .3); }
+.guide__opt:focus-visible, .guide__opt input:focus-visible + .guide__box { outline-offset: calc(var(--edge) + 2px); }
+.guide__opt input:focus-visible + .guide__box { outline: 2px solid var(--rose); }
 .guide__opt input:checked + .guide__box {
+    transform: translateY(var(--edge));
     background: var(--ink) var(--mb) center / 420px; color: var(--gold-l); border-color: var(--ink);
-    box-shadow: 0 0 0 1.5px var(--gold), 0 6px 14px rgba(25, 21, 18, .22);
+    box-shadow: 0 0 0 1.5px var(--gold), 0 2px 6px rgba(25, 21, 18, .25);
 }
 .guide__opt input:checked + .guide__box .guide__ic { color: var(--gold); }
+.guide__opt input:checked + .guide__box .guide__go { background: var(--gold); color: var(--ink); }
 
 /* クーポンの出る場所。すべてを同じ升に重ね、一番背の高いものに高さをそろえる */
 .guide__res { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 14px; scroll-margin-block: 14px 18px; }
@@ -1649,16 +1645,41 @@ html:not(.js) .tkt { grid-area: auto; }
     margin: -8px -8px -36px 0;
     background: var(--paper); border-color: var(--hair-2);
 }
-/* せまいスマホ：選択肢の文字が箱からはみ出さないよう、中の余白を詰める（幅は、ページの最後の「ご予約」の中が一番せまい） */
-@media (max-width: 380px) { .guide__box { gap: 6px; padding-inline: 5px; } }
+/* シートの中の選択肢：もう1つ選んであり、ここでは選び直すだけなので、小さい2×2にして、矢印は出さない（クーポンの予約ボタンまで1画面に収める）。
+   見出しの下の文は、右上の × に近づきすぎないよう、少し小さくする */
+.isheet--guide .guide__sub { font-size: 13px; letter-spacing: 0; }
+.isheet--guide .guide__opts { --edge: 3px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.isheet--guide .guide__opt { border-radius: 14px; }
+.isheet--guide .guide__box { justify-content: center; gap: 9px; min-height: 56px; padding-inline: 8px; }
+.isheet--guide .guide__box b { font-size: clamp(14px, 4.1vw, 16.5px); }
+.isheet--guide .guide__ic { width: 34px; height: 17px; }
+.isheet--guide .guide__ic--both { height: 24px; }
+.isheet--guide .guide__ic--q { width: 20px; height: auto; }
+.isheet--guide .guide__pop { right: 10px; }
+.isheet--guide .guide__go { display: none; }
+/* せまいスマホ：選択肢の文字が箱からはみ出さないよう、中の余白を詰める（横長のボタンは、ページの最後の「ご予約」の中が一番せまい） */
+@media (max-width: 380px) {
+    .guide__box { gap: 9px; padding-inline: 14px 46px; }
+    .guide__ic { width: 34px; height: 17px; }
+    .guide__ic--both { height: 24px; }
+    .guide__ic--q { height: auto; }
+    .isheet--guide .guide__box { gap: 6px; padding-inline: 5px; }
+}
 @media (max-width: 350px) {
     .isheet--guide .isheet__panel { padding-inline: 14px; }
     .close__cta { padding-inline: 10px; }
     .guide__ttl { font-size: 19.5px; letter-spacing: .02em; }
-    .guide__box { gap: 5px; padding-inline: 4px; }
-    .guide__ic { width: 28px; height: 14px; }
-    .guide__ic--both { height: 20px; }
-    .guide__ic--q { width: 16px; height: auto; font-size: 24px; }
+    .guide__box { gap: 8px; padding-inline: 12px 40px; }
+    .guide__ic { width: 30px; height: 15px; }
+    .guide__ic--both { height: 21px; }
+    .guide__ic--q { height: auto; font-size: 24px; }
+    .guide__pop { right: 40px; }
+    .guide__go { right: 10px; width: 24px; height: 24px; margin-top: -12px; }
+    .isheet--guide .guide__sub { margin-top: 10px; }   /* 文が × の下まで届く幅なので、下げて離す */
+    .isheet--guide .guide__box { gap: 5px; padding-inline: 4px; }
+    .isheet--guide .guide__ic { width: 28px; height: 14px; }
+    .isheet--guide .guide__ic--both { height: 20px; }
+    .isheet--guide .guide__ic--q { width: 16px; height: auto; }
     .tkt__use { padding-inline: 10px; }
     .tkt__use .btn { padding-inline: 10px 36px; }
     .tkt__use .btn__arrow { right: 9px; }

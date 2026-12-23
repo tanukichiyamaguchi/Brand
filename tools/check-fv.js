@@ -8,28 +8,32 @@
  *   - その下に、クーポンへつながる予約ボタンを1つ置く（すぐに予約したい人が、最初の画面から進めるように。12/23 の指示）。
  *     押すと、ホットペッパービューティーのクーポンの一覧が、新しいタブで開く（ほかの予約ボタンの行き先は tools/check-guide.js が確かめる）
  *   - 価格は、ファーストビューに書かない（12/17 の指示。価格は、ページの後半と、押した先のクーポンの一覧で分かる）
+ *   - 注記（口コミの時点・持続や効果の個人差）は、ファーストビューに置かない（12/23 の指示。同じ内容は、本文と「サロン情報」に書いてある）
+ *   - 「※画像はイメージです」は、ファーストビューにも、ページのほかの所にも書かない（12/23 の指示）。
+ *     スワイプ比較は、AIで作った2枚を「Before」「After」として見せているので、すぐ下の「仕上がりのイメージです。仕上がりには個人差があります。」は残す（IMAGE_GUIDE.md）
  *   - 開いた瞬間から、すべて見えている。後から現れる演出・開く時の演出を入れない。外のサイトの書体を読み込まない（待たせないため。12/23 の指示）
  *
  * 確かめること（どの画面でも）
- *   - ファーストビューの中に、価格（¥・円・OFF・割引など）の文字がないこと
+ *   - ファーストビューの中に、価格（¥・円・OFF・割引など）の文字と、消した注記の文字（「時点」「個人差」「イメージ」）がないこと
+ *   - ページのどこにも「画像はイメージです」がないこと。スワイプ比較の下に、仕上がりのイメージであることと個人差の注記があること
  *   - ファーストビューの中のリンクが、キャンペーンの帯（期間中だけ）・クーポンへつながるボタン（ホットペッパーのクーポンの一覧）・
  *     続きへ送る一文（#about）の順で、それだけであること（塗りのボタンは、クーポンへつながるボタンの1つだけ）
  *   - 開いた直後の画面に見えている予約のリンクは、ヘッダーの「予約する」（塗りのボタンでない）・クーポンへつながるボタン・
  *     パソコンの左パネルだけであること
  *     （追従のボタンは、ファーストビューを過ぎてから出る）
- *   - 権威の印とベネフィットが3つずつあり、どれも1行に収まっていること。見出し・ボタンの文字・注記・続きへ送る一文も、はみ出していないこと
+ *   - 権威の印とベネフィットが3つずつあり、どれも1行に収まっていること。見出し・ボタンの文字・続きへ送る一文も、はみ出していないこと
  *   - 上から決めた順に並んでいること。「女性専用」の印が見えていること
- *   - 権威の印の口コミの数字と、注記の年月が、下の「サロン情報」の口コミの行と同じであること
+ *   - 権威の印の口コミの数字が、下の「サロン情報」の口コミの行と同じであること。その行に、いつの数字か（「2026年12月時点」の形）が書いてあること
  *   - キャンペーンの枠（#bf・#xmas）が、「眉とまつ毛のセット」の後、「メニュー・料金」の前にあること。帯の移動先が見えていること
  *   - ファーストビューの中身が、ファーストビューの外（次の章）へはみ出していないこと、横スクロールが出ないこと
- *   - デザインノートが、権威の印・ベネフィットの帯・「※画像はイメージです」に重ならず、写真の中に収まっていること
+ *   - デザインノートが、権威の印・ベネフィットの帯に重ならず、写真の中に収まっていること
  *   スマホ（下の PHONES。Playwright 1.63 の機種データにある「ブラウザで見えている部分」の大きさ）
- *     - 最後の注記まで、開いた直後の画面の中にあること（その下の余白が大きすぎないこと）
+ *     - ボタンの下の1行（女性専用・当日予約OK／その理由を、順に見る）まで、開いた直後の画面の中にあること（その下の余白が大きすぎないこと）
  *     - ボタンの下の1行の高さが 20px のままであること（css/lp.css の --fv-rest の前提）
  *     - 写真の高さが 100px 以上、本来の高さ（横幅 × 2/3）以下であること
  *     - 写真とリングは 3:2 のままで、写真の 58.6% の所（目元）が、写真の枠の 58.6% の所にあること
  *     - 流れるタグの帯を出していないこと
- *   低い画面（SHORT）… 写真が 100px で止まり、中身が次の章へはみ出さないこと。止まった時は、注記までは収まらなくてよい。
+ *   低い画面（SHORT）… 写真が 100px で止まり、中身が次の章へはみ出さないこと。止まった時は、ボタンの下の1行までは収まらなくてよい。
  *     幅 360px 以上（iPhone SE など）では、クーポンへつながるボタンまでは、必ず開いた直後の画面の中にあること
  *   タブレット・パソコン（WIDE）… タグの帯が見えていて、写真が 3:2 であること
  *   パソコン … 左パネルの予約ボタンが、開いた直後から見えていること（中央の列のボタンは、画面の下に隠れるため）
@@ -59,7 +63,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const FONT_HOSTS = /^https:\/\/(fonts\.(googleapis|gstatic)\.com|use\.typekit\.net|[^/]*fontplus\.jp)\//;
 const MIN_PHOTO = 100;   /* css/lp.css の「スマホ：ファーストビュー」の写真の最低の高さ */
 const EYE = 0.586;       /* 写真の目元の位置（高さの割合）。リングの中心 */
-const MAX_ROOM = 12;     /* スマホで、写真を画面に合わせて低くしている時の、最後の注記の下の余白の上限（css/lp.css の --fv-rest では 4px） */
+const MAX_ROOM = 12;     /* スマホで、写真を画面に合わせて低くしている時の、ボタンの下の1行と画面の下の端との間の上限（css/lp.css の --fv-rest では 8px） */
 const MAX_KB = 300;      /* 開いた時に読み込む、写真と書体の合計の上限（2026年12月23日は 約230KB） */
 /* 予約のリンク先（ホットペッパーと、LINE の友だち追加） */
 const BOOK_HOSTS = ['beauty.hotpepper.jp', 's.lmes.jp', 'lin.ee'];
@@ -67,9 +71,11 @@ const BOOK_HOSTS = ['beauty.hotpepper.jp', 's.lmes.jp', 'lin.ee'];
 const CTA = '.fv__cta', CTA_HREF = 'https://beauty.hotpepper.jp/kr/slnH000797013/coupon/';
 /* ファーストビューに書かない、価格の文字 */
 const PRICE = /[¥￥]|[0-9０-９][0-9０-９,，.]*\s*円|[%％]\s*(OFF|オフ|引)|OFF|オフ|半額|割引|円引/;
+/* ファーストビューに置かない、注記の文字 */
+const FINE = /時点|個人差|イメージ/;
 /* 上から並ぶ順 */
 const ORDER = [['.fv__lead', '見出しの上の一文'], ['.fv__h1 .l1', '見出しの1行目'], ['.fv__h1 .l2', '見出しの2行目'], ['.fv__proof', '権威の印'], ['.fv__stage', '写真'],
-    ['.fv__gain', 'ベネフィットの帯'], [CTA, 'クーポンへつながるボタン'], ['.fv__foot', '女性専用・当日予約OK と、続きへ送る一文の行'], ['.fv__fine', '注記']];
+    ['.fv__gain', 'ベネフィットの帯'], [CTA, 'クーポンへつながるボタン'], ['.fv__foot', '女性専用・当日予約OK と、続きへ送る一文の行']];
 
 /* [名前, 幅, 高さ, 画素の倍率]。高さは、アドレスバーなどを除いた「見えている部分」 */
 const PHONES = [
@@ -123,8 +129,8 @@ function measure(arg) {
     /* 内側（余白を除いた所）の左右 */
     const inner = el => { const b = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { left: b.left + parseFloat(cs.paddingLeft), right: b.right - parseFloat(cs.paddingRight) }; };
     const fv = q('.fv'); const stage = q('.fv__stage'); const zoom = q('.fv__zoom'); const pic = q('.fv__pic');
-    const assure = q('.fv .assure'); const note = q('.fv .note'); const next = q('.fv__next'); const fine = q('.fv__fine');
-    const top = q('.fv__top'); const imgNote = q('.fv__stage .img-note');
+    const assure = q('.fv .assure'); const note = q('.fv .note'); const next = q('.fv__next');
+    const top = q('.fv__top');
     /* ファーストビューの中で一番下にある、見えている部分（次の章へはみ出していないかを見る） */
     let lowest = 0;
     qa('*', fv).forEach(el => { if (shown(el) && !el.closest('.fv__zoom')) { lowest = Math.max(lowest, el.getBoundingClientRect().bottom); } });
@@ -155,6 +161,9 @@ function measure(arg) {
         assure: shown(assure) ? box(assure) : null,
         fv: box(fv), lowest,
         fvText: fv.innerText,
+        /* 消した注記が残っている所（ファーストビューの外も。見えていないものも含む）と、スワイプ比較の下の注記 */
+        imageNotes: qa('body *').filter(el => !el.closest('script, style') && Array.from(el.childNodes).some(n => n.nodeType === 3 && /画像はイメージ/.test(n.nodeValue))).map(text),
+        baNote: shown(q('#ba .note-s')) ? text(q('#ba .note-s')) : '',
         /* ファーストビューの中のリンク（見えているもの） */
         links: qa('a[href]', fv).filter(shown).map(a => ({ href: a.getAttribute('href'), host: a.hostname, cls: a.className })),
         /* 開いた直後の画面に見えている、予約のリンク */
@@ -170,20 +179,18 @@ function measure(arg) {
         proof: cells('.fv__proof'), gain: cells('.fv__gain'),
         /* 見出しの2行が、カードの内側の幅に収まっているか */
         heads: ['.fv__lead', '.fv__h1 .l1 > span', '.fv__h1 .l2 > span'].map(sel => { const el = q(sel); return el && top ? ink(el).right - inner(top).right : null; }),
-        fine: fine ? { text: text(fine), over: ink(fine).width - (inner(fv).right - inner(fv).left), lines: Math.round(fine.getBoundingClientRect().height / parseFloat(getComputedStyle(fine).lineHeight)) } : null,
-        fineBox: fine ? box(fine) : null, foot: shown(q('.fv__foot')) ? box(q('.fv__foot')) : null,
+        foot: shown(q('.fv__foot')) ? box(q('.fv__foot')) : null,
         next: next ? { shown: shown(next), box: box(next), tap: Math.max(box(next).height, parseFloat(getComputedStyle(next, '::after').height) || 0), href: next.getAttribute('href'), text: text(next), over: box(next).width - (inner(fv).right - inner(fv).left) } : null,
         nextSection,
         campaignPlace: ['#bf', '#xmas'].map(id => ({ id, ok: before(q('#set-recommend'), q(id)) && before(q(id), q('#menu')) && !fv.contains(q(id)) })),
         rating: {
-            proof: text(q('.fv__proof')), fine: text(fine),
+            proof: text(q('.fv__proof')),
             access: access ? (/Googleの口コミ\s*★\s*([0-9.]+)（([0-9,]+件以上)・([0-9]+年[0-9]+月)時点）/.exec(text(access)) || []).slice(1) : []
         },
         stage: box(stage),
         pic: { top: pic.offsetTop, height: pic.offsetHeight, width: pic.offsetWidth }, zoomH: zoom.offsetHeight,
         note: shown(note) ? {
             proof: hit(box(note), box(q('.fv__proof'))), gain: hit(box(note), box(q('.fv__gain'))),
-            img: shown(imgNote) && hit(box(note), box(imgNote)),
             out: Math.max(box(note).bottom - box(stage).bottom, box(stage).top - box(note).top, box(note).right - box(stage).right)
         } : null,
         side: side ? { rendered: side.getClientRects().length > 0, shown: shown(side) } : null
@@ -234,6 +241,10 @@ function measure(arg) {
             /* 決まり：価格を書かない。クーポンへつながるボタンを1つだけ置く */
             const price = PRICE.exec(m.fvText);
             if (price) { ng('ファーストビューに価格の文字がある（「' + m.fvText.slice(Math.max(0, price.index - 12), price.index + 14).replace(/\s+/g, ' ') + '」）'); }
+            const fine = FINE.exec(m.fvText);
+            if (fine) { ng('ファーストビューに注記の文字がある（「' + m.fvText.slice(Math.max(0, fine.index - 12), fine.index + 14).replace(/\s+/g, ' ') + '」）'); }
+            m.imageNotes.forEach(t => ng('「画像はイメージです」がページに残っている（「' + t + '」）'));
+            if (!/仕上がりのイメージです/.test(m.baNote) || !/個人差があります/.test(m.baNote)) { ng('スワイプ比較の下に、「※画像は仕上がりのイメージです。仕上がりには個人差があります。」がない（「' + m.baNote + '」）'); }
             const wantLinks = wantBars.concat([CTA_HREF, '#about']);
             if (m.links.map(a => a.href).join() !== wantLinks.join()) { ng('ファーストビューの中のリンクが、キャンペーンの帯・クーポンへつながるボタン・続きへ送る一文だけでない（' + m.links.map(a => a.href).join(', ') + '）'); }
             if (!m.cta || !m.cta.shown) { ng('クーポンへつながるボタンが見えない'); }
@@ -267,7 +278,6 @@ function measure(arg) {
             ['見出しの上の一文', '見出しの1行目', '見出しの2行目'].forEach((label, i) => {
                 if (m.heads[i] === null) { ng(label + 'がない'); } else if (m.heads[i] > 0.5) { ng(label + 'が、カードの内側の幅からはみ出す（' + m.heads[i].toFixed(1) + 'px）'); }
             });
-            if (!m.fine) { ng('注記がない'); } else if (m.fine.over > 0.5 || m.fine.lines !== 1) { ng('注記が1行に収まっていない（' + m.fine.over.toFixed(1) + 'px）'); }
             if (!m.next || !m.next.shown) { ng('続きへ送る一文が見えない'); }
             else {
                 if (m.next.href !== '#about' || m.nextSection !== '#about') { ng('続きへ送る一文の移動先が、ファーストビューの次の章（サロンについて）でない（' + m.next.href + ' / 次の章 ' + m.nextSection + '）'); }
@@ -278,11 +288,10 @@ function measure(arg) {
             if (m.assureText !== '女性専用・当日予約OK') { ng('ボタンの下の案内が「女性専用・当日予約OK」でない（' + JSON.stringify(m.assureText) + '）'); }
             m.campaignPlace.filter(c => !c.ok).forEach(c => ng('キャンペーンの枠（' + c.id + '）が、「眉とまつ毛のセット」の後・「メニュー・料金」の前にない'));
             /* 口コミの数字は、下の「サロン情報」と同じにする */
-            const [star, count, month] = m.rating.access;
+            const [star, count] = m.rating.access;
             if (!star) { ng('「サロン情報」の口コミの行が読み取れない（「Googleの口コミ ★4.9（100件以上・2026年12月時点）」の形のはず）'); }
             else {
                 if (!m.rating.proof.includes('★' + star) || !m.rating.proof.includes(count)) { ng('権威の印の口コミの数字が、「サロン情報」（★' + star + '・' + count + '）と違う（' + m.rating.proof + '）'); }
-                if (!m.rating.fine.includes(month + '時点')) { ng('注記の年月が、「サロン情報」の口コミの行（' + month + '時点）と違う（' + m.rating.fine + '）'); }
             }
 
             if (kind === 'wide') {
@@ -297,26 +306,25 @@ function measure(arg) {
                 if (Math.abs(m.pic.height - m.pic.width * 2 / 3) > 1) { ng('写真とリングが 3:2 でない（' + m.pic.width + '×' + m.pic.height + '）'); }
                 const eyeGap = (m.pic.top + EYE * m.pic.height) - EYE * m.zoomH;
                 if (Math.abs(eyeGap) > 1) { ng('目元の位置がずれている（' + eyeGap.toFixed(1) + 'px）'); }
-                /* 写真が最低の高さで止まった時だけ、ボタンの下の1行と注記は、画面の下に出てもよい（どの機種でも、クーポンへつながるボタンまでは画面の中） */
+                /* 写真が最低の高さで止まった時だけ、ボタンの下の1行は、画面の下に出てもよい（どの機種でも、クーポンへつながるボタンまでは画面の中） */
                 const stopped = kind === 'short' && Math.abs(m.stage.height - MIN_PHOTO) <= 0.5;
                 if (width >= 360 && m.cta && m.cta.box.bottom > m.vh + 0.5) { ng('クーポンへつながるボタンが画面の下にはみ出す（' + (m.cta.box.bottom - m.vh).toFixed(1) + 'px）'); }
-                if (!stopped && m.fineBox && m.fineBox.bottom > m.vh + 0.5) { ng('最後の注記が画面の下にはみ出す（' + (m.fineBox.bottom - m.vh).toFixed(1) + 'px）'); }
-                /* 写真を画面に合わせて低くしている時は、最後の注記の下の余白が --fv-rest で決めた 4px 前後になる。大きい時は --fv-rest が実際より大きい */
-                if (m.fineBox && m.stage.height > MIN_PHOTO + 0.5 && m.stage.height < natural - 0.5 && m.vh - m.fineBox.bottom > MAX_ROOM) { ng('写真を低くしているのに、最後の注記の下が ' + (m.vh - m.fineBox.bottom).toFixed(1) + 'px 空いている（css/lp.css の --fv-rest が実際の高さより大きい）'); }
+                if (!stopped && m.foot && m.foot.bottom > m.vh + 0.5) { ng('ボタンの下の1行が画面の下にはみ出す（' + (m.foot.bottom - m.vh).toFixed(1) + 'px）'); }
+                /* 写真を画面に合わせて低くしている時は、ボタンの下の1行と画面の下の端との間が --fv-rest で決めた 8px 前後になる。大きい時は --fv-rest が実際より大きい */
+                if (m.foot && m.stage.height > MIN_PHOTO + 0.5 && m.stage.height < natural - 0.5 && m.vh - m.foot.bottom > MAX_ROOM) { ng('写真を低くしているのに、ボタンの下の1行の下が ' + (m.vh - m.foot.bottom).toFixed(1) + 'px 空いている（css/lp.css の --fv-rest が実際の高さより大きい）'); }
             }
             if (m.lowest > m.fv.bottom + 0.5) { ng('ファーストビューの中身が次の章へはみ出す（' + (m.lowest - m.fv.bottom).toFixed(1) + 'px）'); }
             if (!m.note) { ng('デザインノートが見えない'); }
             else {
                 if (m.note.proof) { ng('デザインノートが権威の印に重なる'); }
                 if (m.note.gain) { ng('デザインノートがベネフィットの帯に重なる'); }
-                if (m.note.img) { ng('デザインノートが「※画像はイメージです」に重なる'); }
                 if (m.note.out > 0.5) { ng('デザインノートが写真の外へはみ出す（' + m.note.out.toFixed(1) + 'px）'); }
             }
             const at = b => (b ? b.bottom.toFixed(0) : '—').padStart(4);
             console.log('  ' + pad(name, 24) + String(m.vw).padStart(4) + '×' + String(m.vh).padEnd(5)
                 + ' 写真 ' + m.stage.height.toFixed(0).padStart(3) + 'px'
-                + '  ボタンの下端 ' + at(m.cta && m.cta.box) + '  注記の下端 ' + at(m.fineBox)
-                + '  画面の下まで ' + (m.fineBox ? (m.vh - m.fineBox.bottom).toFixed(0) : '—') + 'px'
+                + '  ボタンの下端 ' + at(m.cta && m.cta.box) + '  その下の1行の下端 ' + at(m.foot)
+                + '  画面の下まで ' + (m.foot ? (m.vh - m.foot.bottom).toFixed(0) : '—') + 'px'
                 + (m.side && m.side.rendered ? '  左パネルの予約ボタン=' + (m.side.shown ? '見える' : '見えない') : ''));
         }
     }

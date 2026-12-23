@@ -103,7 +103,7 @@ function inspect() {
 
     [['.k3__gauge', '.k3__rows'], ['.k5__dial', '.k5__chips'], ['.k1__keep', '.seal'], ['.k1__bars', '.k1__keep'], ['.k4__grid', '.k4__num'],
         ['.serum__img', '.serum__txt'], ['.hd__bar .logo', '.hd__act'], ['.band .logo', '.band small'],
-        ['.note', '.fv__proof'], ['.note', '.fv__gain'], ['.note', '.fv__stage .img-note'],
+        ['.note', '.fv__proof'], ['.note', '.fv__gain'],
         ['.k0__num', '.k0 .seal'], ['.ba__lbl--a', '.ba__lbl--b']].forEach(([x, y]) => {
         const A = box(x); const B = box(y);
         if (A && B && hit(A, B)) { out.layout.push('重なり ' + x + ' × ' + y); }
@@ -116,7 +116,7 @@ function inspect() {
         const body = el.querySelector('.coupon__body'); const arrow = el.querySelector('.coupon__arrow');
         if (body && arrow && textRect(body).right > arrow.getBoundingClientRect().left - 2) { out.layout.push('重なり クーポン券の文字 × 矢印'); }
     });
-    document.querySelectorAll('.dock__btn > span, .hd__cta, .coupon__body small, .coupon__body b, .fv__proof small, .fv__proof b, .fv__gain small, .fv__gain b, .fv__fine, .fv__next-txt, .ba__lbl, .ba__hint, .usp__lead, .k0__num b, .k0__row > span:first-child, .gain__so, .mitem__badge, .feed__badge, .koma__cap, .step__when, .index__ttl, .btn__txt, .bar, .k5__chips span, .k3__row, .serum__name, .gcard__tag').forEach(el => {
+    document.querySelectorAll('.dock__btn > span, .hd__cta, .coupon__body small, .coupon__body b, .fv__proof small, .fv__proof b, .fv__gain small, .fv__gain b, .fv__next-txt, .ba__lbl, .ba__hint, .usp__lead, .k0__num b, .k0__row > span:first-child, .gain__so, .mitem__badge, .feed__badge, .koma__cap, .step__when, .index__ttl, .btn__txt, .bar, .k5__chips span, .k3__row, .serum__name, .gcard__tag').forEach(el => {
         if (!el.offsetParent) { return; }
         const allowed = el.matches('.dock__btn > span, .btn__txt, .serum__name') ? 2 : 1;
         const n = lineCount(el);
