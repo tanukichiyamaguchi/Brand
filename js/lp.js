@@ -236,7 +236,8 @@
     }
 
     /* ---------- 下から出るシート（目次とクーポンの案内で共通） ----------
-       開くとフォーカスをシートへ移し、Tab はシートの中だけを回る。×・背景・Esc で閉じ、フォーカスを開いたボタンへ戻す */
+       開くとフォーカスをシートへ移し、Tab はシートの中だけを回る。×・背景・Esc で閉じ、フォーカスを開いたボタンへ戻す。
+       指やマウスで閉じた時は、戻したボタンに枠を出さない（is-quiet。css/lp.css。次にキーを押した時に外す） */
     function makeSheet(sheet, openers) {
         var panel = $('.isheet__panel', sheet);
         var lastOpener = null;
@@ -263,19 +264,24 @@
             panel.scrollTop = 0;
             panel.focus({ preventScroll: true });
         }
-        function close() {
+        function close(byPointer) {
             if (!sheet.classList.contains('is-open')) { return; }
             sheet.classList.remove('is-open');
             lock(false);
             setExpanded(false);
             hideTimer = setTimeout(function () { sheet.hidden = true; }, reduce ? 0 : 400);
-            if (lastOpener) { lastOpener.focus({ preventScroll: true }); }
+            if (lastOpener) {
+                lastOpener.classList.toggle('is-quiet', !!byPointer);
+                lastOpener.focus({ preventScroll: true });
+            }
         }
 
         sheet.addEventListener('click', function (event) {
-            if (event.target === sheet || event.target.closest('.isheet__close')) { close(); }
+            /* キーボードで × を押した時は、event.detail が 0 になる */
+            if (event.target === sheet || event.target.closest('.isheet__close')) { close(event.detail > 0); }
         });
         doc.addEventListener('keydown', function (event) {
+            if (lastOpener) { lastOpener.classList.remove('is-quiet'); }
             if (!sheet.classList.contains('is-open')) { return; }
             if (event.key === 'Escape') { close(); return; }
             if (event.key !== 'Tab') { return; }
@@ -313,7 +319,7 @@
             opener.addEventListener('click', function () { sheet.open(opener); });
         });
         /* 項目（と予約ボタン）を押したら閉じる */
-        el.addEventListener('click', function (event) { if (event.target.closest('a')) { sheet.close(); } });
+        el.addEventListener('click', function (event) { if (event.target.closest('a')) { sheet.close(event.detail > 0); } });
     }
 
     /* ---------- クーポンの案内: 1問目「気になるメニューは？」→ 合うクーポン → ホットペッパー ----------
@@ -346,6 +352,9 @@
                 if (status) { status.textContent = ''; }
             };
         }
+
+        /* 選択肢を押している間の、沈む動き（css/lp.css の :active）。iPhone のブラウザは、指の操作を受け取る所がページにないと、これを出さないことがある */
+        doc.addEventListener('touchstart', function () {}, { passive: true });
 
         /* ブラウザが前に選んだ状態を残していることがある（再読み込み・戻る）。選んだ印とクーポンが食い違わないよう、選ぶ前に戻す */
         wire(source)('');

@@ -191,7 +191,7 @@
 
     <!-- CSS。?v= は版の印。ファーストビューなど、index.html と css/lp.css の両方を直して公開する時は、この値も変える
          （ブラウザに古い css/lp.css が残ったまま、新しい index.html が読まれると、並べ方が合わずに崩れるため。下の js/lp.js・js/measure.js・js/exit.js も同じ） -->
-    <link rel="stylesheet" href="css/lp.css?v=20261223b">
+    <link rel="stylesheet" href="css/lp.css?v=20261223c">
     <!-- 離脱バナー（js/exit.js） -->
     <link rel="stylesheet" href="css/exit.css">
     <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く）。
@@ -395,7 +395,7 @@
             <span class="ln l1"><span>眉毛とまつ毛で、</span></span>
             <span class="ln l2"><span><span class="gold">目元</span><span class="ga">が</span><span class="kw">変わる。</span></span></span>
           </h1>
-          <!-- 権威の印（3つ）。口コミの数字は、下の「サロン情報」の口コミの行と同じにする（数字を直す時は、両方と、下の注記の年月も直す） -->
+          <!-- 権威の印（3つ）。口コミの数字は、下の「サロン情報」の口コミの行と同じにする（数字を直す時は、両方を直す。いつの数字かは「サロン情報」に書いてある） -->
           <ul class="fv__proof">
             <li><small>特許出願中の</small><b>独自技術</b></li>
             <li><small>Googleの口コミ</small><b><span class="fv__star">★</span>4.9<i>100件以上</i></b></li>
@@ -412,7 +412,6 @@
             <div class="note__row"><span class="note__p">◆</span>骨格 × 黄金比</div>
             <div class="note__row note__ok">✓ デザイン設計、完了</div>
           </div>
-          <small class="img-note">※画像はイメージです</small>
         </div>
         <!-- ベネフィット（3つ）。どれも、下の本文（独自技術・セットメニュー・サロンについて）に書いてある言葉 -->
         <ul class="fv__gain">
@@ -433,7 +432,6 @@
         <!-- 先に中身を知りたい人を、続き（サロンについて）へ送る -->
         <a class="fv__next" href="#about"><span class="fv__next-txt">その理由を、順に見る</span><span class="fv__next-go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span></a>
       </div>
-      <p class="fv__fine">※口コミは2026年12月時点。持続・効果には個人差があります</p>
     </section>
 
     <div class="ticker" aria-hidden="true"><div class="ticker__track" data-ticker="Your eyes, your beauty"></div></div>
@@ -477,7 +475,6 @@
           <div class="ba__clip"><img class="ba__img" src="images/ba-before.webp" alt="施術前のイメージ。眉のまわりに余分な毛があり、まつ毛が下を向いている" width="880" height="1100" loading="lazy" decoding="async"></div>
           <span class="ba__lbl ba__lbl--b" aria-hidden="true">Before</span>
           <span class="ba__lbl ba__lbl--a" aria-hidden="true">After</span>
-          <small class="img-note ba__imgnote">※画像はイメージです</small>
           <div class="ba__strip" role="slider" tabindex="0" aria-label="ビフォーアフターの比較位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
             <span class="ba__knob" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span>
           </div>
@@ -664,15 +661,14 @@
              JavaScript が動かない時は、ページの最後の案内（#guide）へ移る。選択肢の絵と文字は #guide と同じ（直す時は両方。tools/check-guide.js） -->
         <div class="ask">
           <p class="guide__ttl" id="askTtl">気になるメニューは？</p>
-          <p class="guide__sub">1つ選ぶと、初回限定クーポンが出ます</p>
+          <p class="guide__sub">ボタンを押すと、<span class="u-nobr">初回限定クーポンが出ます</span></p>
           <div class="guide__opts" role="group" aria-labelledby="askTtl">
-            <a class="guide__opt" href="#guide" data-guide-open="lash"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></svg><b>まつ毛パーマ</b></span></a>
-            <a class="guide__opt" href="#guide" data-guide-open="set"><span class="guide__box"><i class="guide__pop">人気</i><svg class="guide__ic guide__ic--both" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -4)"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></g><g transform="translate(0 13)"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></g></svg><b>まつ毛パーマ<br>＋眉毛WAX</b></span></a>
-            <a class="guide__opt" href="#guide" data-guide-open="brow"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></svg><b>眉毛WAX</b></span></a>
-            <a class="guide__opt" href="#guide" data-guide-open="any"><span class="guide__box"><i class="guide__ic guide__ic--q" aria-hidden="true">?</i><b>まだ迷っている</b></span></a>
+            <a class="guide__opt" href="#guide" data-guide-open="lash"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></svg><b>まつ毛パーマ</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></a>
+            <a class="guide__opt" href="#guide" data-guide-open="set"><span class="guide__box"><i class="guide__pop">人気</i><svg class="guide__ic guide__ic--both" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -4)"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></g><g transform="translate(0 13)"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></g></svg><b>まつ毛パーマ<br>＋眉毛WAX</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></a>
+            <a class="guide__opt" href="#guide" data-guide-open="brow"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></svg><b>眉毛WAX</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></a>
+            <a class="guide__opt" href="#guide" data-guide-open="any"><span class="guide__box"><i class="guide__ic guide__ic--q" aria-hidden="true">?</i><b>まだ迷っている</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></a>
           </div>
         </div>
-        <small class="img-note img-note--s">※画像はイメージです</small>
       </div>
     </section>
 
@@ -815,7 +811,6 @@
           <span class="ratio__lbl l2">眉山</span>
           <span class="ratio__lbl l3">眉尻</span>
           <span class="ratio__lbl l4">太さ</span>
-          <figcaption>※画像はイメージです</figcaption>
         </figure>
 
         <p class="brow__lead">顔の比率を測り、<br><b>位置・長さ・角度</b>を導く。</p>
@@ -1312,17 +1307,17 @@
           <div class="guide" id="guide">
             <fieldset class="guide__q">
               <legend><h3 class="guide__ttl">気になるメニューは？</h3></legend>
-              <p class="guide__sub">1つ選ぶと、初回限定クーポンが出ます</p>
+              <p class="guide__sub">ボタンを押すと、<span class="u-nobr">初回限定クーポンが出ます</span></p>
               <div class="guide__opts">
-                <label class="guide__opt"><input type="radio" name="guide" value="lash" data-say="まつ毛パーマのクーポンを表示しました" autocomplete="off"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></svg><b>まつ毛パーマ</b></span></label>
-                <label class="guide__opt"><input type="radio" name="guide" value="set" data-say="まつ毛パーマと眉毛WAXのセットのクーポンを表示しました" autocomplete="off"><span class="guide__box"><i class="guide__pop">人気</i><svg class="guide__ic guide__ic--both" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -4)"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></g><g transform="translate(0 13)"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></g></svg><b>まつ毛パーマ<br>＋眉毛WAX</b></span></label>
-                <label class="guide__opt"><input type="radio" name="guide" value="brow" data-say="眉毛WAXのクーポンを表示しました" autocomplete="off"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></svg><b>眉毛WAX</b></span></label>
-                <label class="guide__opt"><input type="radio" name="guide" value="any" data-say="無料カウンセリングの案内を表示しました" autocomplete="off"><span class="guide__box"><i class="guide__ic guide__ic--q" aria-hidden="true">?</i><b>まだ迷っている</b></span></label>
+                <label class="guide__opt"><input type="radio" name="guide" value="lash" data-say="まつ毛パーマのクーポンを表示しました" autocomplete="off"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></svg><b>まつ毛パーマ</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></label>
+                <label class="guide__opt"><input type="radio" name="guide" value="set" data-say="まつ毛パーマと眉毛WAXのセットのクーポンを表示しました" autocomplete="off"><span class="guide__box"><i class="guide__pop">人気</i><svg class="guide__ic guide__ic--both" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -4)"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></g><g transform="translate(0 13)"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></g></svg><b>まつ毛パーマ<br>＋眉毛WAX</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></label>
+                <label class="guide__opt"><input type="radio" name="guide" value="brow" data-say="眉毛WAXのクーポンを表示しました" autocomplete="off"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></svg><b>眉毛WAX</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></label>
+                <label class="guide__opt"><input type="radio" name="guide" value="any" data-say="無料カウンセリングの案内を表示しました" autocomplete="off"><span class="guide__box"><i class="guide__ic guide__ic--q" aria-hidden="true">?</i><b>まだ迷っている</b><i class="guide__go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></span></label>
               </div>
             </fieldset>
             <p class="sr" role="status"></p>
             <div class="guide__res">
-              <p class="guide__blank"><i aria-hidden="true">Coupon</i>上から1つ選んでください</p>
+              <p class="guide__blank"><i aria-hidden="true">Coupon</i>上のボタンを押してください</p>
 
               <!-- まつ毛パーマ -->
               <div class="tkt" data-for="lash">
@@ -1405,7 +1400,7 @@
             </a>
           </div>
           <p class="close__note">カウンセリング無料・当日予約OK・<span class="u-nobr">蒲田駅西口から徒歩2分</span></p>
-          <small class="img-note img-note--s">※画像はイメージです。<span class="u-nobr">効果には個人差があります。</span></small>
+          <small class="close__fine">※効果には個人差があります。</small>
         </div>
       </div>
     </section>
@@ -1520,7 +1515,7 @@
 <!-- JavaScript -->
 <script defer src="js/vendor/budoux-ja.min.js"></script>
 <script defer src="js/typeset.js"></script>
-<script defer src="js/lp.js?v=20261223a"></script>
+<script defer src="js/lp.js?v=20261223c"></script>
 <script defer src="js/measure.js?v=20261223a"></script>
 <script defer src="js/exit.js?v=20261223a"></script>
 </body>
