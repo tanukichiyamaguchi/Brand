@@ -1605,6 +1605,7 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
 
 .tkt__ask { font-family: var(--f-jp); font-weight: 800; font-size: 15.5px; line-height: 1.5; letter-spacing: .06em; color: var(--ink); }
 .tkt__days { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; margin-top: 7px; }
+.tkt__day:only-child { grid-column: 1 / -1; }   /* 来店の日で分かれていないクーポン（眉毛WAX）：横幅いっぱいのボタン1つ */
 .tkt__day {
     display: grid; justify-items: center; gap: 1px; padding: 8px 4px 9px; border-radius: 14px;
     background: var(--g-rose); color: #fff; text-decoration: none;

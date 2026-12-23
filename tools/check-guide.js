@@ -11,7 +11,8 @@
  *   - 案内を書くのは、ページの最後の「ご予約」の中（#guide）の1か所だけ。中ほどの選択肢（data-guide-open）を押すと、その写しが、下から出るシート（#guideSheet）で開く
  *   - 1問目で選ぶと、そのメニューのクーポンだけが出て、押すと、そのクーポンを選んだ状態のホットペッパーの予約ページが、新しいタブで開く
  *   - 価格は 12/31 まで。期間後と、JavaScript が動かない時は、価格を出さず、ホットペッパーのクーポンの一覧へ案内する
- *   - 「平日」とは書かない（クーポンが分かれている日は「土日祝以外」「土日祝」と書く）
+ *   - 「平日」とは書かない（クーポンが分かれている日は「土日祝以外」「土日祝」と書く。分かれていない眉毛WAX は、ボタン1つ）
+ *   - 通常価格は、「メニュー・料金」の金額（セットと眉毛WAX は、ホットペッパーのクーポンの説明文ではなく、通常メニューの金額が正しい。オーナー確認済み）
  *   メニューごとの価格とリンク先は、下の MENU。サロンボードでクーポンを作り直した時は、index.html の #guide と一緒に、MENU も直す（CAMPAIGN.md）
  *
  * 確かめること
@@ -28,8 +29,10 @@
  *   答え（シートと、ページの最後の案内の両方で、4つの答えをすべて選ぶ）
  *     - ページの最後の案内は、選ぶ前は、クーポンが出ていないこと。選ぶと、そのメニューのクーポンだけが出ること。矢印キーでも選べること。読み上げの文が変わること
  *     - メニューの名前・通常価格・来店の日ごとの価格・リンク先・ボタンの文字が、MENU のとおりであること。リンクが新しいタブで開くこと
- *     - 価格が、「メニュー・料金」の「初めての方限定」と、キャンペーンの枠に書いてある価格（土日祝の価格も）と同じであること
+ *     - 価格が、「メニュー・料金」の「初めての方限定」と、キャンペーンの枠に書いてある価格（土日祝の価格も）と同じであること。
+ *       通常価格が、「メニュー・料金」の同じメニューの金額と同じであること
  *     - 期限の日付が、ブラックフライデーの間は「12月15日（火）」、クリスマスの間は「12月31日（木）」だけであること
+ *       （眉毛WAX は、ホットペッパーのクーポンに期限が書いていないので、「〜までの価格」と書いていないこと）
  *     - 期間後は、価格も期限も出ないこと。「平日」と書いていないこと
  *     - シートとページの最後の案内が、互いの答えに影響しないこと。読み込み直すと、選ぶ前に戻ること
  *   開いたままの切り替え … シートを開いたまま 12/16 0:00・1/1 0:00 を迎えると、期限の日付や価格が、読み込み直さなくても変わること
@@ -57,16 +60,18 @@ const RESERVE = id => 'https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H0007
 const LIST = 'https://beauty.hotpepper.jp/kr/slnH000797013/coupon/';
 const LINE = 'https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg';
 /* 1問目の答えと、出るはずのクーポン（ホットペッパーに公開されているクーポンのとおり。2026年12月23日に確かめた）。
-   label … 選択肢の文字、name … クーポンの名前（空白と改行は除く）、was … 通常価格、days … 来店の日ごとの価格とクーポン（12/31 まで）、
+   label … 選択肢の文字、name … クーポンの名前（空白と改行は除く）、was … 通常価格、menu … 「メニュー・料金」の同じメニューの名前、
+   days … 来店の日ごとの価格とクーポン（12/31 まで。日で分かれていない時は1つ）、until: false … クーポンに期限が書いていない、
    links … ボタンとリンク先（days のあるメニューでは、期間後のもの）、notes … 必ず書いてある注意 */
 const MENU = [
-    { value: 'lash', label: 'まつ毛パーマ', name: 'まつ毛パーマパリジェンヌ／まつげパーマ', was: '¥8,800',
+    { value: 'lash', label: 'まつ毛パーマ', name: 'まつ毛パーマパリジェンヌ／まつげパーマ', was: '¥8,800', menu: 'パリジェンヌ／まつげパーマ',
         days: [['土日祝以外', '¥4,400', RESERVE('CP00000012874867')], ['土日祝', '¥4,900', RESERVE('CP00000012316878')]],
         links: [['クーポンを見て予約する', LIST]], notes: [] },
-    { value: 'set', label: 'まつ毛パーマ＋眉毛WAX', name: 'まつ毛パーマ＋眉毛WAXセット（間引き込）', was: '¥14,800',
+    { value: 'set', label: 'まつ毛パーマ＋眉毛WAX', name: 'まつ毛パーマ＋眉毛WAXセット（間引き込）', was: '¥14,800', menu: '【SET】まつ毛パーマ＋眉毛＋間引き',
         days: [['土日祝以外', '¥7,980', RESERVE('CP00000012887758')], ['土日祝', '¥8,500', RESERVE('CP00000012316933')]],
         links: [['クーポンを見て予約する', LIST]], notes: ['※眉毛は2週間以上放置した状態でお越しください。'] },
-    { value: 'brow', label: '眉毛WAX', name: '眉毛WAX間引き込',
+    { value: 'brow', label: '眉毛WAX', name: '眉毛WAX間引き込', was: '¥7,800', menu: '眉毛WAX＋間引き', until: false,
+        days: [['初回価格（税込）', '¥4,980', RESERVE('CP00000012316921')]],
         links: [['クーポンを見て予約する', RESERVE('CP00000012316921')]], notes: ['※眉毛は2週間以上放置した状態でお越しください。'] },
     { value: 'any', label: 'まだ迷っている', name: 'メニューは、ご来店後に決められます',
         links: [['無料カウンセリングを予約する', RESERVE('CP00000012757522')], ['先にLINEで相談する', LINE]], notes: ['※施術の料金は別にかかります。', '※当日キャンセルは¥5,000です。'] }
@@ -214,6 +219,11 @@ function layout(arg) {
     guide.querySelectorAll('.tkt').forEach(t => {
         if (!seen(t)) { return; }
         t.querySelectorAll('.tkt__name, .tkt__was, .tkt__ask, .tkt__txt, .tkt__note').forEach(el => { if (seen(el)) { inside(el, t, 6); } });
+        t.querySelectorAll('.tkt__days').forEach(d => {
+            if (!seen(d)) { return; }
+            const f = d.getBoundingClientRect(), l = d.firstElementChild.getBoundingClientRect(), r = d.lastElementChild.getBoundingClientRect();
+            if (Math.abs(l.left - f.left) > 1 || Math.abs(r.right - f.right) > 1) { out.push('価格のボタンが、クーポンの幅いっぱいに並んでいない（左 ' + (l.left - f.left).toFixed(1) + '・右 ' + (f.right - r.right).toFixed(1) + 'px 空いている）: ' + name(d)); }
+        });
         t.querySelectorAll('.tkt__day').forEach(a => {
             if (!seen(a)) { return; }
             books.push(a); a.querySelectorAll('span, b, i').forEach(el => inside(el, a, 4, 1));
@@ -249,7 +259,8 @@ function answerWrong(g, item, mode, where) {
     if (t.days.some(d => d.go !== '予約へ進む')) { ng('来店の日のボタンに「予約へ進む」がない'); }
     if (!t.days.concat(t.links).every(l => l.tab)) { ng('リンクが新しいタブ（target="_blank" rel="noopener"）で開かない'); }
     item.notes.forEach(n => { if (!t.text.includes(n)) { ng('「' + n + '」がない'); } });
-    if (priced && !t.text.includes(UNTIL[mode].say)) { ng('「' + UNTIL[mode].say + '」がない'); }
+    if (priced && item.until !== false && !t.text.includes(UNTIL[mode].say)) { ng('「' + UNTIL[mode].say + '」がない'); }
+    if (priced && item.until === false && /まで|12月|12\//.test(t.text)) { ng('期限が書いてある（ホットペッパーのこのクーポンには、期限が書いていない）: ' + t.text); }
     if (priced) { UNTIL[mode].not.forEach(d => { if (g.text.includes(d)) { ng('「' + d + '」が見えている'); } }); }
     if (!priced && GONE.test(t.text)) { ng('価格か期限が見えている（「' + GONE.exec(t.text)[0] + '」）: ' + t.text); }
     return bad;
@@ -463,6 +474,14 @@ function frameWrong(g, where) {
                 if (got !== want) { ng('「' + r.where + '」に書いてある価格（ふだん・土日祝・通常）が ' + got + '（案内では ' + want + '）'); }
             });
             say.push('ほかの所の初回価格 ' + written.length + ' つと同じ');
+            /* 通常価格は、「メニュー・料金」の同じメニューの金額と同じ */
+            const list = await page.evaluate(() => Array.from(document.querySelectorAll('#menu .mitem')).filter(e => !e.closest('#first-visit')).map(e => ['h4', '.mitem__price'].map(s => { const x = e.querySelector(s); return x ? x.innerText.replace(/\s+/g, '') : ''; })));
+            const usual = MENU.filter(m => m.was);
+            usual.forEach(m => {
+                const got = list.filter(r => r[0] === m.menu).map(r => r[1]).join('・') || 'なし';
+                if (got !== m.was + '（税込）') { ng('「メニュー・料金」の「' + m.menu + '」が ' + got + '（案内の通常価格は ' + m.was + '）'); }
+            });
+            say.push('通常価格 ' + usual.length + ' つがメニューの金額と同じ');
         }
 
         /* 新しいタブで開く操作は、じゃましない。読み込み直すと、選ぶ前に戻る */
