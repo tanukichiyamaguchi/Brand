@@ -28,11 +28,12 @@
  *     初めての方限定のセットの箱は、名前（箱の上の札）のほかは同じで、どちらの枠でも初回価格の箱と店販の箱の間にある。
  *     名前（帯・見出し・英字・セットの箱の札）がそれぞれ正しい
  *   書いてある数字が正しいこと
- *     初回価格: 割引率 =「1 − キャンペーン価格 ÷ 通常価格」の小数点以下切り捨て（実際より大きく見せない）。「※土日祝は＋500円」が付いている
+ *     初回価格: 割引率 =「1 − キャンペーン価格 ÷ 通常価格」の小数点以下切り捨て（実際より大きく見せない）。
+ *               土日祝の価格が、初回価格の箱とメニューの両方に書いてある（まつ毛パーマは「＋500円」、セットは「¥8,500」。ホットペッパーの土日祝のクーポンのとおり）
  *     店販    : 10%OFF の価格 = 通常価格 × 0.9（1円単位でちょうど割り切れる）。「3点以上のご購入で1,500円OFF」がある
  *     期間    : 書いてある「12月15日（火）」「12/15（火）」「12月28日（月）」「12/28（月）」「12月31日（木）」「12/31（木）」の曜日が正しい。
  *               data-xmas-end が 12月31日の翌日 0:00、data-bf-end が 12月15日の翌日 0:00、data-bfset-end が 12月28日の翌日 0:00（どれも日本時間）
- *   期間中のページに「平日」と書いていないこと（土日祝の差は「＋500円」と書く、とオーナーが決めた）
+ *   期間中のページに「平日」と書いていないこと（土日祝の価格のほうを書く、とオーナーが決めた）
  *   期限の日付（12/9 のオーナーの決定）
  *     ブラックフライデーの間は、帯の2行目・枠の期間・予約ボタン・店販の注意書き・メニューの初回価格2つの期限が「12/15（火）」「12月15日（火）」で、
  *     ページのどこにも「12/31」「12月31日」が見えないこと。クリスマスの間は、同じ場所が「12/31（木）」「12月31日（木）」で、
@@ -78,7 +79,8 @@
  *
  * 必要なもの: Node.js と Playwright（Chromium）。クラウド環境には導入済み。
  * 使い方    : node tools/check-campaign.js
- * 外部への通信はすべて止めている（計測タグ・地図・フォントも読み込まない）。
+ * 外部への通信はすべて止めている（計測タグ・地図など）。見出しなどの書体は、このリポジトリの中のもの（assets/fonts）を使う。
+ * クーポンの案内（1問目 → 合うクーポン）の、時刻ごとの表示と切り替えは、tools/check-guide.js が確かめる。
  */
 const http = require('http');
 const fs = require('fs');
@@ -165,6 +167,8 @@ const XMAS_DAY = CASES.find(c => c.mode === 'xmas' && !c.query && c.cd === '11:1
 const BAR = { bf: ['#bf'], xmas: ['#xmas'], after: [] };
 /* 時刻ごとの、ページのどこにも見えてはいけない名前（もう一方の残りの「〜終了まで」も、名前で分かる） */
 const OTHER_NAME = { bf: ['クリスマス', 'Merry Christmas'], xmas: ['ブラックフライデー', 'Black Friday'] };
+/* 土日祝の価格の書き方（初回価格ごと）。ホットペッパーの、土日祝も使えるクーポンの価格のとおり（まつ毛パーマ ¥4,900、セット ¥8,500） */
+const WEEKEND = { 4400: '＋500円', 7980: '¥8,500' };
 /* 期間後は、ページのどこにも見えてはいけない文字（終わった価格と、キャンペーンの言葉）。
    ¥9,900 はハリウッドブロウリフトの通常料金と同じ額なので入れない */
 const GONE = ['¥4,400', '¥4,900', '¥7,980', '¥8,500', '¥5,445', '¥3,861', '1,500円OFF', 'クリスマス', 'Merry Christmas', 'ブラックフライデー', 'Black Friday', '12/31', '12月31日', '12/15', '12月15日', '%OFF', '終了まで'];
@@ -763,7 +767,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
                 console.log('  初回価格（' + d.sec + '）: ' + o.name + '  ¥' + o.regular + ' → ¥' + o.sale + '  表示 ' + o.badge + '%OFF（計算 ' + ((o.regular - o.sale) * 100 / o.regular).toFixed(2) + '% → ' + pct + '%）');
                 if (o.badge !== pct) { ng(c.name + ': 割引率が違う: ' + o.name + ' 表示 ' + o.badge + '% / 計算 ' + pct + '%'); }
                 if (o.srOff !== pct + '%OFF') { ng(c.name + ': 読み上げ用の割引率が違う: ' + o.name + '「' + o.srOff + '」'); }
-                if (!o.note.includes('※土日祝は＋500円')) { ng(c.name + ': 「※土日祝は＋500円」がない: ' + o.name); }
+                if (!o.note.includes('※土日祝は' + WEEKEND[o.sale])) { ng(c.name + ': 「※土日祝は' + WEEKEND[o.sale] + '」がない: ' + o.name); }
             });
             d.menu.forEach(m => {
                 const reg = Number(((m.desc.match(/通常 ¥([\d,]+)/) || [])[1] || '').replace(/,/g, ''));
@@ -771,7 +775,7 @@ const state = d => 'html=' + modeOf(d.cls) + '（' + d.cls.split(/\s+/).filter(c
                 const pct = reg ? Math.floor((reg - m.sale) * 100 / reg) : NaN;
                 console.log('  メニュー: ' + m.name + '  ¥' + reg + ' → ¥' + m.sale + '  表示 ' + off + '%OFF（計算 ' + pct + '%）');
                 if (off !== pct) { ng(c.name + ': メニューの割引率が違う: ' + m.name + ' 表示 ' + off + '% / 計算 ' + pct + '%'); }
-                if (!m.shown.includes('土日祝は＋500円')) { ng(c.name + ': メニューに「土日祝は＋500円」がない: ' + m.name); }
+                if (!m.shown.includes('土日祝は' + WEEKEND[m.sale])) { ng(c.name + ': メニューに「土日祝は' + WEEKEND[m.sale] + '」がない: ' + m.name); }
                 if (!d.offers.some(o => o.sale === m.sale && o.regular === reg)) { ng(c.name + ': メニューと上のキャンペーンの枠の価格が違う: ' + m.name); }
             });
             if (d.shop.length !== SHOP_ITEMS.length) { ng(c.name + ': 店販の数が ' + d.shop.length + '（' + SHOP_ITEMS.length + ' つのはず）'); }

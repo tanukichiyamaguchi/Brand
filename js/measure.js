@@ -9,6 +9,10 @@
  *   cta_click    … ホットペッパー・LINE のボタンが押された時（cta_type・lp_section＝押された場所・link_text・link_url）
  *   lp_nav       … 目次・フッターなどのページ内リンクが押された時（nav_to＝移動先・lp_section＝押された場所）
  *   index_open   … 目次シートが開かれた時（lp_section＝押された場所）
+ *   guide_answer … クーポンの案内（「気になるメニューは？」）で、メニューが選ばれた時（nav_to＝選んだメニュー・lp_section＝選ばれた場所。
+ *                  ページの中ほどの選択肢なら「08 目元が変われば世界が変わる」、そこから開いたシートの中で選び直した時は「クーポン案内シート」、
+ *                  ページの最後なら「18 ご予約（ページ最後）」）
+ *                  案内の中の予約ボタンは、ほかのボタンと同じく cta_click として数える（link_url の couponId で、どのクーポンかが分かる）
  *   faq_open     … よくあるご質問が開かれた時（faq_question）
  * lp_section・cta_type・nav_to・faq_question は GA4 のカスタム ディメンションに登録済み。
  * lp_section の値の頭の番号はページ上の順番（探索レポートで並べ替えやすくするため）。
@@ -20,6 +24,7 @@
  * Clarity には「カスタム タグ」を渡す（録画やヒートマップの絞り込み用）
  *   lp      … このページなら brand（メンズ眉毛ページは mens、トップページは top）
  *   cta     … 押した予約ボタンの種類（hotpepper / line）
+ *   guide   … クーポンの案内で選んだメニュー（lash＝まつ毛パーマ / set＝まつ毛パーマ＋眉毛WAX / brow＝眉毛WAX / any＝まだ迷っている）
  *   traffic … どこから来た訪問か
  *             google_ads … Google 広告のクリック（URL に gclid・gbraid・wbraid がある）
  *             meta_ads   … Meta 広告（Facebook・Instagram など）のクリック
@@ -31,6 +36,7 @@
  *   hotpepper_click … ホットペッパーのボタンが押された時（ボタンの文字ではなくリンク先で見分ける）
  *   line_click      … LINE のボタンが押された時（同上）
  *   menu_view       … 「13 メニュー・料金」を見た時（section_view と同じ数え方で一度だけ）
+ *   guide_answer    … クーポンの案内で、メニューが選ばれた時
  *
  * 離脱バナーのイベント（exit_banner_view・exit_banner_close）は js/exit.js が送る。バナーの中のボタンは、ここで cta_click として数える。
  *
@@ -69,6 +75,7 @@
     var PLACES = [
         ['#dock', '下部固定ボタン'],
         ['#indexSheet', '目次シート'],
+        ['#guideSheet', 'クーポン案内シート'],
         ['.side--l', 'PC左パネル'],
         ['.side--r', 'PC目次'],
         ['#exitBanner', '離脱バナー'],   /* js/exit.js が出す。表示・閉じたイベントは exit.js が送る */
@@ -218,6 +225,14 @@
         });
     }
 
+    /* クーポンの案内で、メニューが選ばれた（option … 選択肢の箱。選んだメニューの名前は、箱の中の太い字） */
+    function guideAnswer(option, value) {
+        var label = option.querySelector('b');
+        send('guide_answer', { nav_to: clip(label && label.textContent), lp_section: placeOf(option) });
+        tag('guide', value);
+        clarityEvent('guide_answer');
+    }
+
     /* ---------- 押されたもの ---------- */
     function initClicks() {
         doc.addEventListener('click', function (event) {
@@ -236,6 +251,11 @@
                     });
                     tag('cta', type);
                     clarityEvent(type + '_click');
+                    return;
+                }
+                /* ページの中ほどの「気になるメニューは？」の選択肢（行き先は #guide だが、案内のシートが開いて、ページの中を移動しないので lp_nav では数えない） */
+                if (link.hasAttribute('data-guide-open')) {
+                    guideAnswer(link, link.getAttribute('data-guide-open'));
                     return;
                 }
                 var href = link.getAttribute('href') || '';
@@ -263,6 +283,13 @@
                 }).map(function (span) { return span.textContent; }).join(' ');
                 send('faq_open', { faq_question: clip(text) });
             }
+        });
+
+        /* クーポンの案内で選ばれたメニュー（ラジオボタン。選び直した時も、そのたびに送る） */
+        doc.addEventListener('change', function (event) {
+            var radio = event.target;
+            var option = radio && radio.closest && radio.closest('.guide__opt');
+            if (option) { guideAnswer(option, radio.value); }
         });
     }
 

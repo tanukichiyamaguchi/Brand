@@ -2,7 +2,9 @@
 /**
  * LPの崩れ検査。11種類の画面幅でページを最後までスクロールし、次を数える。
  *   - 横スクロールの発生／LPカラムからはみ出した要素
- *   - 現れる演出（.rv / [data-io]）が発火しないまま残った要素、見えないまま残った文字
+ *   - 図の線（[data-io]。見えた時に伸びる）が伸びないまま残った図、見えないまま残った文字
+ *     （文字や写真が後から現れる演出は入れない。2026年12月23日のオーナーの指示。クーポンの案内の、まだ選んでいないクーポンは、
+ *       見えていなくて正しいので数えない。案内は tools/check-guide.js で確かめる）
  *   - 1行のはずのラベルの折り返し、重なってはいけない部品同士の重なり、見出しの一文（.fv__lead）が枠からはみ出していないか
  *   - 開きかっこの直後で改行できる所（文節で改行する文章 .is-typeset の中。iPhone の Safari は、そこで改行することがある。
  *     js/typeset.js が、開きかっこと次の1文字を .u-nobr でくるむ。Chromium は改行しないので、見た目ではなく作りで確かめる）
@@ -16,8 +18,8 @@
  *             LP_QUERY='?preview=xmas' node tools/check-layout.js  … ブラックフライデーの間（12/15 まで）に、クリスマスキャンペーンの表示で検査
  *             （ブラウザの時計は止めないので、パラメータがない時は、検査した日の表示になる。12/15 まではブラックフライデー、
  *               12/16〜31 はクリスマス、1/1 からは期間後）
- * 外への通信は、文字の見え方を本番と同じにするための Google Fonts だけ通し、ほかはすべて止めている
- * （計測タグ・地図・予約サイトなど。Google タグ・Microsoft Clarity・Meta ピクセルに、検査で開いたページのデータを送らないため）。
+ * 外への通信は、すべて止めている（計測タグ・地図・予約サイトなど。Google タグ・Microsoft Clarity・Meta ピクセルに、
+ * 検査で開いたページのデータを送らないため）。見出しなどの書体は、このリポジトリの中のもの（assets/fonts）を使うので、見え方は本番と同じ。
  */
 const http = require('http');
 const fs = require('fs');
@@ -30,8 +32,6 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const only = process.argv[2] ? process.argv[2].split(',').map(Number) : null;
 /* ページの URL に付けるパラメータ（例: ?preview=after で、キャンペーンの期間後の表示。?preview=xmas で、ブラックフライデーの間にクリスマスの表示） */
 const QUERY = process.env.LP_QUERY || '';
-/* 外への通信のうち、検査中も通すもの（Google Fonts のフォント） */
-const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 function serve() {
     const server = http.createServer((req, res) => {
@@ -51,9 +51,7 @@ function inspect() {
     const out = { overflowX: document.documentElement.scrollWidth - window.innerWidth, wide: [], hidden: [], notIn: [], layout: [], images: [] };
     const lp = document.querySelector('.lp').getBoundingClientRect();
     const SCROLLERS = '.tags, .ticker, .feed, .gcar__track, .vcar__track, .isheet, .dock, .side';
-    /* .fv__kb / .fv__img はズーム演出で枠より大きくなるが .fv__zoom（overflow:hidden）で切り取られる。
-       測る瞬間の拡大率で結果が変わるため、はみ出しの判定からは外す（横スクロールの有無は別に見ている） */
-    const DECOR = '.ring, .glint, .sr, .skip, .must__glow, .lash, .fv__kb, .fv__img, svg, svg *';
+    const DECOR = '.ring, .sr, .skip, .must__glow, .lash, svg, svg *';
     const name = el => el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '');
 
     document.querySelectorAll('.lp *').forEach(el => {
@@ -66,7 +64,9 @@ function inspect() {
     /* 期間限定の表示の切り替え（css/xmas.css・css/bf.css）で隠している部分は、見えていなくて正しいので数えない */
     const CAMPAIGN = '.bf-on, .xmas-on, .xmas-until, .xmas-after';
     const campaignHidden = el => el.getClientRects().length === 0 && !!el.closest(CAMPAIGN);
-    document.querySelectorAll('.rv, [data-io]').forEach(el => { if (!el.classList.contains('is-in') && !campaignHidden(el)) { out.notIn.push(name(el)); } });
+    /* クーポンの案内の、まだ選んでいないクーポン */
+    const notPicked = el => { const t = el.closest('.tkt'); return !!t && t.closest('.guide').getAttribute('data-pick') !== t.getAttribute('data-for'); };
+    document.querySelectorAll('[data-io]').forEach(el => { if (!el.classList.contains('is-in') && !campaignHidden(el)) { out.notIn.push(name(el)); } });
 
     const walker = document.createTreeWalker(document.querySelector('.lp'), NodeFilter.SHOW_TEXT);
     const seen = new Set();
@@ -74,7 +74,7 @@ function inspect() {
         const t = walker.currentNode;
         if (!t.textContent.trim()) { continue; }
         const el = t.parentElement;
-        if (!el || el.closest('.sr, .skip, [hidden], script, style, .isheet') || el.matches('[data-type-done]') || campaignHidden(el)) { continue; }
+        if (!el || el.closest('.sr, .skip, [hidden], script, style, .isheet') || campaignHidden(el) || notPicked(el)) { continue; }
         if (el.closest('.band') && window.innerWidth < 360) { continue; }   /* 狭い画面では意図的に隠している */
         /* スマホでは、ファーストビューを最初の画面に収めるため、流れるタグの帯を意図的に隠している（css/lp.css。tools/check-fv.js で確かめる） */
         if (el.closest('.tags') && window.innerWidth <= 480) { continue; }
@@ -176,13 +176,12 @@ function inspect() {
     const server = await serve();
     const base = 'http://127.0.0.1:' + server.address().port + '/';
     const url = base + 'index.html' + QUERY;
-    const args = process.env.HTTPS_PROXY ? ['--proxy-server=' + process.env.HTTPS_PROXY, '--proxy-bypass-list=127.0.0.1;localhost', '--ignore-certificate-errors'] : [];
-    const browser = await chromium.launch({ args });
+    const browser = await chromium.launch();
     let total = 0;
     for (const [W, H] of VIEWPORTS) {
         if (only && !only.includes(W)) { continue; }
         const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, isMobile: W < 800, hasTouch: W < 800 });
-        await ctx.route(u => !u.href.startsWith(base) && !FONTS.test(u.href), r => r.abort());
+        await ctx.route(u => !u.href.startsWith(base), r => r.abort());
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
