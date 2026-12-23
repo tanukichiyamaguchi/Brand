@@ -191,7 +191,7 @@
 
     <!-- CSS。?v= は版の印。ファーストビューなど、index.html と css/lp.css の両方を直して公開する時は、この値も変える
          （ブラウザに古い css/lp.css が残ったまま、新しい index.html が読まれると、並べ方が合わずに崩れるため。下の js/lp.js・js/measure.js・js/exit.js も同じ） -->
-    <link rel="stylesheet" href="css/lp.css?v=20261223a">
+    <link rel="stylesheet" href="css/lp.css?v=20261223b">
     <!-- 離脱バナー（js/exit.js） -->
     <link rel="stylesheet" href="css/exit.css">
     <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く）。
@@ -1305,9 +1305,10 @@
                案内を書くのは、ここの1か所だけ。ページの中ほど（「目元が変われば、世界が変わる。」の下）の選択肢（data-guide-open）を押した時は、
                js/lp.js の initGuide が、これを写して下から出るシート（#guideSheet）に入れる。
                ・価格とリンク先（couponId）は、ホットペッパーに公開されているクーポンのとおり（2026年12月23日に確かめた）。クーポンを作り直した時は、ここも直す（CAMPAIGN.md）
+               ・通常価格は、「メニュー・料金」の金額と同じ（セットと眉毛WAX は、ホットペッパーのクーポンの説明文にちがう金額があるが、通常メニューの金額が正しい。2026年12月23日にオーナーに確かめた）
                ・土日祝とそれ以外で、クーポンが分かれている。「平日」とは書かない（オーナーの決定）
                ・価格は 12/31 まで（xmas-until）。1/1 からと、JavaScript が動かない時は、価格のない案内（xmas-after）に替わる
-               ・眉毛WAX の初回価格は、LP のほかの所に出していないので、ここにも書かない -->
+               ・眉毛WAX のクーポンは、来店の日で分かれていないので、ボタンは1つ。クーポンに期限が書いていないので、「〜までの価格」とは書かない -->
           <div class="guide" id="guide">
             <fieldset class="guide__q">
               <legend><h3 class="guide__ttl">気になるメニューは？</h3></legend>
@@ -1368,9 +1369,15 @@
               <div class="tkt" data-for="brow">
                 <div class="tkt__top">
                   <h4 class="tkt__name">眉毛WAX<small>間引き込</small></h4>
-                  <p class="tkt__was"><b>初回限定</b></p>
+                  <p class="tkt__was"><b>初回限定</b><span class="xmas-until">通常 <s>¥7,800</s></span></p>
                 </div>
-                <div class="tkt__use">
+                <div class="tkt__use xmas-until">
+                    <div class="tkt__days">
+                      <a class="tkt__day" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012316921&amp;add=0" target="_blank" rel="noopener"><span>初回価格（税込）</span><b>¥4,980</b><i>予約へ進む<svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></a>
+                    </div>
+                    <p class="tkt__note">※眉毛は2週間以上放置した<span class="u-nobr">状態でお越しください。</span></p>
+                </div>
+                <div class="tkt__use xmas-after">
                     <p class="tkt__txt js-phrase">内容と料金は、ホットペッパービューティーの予約ページでご確認ください。</p>
                     <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012316921&amp;add=0" target="_blank" rel="noopener"><span class="btn__txt">クーポンを見て予約する</span><span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></a>
                     <p class="tkt__note">※眉毛は2週間以上放置した<span class="u-nobr">状態でお越しください。</span></p>
