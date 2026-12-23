@@ -1,7 +1,8 @@
 /**
  * KATE stage LASH — LP の動き
- * 方針: 枠は動かさず「枠の中」だけを動かす。発火は一度きり。
- *       <head> で html に付けた .js は、ここが起動できなかった場合に5秒で外れる（全文表示に戻る）。
+ * 方針: 文字・写真・ボタンは、開いた瞬間からすべて見えている。後から現れる演出は入れない（2026年12月23日のオーナーの指示）。
+ *       ここで動かすのは、押した・動かした時の反応（クーポンの案内・目次・質問・写真の横送り・ビフォーアフター）と、図の線が伸びる短い動きだけ。
+ *       <head> で html に付けた .js は、ここが起動できなかった場合に5秒で外れる（図の線は伸びた形に、クーポンの案内はすべて見える形に戻る）。
  */
 (function () {
     'use strict';
@@ -38,39 +39,6 @@
         });
     }
 
-    /* ---------- 見出しを1文字ずつに分ける（読み上げ用の原文は別に残す） ---------- */
-    function initSplit() {
-        $$('[data-split]').forEach(function (el) {
-            var plain = el.textContent.replace(/\s+/g, '');
-            var holder = doc.createElement('span');
-            holder.setAttribute('aria-hidden', 'true');
-            while (el.firstChild) { holder.appendChild(el.firstChild); }
-            var index = 0;
-            (function walk(node) {
-                Array.prototype.slice.call(node.childNodes).forEach(function (child) {
-                    if (child.nodeType === 3) {
-                        var frag = doc.createDocumentFragment();
-                        Array.from(child.textContent.replace(/\s+/g, '')).forEach(function (ch) {
-                            var s = doc.createElement('span');
-                            s.className = 'ch';
-                            s.textContent = ch;
-                            s.style.setProperty('--i', index++);
-                            frag.appendChild(s);
-                        });
-                        node.replaceChild(frag, child);
-                    } else if (child.nodeType === 1) {
-                        walk(child);
-                    }
-                });
-            })(holder);
-            var sr = doc.createElement('span');
-            sr.className = 'sr';
-            sr.textContent = plain;
-            el.appendChild(sr);
-            el.appendChild(holder);
-        });
-    }
-
     /* ---------- 採用率のコマ: 100個の点を並べ、4つだけ印を付ける ---------- */
     function initDots() {
         $$('[data-dots]').forEach(function (grid) {
@@ -79,149 +47,27 @@
             var frag = doc.createDocumentFragment();
             for (var n = 0; n < total; n++) {
                 var dot = doc.createElement('i');
-                var order = picks.indexOf(n);
-                if (order !== -1) {
-                    dot.className = 'is-pick';
-                    dot.style.setProperty('--k', order);
-                }
+                if (picks.indexOf(n) !== -1) { dot.className = 'is-pick'; }
                 frag.appendChild(dot);
             }
             grid.appendChild(frag);
         });
     }
 
-    /* ---------- 数字のカウントアップ ---------- */
-    function countUp(el) {
-        if (reduce || el.getAttribute('data-counted')) { return; }
-        el.setAttribute('data-counted', '1');
-        var target = parseFloat(el.getAttribute('data-count'));
-        var duration = 1500;
-        var start = null;
-        function frame(now) {
-            if (start === null) { start = now; }
-            var k = clamp((now - start) / duration, 0, 1);
-            var eased = 1 - Math.pow(1 - k, 3);
-            el.textContent = String(Math.round(target * eased));
-            if (k < 1) { requestAnimationFrame(frame); } else { el.textContent = String(target); }
-        }
-        el.textContent = '0';
-        requestAnimationFrame(frame);
-    }
-
-    /* ---------- スクロールで現れる ----------
-       .rv は上端が少し入った時、data-io="0.5" などは指定した割合まで見えた時に一度だけ発火する */
-    function initReveal() {
-        var targets = $$('.rv, [data-io]');
-        $$('[data-io]').forEach(function (list) {
-            Array.prototype.slice.call(list.children).forEach(function (child, i) {
-                child.style.setProperty('--i', i);
+    /* ---------- 図の線: 見えた時に一度だけ伸ばす（.koma・.ratio。伸びる前の形は css/lp.css の .js …:not(.is-in)） ----------
+       数字と文字は最初から見えている。図の3割が画面に入ったら .is-in を付ける */
+    function initDraw() {
+        var figures = $$('[data-io]');
+        function draw(el) { el.classList.add('is-in'); }
+        if (!('IntersectionObserver' in window)) { figures.forEach(draw); return; }
+        var seen = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) { return; }
+                draw(entry.target);
+                seen.unobserve(entry.target);
             });
-        });
-
-        function show(el) {
-            el.classList.add('is-in');
-            $$('[data-count]', el).forEach(countUp);
-            if (el.classList.contains('must__seq')) {
-                var must = el.closest('.must');
-                if (must) { must.classList.add('is-lit'); }
-            }
-        }
-
-        if (!('IntersectionObserver' in window)) {
-            targets.forEach(show);
-            return;
-        }
-
-        var observers = {};
-        function observerFor(threshold) {
-            var key = String(threshold);
-            if (!observers[key]) {
-                observers[key] = new IntersectionObserver(function (entries, io) {
-                    entries.forEach(function (entry) {
-                        if (!entry.isIntersecting) { return; }
-                        show(entry.target);
-                        io.unobserve(entry.target);
-                    });
-                }, { rootMargin: threshold > 0.2 ? '0px' : '0px 0px -8% 0px', threshold: threshold });
-            }
-            return observers[key];
-        }
-
-        targets.forEach(function (el) {
-            var wanted = parseFloat(el.getAttribute('data-io'));
-            var threshold = isNaN(wanted) ? 0.12 : wanted;
-            /* 背の高い要素は、指定の割合が画面に収まらないことがあるので上限を設ける */
-            var h = el.getBoundingClientRect().height || 1;
-            var reachable = (window.innerHeight * 0.8) / h;
-            observerFor(Math.round(Math.min(threshold, reachable) * 100) / 100).observe(el);
-        });
-    }
-
-    /* ---------- ファーストビューのデザインノート: 打ち終えた瞬間に「目元」へ光を走らせる ---------- */
-    function initTyping() {
-        var line = $('[data-type]');
-        var fv = $('.fv');
-        if (!line || !fv || reduce) { return; }
-        var done = $('[data-type-done]', line.parentNode);
-        var full = line.getAttribute('data-type');
-        var chars = Array.from(full);
-        var visible = true;
-        var timer = null;
-
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver(function (entries) {
-                visible = entries[0].isIntersecting;
-                if (visible && timer === null) { cycle(); }
-            }).observe(fv);
-        }
-
-        function later(fn, ms) { timer = setTimeout(fn, ms); }
-
-        function cycle() {
-            if (!visible) { timer = null; return; }
-            var i = 0;
-            line.textContent = '';
-            if (done) { done.style.visibility = 'hidden'; }
-            (function tick() {
-                line.textContent = chars.slice(0, ++i).join('');
-                if (i < chars.length) { later(tick, 90); return; }
-                later(function () {
-                    if (done) { done.style.visibility = 'visible'; }
-                    fv.classList.add('is-done');
-                    later(function () {
-                        fv.classList.remove('is-done');
-                        later(cycle, 4200);
-                    }, 1600);
-                }, 520);
-            })();
-        }
-
-        line.textContent = '';
-        if (done) { done.style.visibility = 'hidden'; }
-        later(cycle, 2500);
-
-        /* 写真に触れると、その場でもう一度「目元」が光る */
-        var stage = $('.fv__stage', fv);
-        if (stage) {
-            stage.addEventListener('click', function () {
-                fv.classList.remove('is-done');
-                void fv.offsetWidth;
-                fv.classList.add('is-done');
-                setTimeout(function () { fv.classList.remove('is-done'); }, 1600);
-            });
-        }
-    }
-
-    /* ---------- 山場の瞳: 触れるとリングが応える ---------- */
-    function initTapPulse() {
-        var stage = $('.must__stage');
-        if (!stage || reduce) { return; }
-        stage.addEventListener('click', function () {
-            stage.classList.remove('is-tap');
-            void stage.offsetWidth;
-            stage.classList.add('is-tap');
-            setTimeout(function () { stage.classList.remove('is-tap'); }, 1300);
-        });
+        }, { threshold: 0.3 });
+        figures.forEach(function (el) { seen.observe(el); });
     }
 
     /* ---------- カルーセル（横スクロール＋スナップ。中央のカードを現在地とする） ---------- */
@@ -315,7 +161,7 @@
         });
     }
 
-    /* ---------- スクロール連動: 金のレール／5つの丸／追従CTA／パソコンの左パネルの予約ボタン／目次の現在地 ---------- */
+    /* ---------- スクロール連動: 金のレール／5つの丸／追従CTA／目次の現在地 ---------- */
     function initScrollLinked() {
         var railSteps = $('.rail__steps');
         var railLine = $('.rail__line');
@@ -325,16 +171,11 @@
         var fv = $('.fv');
         var closing = $('#reserve');
         var dock = $('#dock');
-        var sidePanel = $('.side--l');
         var links = $$('#index a');
         var sections = links.map(function (a) { return $(a.getAttribute('href')); });
 
         function update() {
             var vh = window.innerHeight;
-
-            /* パソコンの左パネルの予約ボタンは、ファーストビューを過ぎてから出す（ファーストビューには予約ボタンを置かない。
-               css/lp.css の .side--l .btns）。先頭に置くのは、この下の処理が止まっても、ボタンが隠れたままにならないようにするため */
-            if (sidePanel) { sidePanel.classList.toggle('is-past', !fv || fv.getBoundingClientRect().bottom < 0); }
 
             if (railSteps && railLine) {
                 var r = railSteps.getBoundingClientRect();
@@ -394,17 +235,69 @@
         });
     }
 
-    /* ---------- 目次シート（スマホ・タブレット） ---------- */
-    function initIndexSheet() {
-        var sheet = $('#indexSheet');
-        var source = $('#index');
-        if (!sheet || !source) { return; }
-        var list = $('.index--sheet', sheet);
-        var openers = $$('[data-index-open]');
-        var closeButton = $('[data-index-close]', sheet);
+    /* ---------- 下から出るシート（目次とクーポンの案内で共通） ----------
+       開くとフォーカスをシートへ移し、Tab はシートの中だけを回る。×・背景・Esc で閉じ、フォーカスを開いたボタンへ戻す */
+    function makeSheet(sheet, openers) {
+        var panel = $('.isheet__panel', sheet);
         var lastOpener = null;
         var hideTimer = null;
 
+        function setExpanded(value) {
+            openers.forEach(function (o) { o.setAttribute('aria-expanded', value ? 'true' : 'false'); });
+        }
+        /* 開いている間は、うしろのページを動かさない。スクロールバーが場所を取る画面（パソコン）では、
+           バーが消えた分だけページが横へずれないよう、同じ幅を右に空ける */
+        function lock(on) {
+            var bar = on ? window.innerWidth - root.clientWidth : 0;
+            doc.body.style.overflow = on ? 'hidden' : '';
+            doc.body.style.paddingRight = bar > 0 ? bar + 'px' : '';
+        }
+        function open(opener) {
+            clearTimeout(hideTimer);
+            lastOpener = opener;
+            sheet.hidden = false;
+            void sheet.offsetWidth;   /* 下からせり上がる動きのため、表示してから印を付ける */
+            sheet.classList.add('is-open');
+            lock(true);
+            setExpanded(true);
+            panel.scrollTop = 0;
+            panel.focus({ preventScroll: true });
+        }
+        function close() {
+            if (!sheet.classList.contains('is-open')) { return; }
+            sheet.classList.remove('is-open');
+            lock(false);
+            setExpanded(false);
+            hideTimer = setTimeout(function () { sheet.hidden = true; }, reduce ? 0 : 400);
+            if (lastOpener) { lastOpener.focus({ preventScroll: true }); }
+        }
+
+        sheet.addEventListener('click', function (event) {
+            if (event.target === sheet || event.target.closest('.isheet__close')) { close(); }
+        });
+        doc.addEventListener('keydown', function (event) {
+            if (!sheet.classList.contains('is-open')) { return; }
+            if (event.key === 'Escape') { close(); return; }
+            if (event.key !== 'Tab') { return; }
+            var stops = $$('a[href], button, input', panel).filter(function (el) {
+                return el.getClientRects().length && window.getComputedStyle(el).visibility !== 'hidden';
+            });
+            if (!stops.length) { return; }
+            var first = stops[0];
+            var last = stops[stops.length - 1];
+            var inside = panel.contains(doc.activeElement) && doc.activeElement !== panel;
+            if (event.shiftKey && (!inside || doc.activeElement === first)) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && (!inside || doc.activeElement === last)) { event.preventDefault(); first.focus(); }
+        });
+        return { open: open, close: close };
+    }
+
+    /* ---------- 目次シート（スマホ・タブレット）: パソコンの目次（#index）と同じ項目を並べる ---------- */
+    function initIndexSheet() {
+        var el = $('#indexSheet');
+        var source = $('#index');
+        if (!el || !source) { return; }
+        var list = $('.index--sheet', el);
         $$('a', source).forEach(function (a) {
             var li = doc.createElement('li');
             var link = doc.createElement('a');
@@ -414,37 +307,75 @@
             list.appendChild(li);
         });
 
-        function setExpanded(value) {
-            openers.forEach(function (o) { o.setAttribute('aria-expanded', value ? 'true' : 'false'); });
-        }
-        function open(opener) {
-            clearTimeout(hideTimer);
-            lastOpener = opener;
-            sheet.hidden = false;
-            void sheet.offsetWidth;
-            sheet.classList.add('is-open');
-            doc.body.style.overflow = 'hidden';
-            setExpanded(true);
-            if (closeButton) { closeButton.focus(); }
-        }
-        function close() {
-            if (sheet.hidden) { return; }
-            sheet.classList.remove('is-open');
-            doc.body.style.overflow = '';
-            setExpanded(false);
-            hideTimer = setTimeout(function () { sheet.hidden = true; }, reduce ? 0 : 500);
-            if (lastOpener) { lastOpener.focus(); }
+        var openers = $$('[data-index-open]');
+        var sheet = makeSheet(el, openers);
+        openers.forEach(function (opener) {
+            opener.addEventListener('click', function () { sheet.open(opener); });
+        });
+        /* 項目（と予約ボタン）を押したら閉じる */
+        el.addEventListener('click', function (event) { if (event.target.closest('a')) { sheet.close(); } });
+    }
+
+    /* ---------- クーポンの案内: 1問目「気になるメニューは？」→ 合うクーポン → ホットペッパー ----------
+       元の案内は、ページの最後の「ご予約」の中（#guide）に1つだけ書いてある。
+       data-guide-open の付いたボタンを押すと、その写しを下から出るシート（#guideSheet）に入れて開く
+       （data-guide-open="lash" のように書くと、そのメニューを選んだ状態で開く）。
+       選んだメニューは .guide の data-pick に入れ、合うクーポンだけを見せる（css/lp.css の .guide） */
+    function initGuide() {
+        var source = $('#guide');
+        var el = $('#guideSheet');
+        if (!source) { return; }
+
+        function wire(guide) {
+            var radios = $$('.guide__opts input', guide);
+            var status = $('[role="status"]', guide);
+
+            function show(value) {
+                if (value) { guide.setAttribute('data-pick', value); } else { guide.removeAttribute('data-pick'); }
+            }
+            radios.forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    show(radio.value);
+                    if (status) { status.textContent = radio.getAttribute('data-say'); }
+                    $('.guide__res', guide).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+                });
+            });
+            return function pick(value) {
+                radios.forEach(function (radio) { radio.checked = radio.value === value; });
+                show(value);
+                if (status) { status.textContent = ''; }
+            };
         }
 
+        /* ブラウザが前に選んだ状態を残していることがある（再読み込み・戻る）。選んだ印とクーポンが食い違わないよう、選ぶ前に戻す */
+        wire(source)('');
+
+        if (!el) { return; }
+        var openers = $$('[data-guide-open]');
+        var sheet = makeSheet(el, openers);
+        var pick = null;
+
+        function build() {
+            var copy = source.cloneNode(true);
+            copy.id = 'guideInSheet';
+            copy.removeAttribute('data-pick');
+            $$('input', copy).forEach(function (input) { input.name = 'guideInSheet'; });
+            var title = $('.guide__ttl', copy);
+            title.id = 'guideSheetTtl';
+            $('.isheet__panel', el).appendChild(copy);
+            pick = wire(copy);
+        }
         openers.forEach(function (opener) {
-            opener.addEventListener('click', function () { open(opener); });
-        });
-        if (closeButton) { closeButton.addEventListener('click', close); }
-        sheet.addEventListener('click', function (event) {
-            if (event.target === sheet || event.target.closest('a')) { close(); }
-        });
-        doc.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape') { close(); }
+            opener.setAttribute('aria-haspopup', 'dialog');
+            opener.setAttribute('aria-expanded', 'false');
+            opener.addEventListener('click', function (event) {
+                /* 新しいタブで開く操作は、そのまま（ページの最後の案内へ移る） */
+                if (event.metaKey || event.ctrlKey || event.shiftKey) { return; }
+                event.preventDefault();
+                if (!pick) { build(); }
+                pick(opener.getAttribute('data-guide-open'));
+                sheet.open(opener);
+            });
         });
     }
 
@@ -539,18 +470,16 @@
 
     function init() {
         safely('marquees', initMarquees);
-        safely('split', initSplit);
         safely('dots', initDots);
         try {
-            initReveal();
+            initDraw();
+            initGuide();
             clearTimeout(window.__lpGuard);
         } catch (err) {
-            /* 現れる演出が組めなかった時は、隠さずに全文を見せる */
+            /* 図とクーポンの案内が組めなかった時は、隠さずにすべて見せる */
             root.classList.remove('js');
-            if (window.console) { console.error('[lp] reveal', err); }
+            if (window.console) { console.error('[lp] draw / guide', err); }
         }
-        safely('typing', initTyping);
-        safely('tap', initTapPulse);
         safely('gallery', function () { initCarousel($('[data-carousel="gallery"]'), { auto: 3600, pick: true }); });
         safely('voice', function () { initCarousel($('[data-carousel="voice"]'), { auto: 0, nudge: true }); });
         safely('before-after', initBeforeAfter);

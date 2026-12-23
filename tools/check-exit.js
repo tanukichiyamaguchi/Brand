@@ -7,7 +7,8 @@
  *     - 指を使わない移動（ページ内リンク・プログラムでのスクロール）では出ない。ページ内リンクを押した直後も出ない
  *     - 15 秒たった後、指で上へ素早く戻すと出る（GA4 に exit_banner_view・exit_trigger=scroll_up、Clarity にイベントとタグ）
  *     - × で閉じる（exit_banner_close・close_method=button）。同じ訪問では二度と出ない（再読み込みしても出ない）
- *     - 予約（ホットペッパー）のボタンを先に押した人には出ない
+ *     - 予約（ホットペッパー）のボタンを先に押した人には出ない（ヘッダーの「予約する」と、クーポンの案内の中の予約ボタンで確かめる）
+ *     - クーポンの案内を開いている間は出ない。案内を開いただけ・メニューを選んだだけの人には、閉じた後に出る
  *     - sessionStorage が使えないブラウザでも、エラーにならずに出る
  *     - 出た時に、カードが画面の幅に収まり、高さが画面の 50% 以下（本文を覆いすぎない）、閉じるボタンが 44px 以上、ボタンとリンクの文字がはみ出さない
  *     - 出た時にフォーカスがバナーへ移り、ページが動かない。× で閉じた後、フォーカスがバナーの中に残らず、ページが動かない
@@ -17,6 +18,7 @@
  *     - 出た時にフォーカスがバナーへ移る
  *     - バナーの中の LINE のボタンを押すと、バナーが閉じ、cta_click（lp_section=離脱バナー）・Google 広告のコンバージョン・
  *       Meta の Lead が送られる。閉じた後、フォーカスがバナーの中に残らない
+ *     - クーポンの案内を開いている間は、マウスが上端から出ても出ない。案内を閉じた後は出る
  *     - Esc で閉じる（close_method=escape）
  *     - キーボードでファーストビューのリンク（続きへ送る一文）にいた人が、下まで読んだ所で出た時：フォーカスがバナーへ移り（バナー全体に枠線は出ない）、
  *       Esc で閉じると元のリンクへ戻る。どちらもページは動かない（元のリンクは画面の外のまま）
@@ -94,6 +96,18 @@ async function fling(page, { touch = true } = {}) {
 }
 /* マウスがページの上端から外へ出る */
 const mouseExit = page => page.evaluate(() => document.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, clientX: 600, clientY: -4, relatedTarget: null })));
+
+/* クーポンの案内を、ファーストビューのボタンから開いて、1つ選ぶ／閉じる（時計を止めているので、動きが終わるまで進める） */
+async function openGuide(page, value) {
+    await page.click('.fv__cta');
+    await page.clock.fastForward(600);
+    await wait(500);
+    await page.click('#guideInSheet .guide__opt:has(input[value="' + value + '"])');
+}
+async function closeGuide(page) {
+    await page.click('#guideSheet .isheet__close');
+    await page.clock.fastForward(600);
+}
 
 /* 出ている時の見た目 */
 const layout = page => page.evaluate(() => {
@@ -193,16 +207,45 @@ const layout = page => page.evaluate(() => {
         await ctx.close();
     }
 
-    /* スマホ：予約ボタンを先に押した人には出さない（ファーストビューには予約ボタンを置かないので、ページの最後の「ご予約」のボタンで確かめる） */
+    /* スマホ：予約ボタンを先に押した人には出さない。ヘッダーの「予約する」と、ファーストビューのボタンから開くクーポンの案内の中の予約ボタンで確かめる */
+    for (const from of ['ヘッダーの「予約する」', 'クーポンの案内の中の予約ボタン']) {
+        const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_BF });
+        await page.clock.fastForward(16000);
+        if (from === 'ヘッダーの「予約する」') {
+            await page.click('.hd__cta');
+        } else {
+            await openGuide(page, 'lash');
+            await page.locator('#guideInSheet .tkt[data-for="lash"] a:visible').first().click();
+            await closeGuide(page);
+        }
+        await page.clock.fastForward(2000);
+        await fling(page);
+        const s = await state(page);
+        console.log('スマホ: ' + from + 'を押した後: 出た=' + !s.hidden + '  記録=' + s.stored);
+        if (!s.hidden) { ng(from + 'を押した人に出た'); }
+        if (s.stored !== 'cta') { ng(from + 'を押したことが記録されていない: ' + s.stored); }
+        allErrors.push(...errors);
+        await ctx.close();
+    }
+
+    /* スマホ：クーポンの案内を開いている間は出さない。開いて選んだだけの人には、閉じた後に出す */
     {
         const { ctx, page, errors } = await open(browser, base, { width: 390, height: 844, mobile: true, time: IN_BF });
         await page.clock.fastForward(16000);
-        await page.evaluate(() => document.querySelector('#reserve a.btn--book').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+        await openGuide(page, 'any');
+        await page.clock.fastForward(2000);
         await fling(page);
-        const s = await state(page);
-        console.log('スマホ: 予約ボタンを押した後: 出た=' + !s.hidden + '  記録=' + s.stored);
-        if (!s.hidden) { ng('予約ボタンを押した人に出た'); }
-        if (s.stored !== 'cta') { ng('予約ボタンを押したことが記録されていない: ' + s.stored); }
+        const during = await state(page);
+        const y = await page.evaluate(() => Math.round(window.scrollY));
+        await closeGuide(page);
+        await page.clock.fastForward(2000);
+        await fling(page);
+        const after = await state(page);
+        console.log('スマホ: クーポンの案内を開いている間: 出た=' + !during.hidden + '  閉じた後: 出た=' + !after.hidden);
+        if (y !== 900) { ng('検査の準備で、案内を開いたままページを動かせなかった（' + y + 'px）'); }
+        if (!during.hidden) { ng('クーポンの案内を開いている間に出た'); }
+        if (during.stored !== null) { ng('案内を開いて選んだだけなのに、予約ボタンを押したか、バナーを出したことになっている: ' + during.stored); }
+        if (after.hidden) { ng('クーポンの案内を閉じた後に、指で上へ素早く戻しても出ない'); }
         allErrors.push(...errors);
         await ctx.close();
     }
@@ -218,6 +261,23 @@ const layout = page => page.evaluate(() => {
         await fling(page);
         if ((await events(page, 'exit_banner_view')).length !== 1) { ng('sessionStorage が使えない時に、同じページで二度出た'); }
         allErrors.push(...errors.map(e => 'storage 不可: ' + e));
+        await ctx.close();
+    }
+
+    /* パソコン：クーポンの案内を開いている間は、マウスが上端から出ても出さない。閉じた後は出す */
+    {
+        const { ctx, page, errors } = await open(browser, base, { width: 1366, height: 800, mobile: false, time: IN_XMAS });
+        await page.clock.fastForward(6000);
+        await openGuide(page, 'brow');
+        await mouseExit(page);
+        const during = await state(page);
+        await closeGuide(page);
+        await mouseExit(page);
+        const after = await state(page);
+        console.log('パソコン: クーポンの案内を開いている間: 出た=' + !during.hidden + '  閉じた後: 出た=' + !after.hidden);
+        if (!during.hidden) { ng('パソコン: クーポンの案内を開いている間に出た'); }
+        if (after.hidden) { ng('パソコン: クーポンの案内を閉じた後に、マウスが上端から出ても出ない'); }
+        allErrors.push(...errors.map(e => 'パソコン（案内）: ' + e));
         await ctx.close();
     }
 

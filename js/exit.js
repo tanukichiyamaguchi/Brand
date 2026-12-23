@@ -7,7 +7,7 @@
  *   スマホ・タブレット（指で操作する端末）… ページを開いて 15 秒以上たった後、指で上へ素早く戻した時
  *                                     （画面の高さの 60% 以上を 0.6 秒以内に戻した時。離脱の「推定」なので、
  *                                       離脱しない人にも出ることがある）
- *   出さないとき … この訪問ですでに出した／ホットペッパー・LINE のボタンを押した／目次シートや写真の拡大を開いている／
+ *   出さないとき … この訪問ですでに出した／ホットペッパー・LINE のボタンを押した／目次・クーポンの案内・写真の拡大を開いている／
  *                  目次などのページ内リンクで移動している最中（指で戻したのではないため）
  *   フォーカス … 出した時はバナー（role="dialog"、tabindex="-1"）へ移し、読み上げソフトにバナーが出たことを伝える。
  *                閉じた時は、出す前の場所へ戻す。どちらもページは動かさない（preventScroll）
@@ -72,11 +72,12 @@
     function reduced() {
         return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
-    /* ほかの画面（目次シート・写真の拡大）を開いている間は出さない */
+    /* ほかの画面（目次シート・クーポンの案内シート・写真の拡大）を開いている間は出さない */
     function busy() {
-        var sheet = doc.getElementById('indexSheet');
-        var zoom = doc.getElementById('zoom');
-        return !!((sheet && !sheet.hidden) || (zoom && !zoom.hidden));
+        return ['indexSheet', 'guideSheet', 'zoom'].some(function (id) {
+            var el = doc.getElementById(id);
+            return !!el && !el.hidden;
+        });
     }
 
     /* ページを動かさずにフォーカスを移す */

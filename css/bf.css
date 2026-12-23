@@ -24,20 +24,9 @@ html.is-bf .xmas-on { display: none !important; }
     background: var(--ink) var(--mb) center / 420px;
     box-shadow: inset 0 0 0 1px rgba(201, 164, 92, .9), 0 8px 18px rgba(25, 21, 18, .28);
 }
-/* 雪の代わりに、金の光がときどき横切る（動きを減らす設定では、css/xmas.css の .xbar::before の指定で止まり、帯の外に隠れたままになる） */
-.xbar.xbar--bf::before {
-    right: auto; left: -55%; width: 55%;
-    background: linear-gradient(100deg, transparent 0%, rgba(255, 246, 220, .12) 42%, rgba(255, 246, 220, .24) 50%, rgba(255, 246, 220, .12) 58%, transparent 100%);
-    opacity: 1;
-    animation: bf-sheen 7s ease-in-out 2s infinite;
-}
-@keyframes bf-sheen { 0% { transform: translateX(0); } 28%, 100% { transform: translateX(290%); } }
 /* 1行目の残り（ブラックフライデーが終わる 12/15 23:59 まで。12/9 のオーナーの決定）：言葉は白、数字は金 */
 .xbar--bf .xbar__cd { color: var(--on-d); }
 .xbar--bf .xbar__cd b { color: var(--gold-l); }
-
-/* ファーストビューの写真には雪を降らせない */
-html.is-xmas.is-bf .fv__stage::after { content: none; }
 
 /* ---------- ブラックフライデーの枠（黒大理石の台に、白大理石のカード） ---------- */
 .xmas--bf .xmas__card {
@@ -136,8 +125,3 @@ html.is-xmas.is-bf .exit__card {
 }
 html.is-xmas.is-bf .exit__card::before { content: "Black Friday"; }
 html.is-xmas.is-bf .exit__lead { color: var(--gold-t); }
-
-/* 動きを減らす設定では、金の光を止める */
-@media (prefers-reduced-motion: reduce) {
-    .xbar.xbar--bf::before { animation: none !important; }
-}

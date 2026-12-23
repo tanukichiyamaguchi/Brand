@@ -94,7 +94,8 @@
         })(window, document, "clarity", "script", "zfv01oyk04");
     </script>
 
-    <!-- 演出用の初期非表示は .js が付いた時だけ有効。lp.js が5秒以内に起動しなければ解除して全文を表示する -->
+    <!-- html に .js を付ける。.js が付いている間だけ、図の線は伸びる前の形に、クーポンの案内（#guide）は選んだメニューのクーポンだけの表示になる
+         （ほかの文字・写真・ボタンは、.js に関係なく最初から見えている）。lp.js が5秒以内に起動しなければ .js を外し、すべて表示する -->
     <script>
       (function (d) {
         d.documentElement.className += ' js';
@@ -188,24 +189,19 @@
     <!-- 予約導線への事前接続 -->
     <link rel="preconnect" href="https://beauty.hotpepper.jp">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..800;1,6..96,500..800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-
     <!-- CSS。?v= は版の印。ファーストビューなど、index.html と css/lp.css の両方を直して公開する時は、この値も変える
-         （ブラウザに古い css/lp.css が残ったまま、新しい index.html が読まれると、並べ方が合わずに崩れるため。下の js/lp.js も同じ） -->
-    <link rel="stylesheet" href="css/lp.css?v=20261217a">
+         （ブラウザに古い css/lp.css が残ったまま、新しい index.html が読まれると、並べ方が合わずに崩れるため。下の js/lp.js・js/measure.js・js/exit.js も同じ） -->
+    <link rel="stylesheet" href="css/lp.css?v=20261223a">
     <!-- 離脱バナー（js/exit.js） -->
     <link rel="stylesheet" href="css/exit.css">
     <!-- クリスマスキャンペーン（期間限定。終わったら CAMPAIGN.md の手順で取り除く）。
          ?v= は版の印。css/xmas.css を直して公開する時は、この値も変える（ブラウザに古い css/xmas.css が残ったまま、
          新しい index.html が読まれると、帯の残り（カウントダウン）や店販の写真に古い並べ方が当たるため。下の css/bf.css と同じ） -->
-    <link rel="stylesheet" href="css/xmas.css?v=20261222a">
+    <link rel="stylesheet" href="css/xmas.css?v=20261223a">
     <!-- ブラックフライデー（12/15 まで。初めての方限定のセットの箱は 12/28 まで。css/xmas.css の見た目を上書きするので、その後に読み込む。CAMPAIGN.md）。
          ?v= は版の印。css/bf.css を直して公開する時は、この値も変える（ブラウザに古い css/bf.css が残ったまま、
          新しい index.html が読まれると、ブラックフライデーの残りやセットの写真に古い見た目が当たって崩れるため。公開の直後に再読み込みした時など） -->
-    <link rel="stylesheet" href="css/bf.css?v=20261222a">
+    <link rel="stylesheet" href="css/bf.css?v=20261223a">
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
@@ -341,8 +337,7 @@
       </svg>
     </div>
     <p class="side__note">当日予約OK<br>蒲田駅西口から徒歩2分<br>8:30–21:00（最終受付 20:00）</p>
-    <!-- 予約ボタンは、ファーストビューが画面にある間は出さない（ファーストビューには予約ボタンを置かない）。
-         ファーストビューを過ぎたら、js/lp.js が .side--l に .is-past を付けて出す（スマホの追従ボタンと同じ。css/lp.css の .side--l .btns） -->
+    <!-- 予約ボタン。開いた瞬間から、ページの最後まで、ずっと見えている（すぐに予約したい人のため。2026年12月23日のオーナーの指示） -->
     <div class="btns">
       <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
         <span class="btn__txt"><small>初めての方限定クーポンあり</small>無料カウンセリングを予約する</span>
@@ -366,9 +361,10 @@
     <div class="tags" aria-hidden="true"><div class="tags__track" data-tags="#特許出願中の独自技術|#パリジェンヌラッシュリフト|#まつ毛パーマ|#眉毛WAX|#ハリウッドブロウリフト|#まつ育セラム|#骨格×黄金比|#国産薬剤|#蒲田駅徒歩2分|#当日予約OK"></div></div>
 
     <!-- ===== FV =====
-         型は「権威 → コンセプト → ベネフィット」（見出し → 権威の印3つ → 写真とデザインノート → ベネフィット3つ → 続きへ送る一文）。
-         価格と予約ボタンは置かない。ここは続きを読んでもらう所で、価格と予約は後半に出す（2026年12月のオーナーの指示。
-         並べ方は css/lp.css の「FV」、確かめ方は tools/check-fv.js） -->
+         型は「権威 → コンセプト → ベネフィット」（見出し → 権威の印3つ → 写真とデザインノート → ベネフィット3つ）。
+         その下に、クーポンへつながるボタンを1つ置く。すぐに予約したい人が、最初の画面から迷わず進めるようにするため（2026年12月23日のオーナーの指示）。
+         価格はファーストビューに書かない（12月17日のオーナーの指示）。ボタンを押した先のクーポンの案内と、ページの後半に出す。
+         並べ方は css/lp.css の「FV」、確かめ方は tools/check-fv.js -->
     <section class="fv">
       <!-- 一番上の帯。12/15 まではブラックフライデー（bf-on）、12/16 からはクリスマス（xmas-on）のどちらか一方だけが見える（CAMPAIGN.md）。
            帯には価格を書かない。押すと、ページの後半（「メニュー・料金」の前）のキャンペーンの枠へ移る -->
@@ -407,15 +403,14 @@
           </ul>
         </div>
         <div class="fv__stage">
-          <div class="fv__zoom"><div class="fv__kb">
+          <div class="fv__zoom"><div class="fv__pic">
             <img class="fv__img" src="images/hero-eyes.webp" alt="上向きのまつ毛と整った眉の目元" width="1200" height="800" fetchpriority="high">
             <span class="ring fv__ring" aria-hidden="true"></span>
           </div></div>
           <div class="note" aria-hidden="true">
             <div class="note__hd"><i></i><i></i><i></i><span>Design note</span></div>
             <div class="note__row"><span class="note__p">◆</span>骨格 × 黄金比</div>
-            <div class="note__row typing" data-type="あなたの目元を測定中…">あなたの目元を測定中…</div>
-            <div class="note__row note__ok" data-type-done>✓ デザイン設計、完了</div>
+            <div class="note__row note__ok">✓ デザイン設計、完了</div>
           </div>
           <small class="img-note">※画像はイメージです</small>
         </div>
@@ -426,11 +421,19 @@
           <li><small>通うほど、</small><b>きれいが育つ</b></li>
         </ul>
       </div>
+      <!-- クーポンへつながるボタン。押すと、クーポンの案内（1問目「気になるメニューは？」）が下から出る（js/lp.js の initGuide）。
+           JavaScript が動かない時は、ページの最後の同じ案内（#guide）へ移る。ホットペッパーへ直接は飛ばさない -->
+      <a class="btn btn--book fv__cta" href="#guide" data-guide-open>
+        <span class="btn__txt"><small>気になるメニューを選ぶだけ</small>初回限定クーポンを見る</span>
+        <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+      </a>
+      <div class="fv__foot">
+        <!-- 「女性専用」の印（オーナーの決定。お客様もスタッフも女性だけ）。行の高さは変えない（スマホでは、この行も最初の画面に入る） -->
+        <p class="assure"><span class="assure__only">女性専用</span>・当日予約OK</p>
+        <!-- 先に中身を知りたい人を、続き（サロンについて）へ送る -->
+        <a class="fv__next" href="#about"><span class="fv__next-txt">その理由を、順に見る</span><span class="fv__next-go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span></a>
+      </div>
       <p class="fv__fine">※口コミは2026年12月時点。持続・効果には個人差があります</p>
-      <!-- 「女性専用」の印（オーナーの決定。お客様もスタッフも女性だけ）。行の高さは変えない（スマホでは、この行も最初の画面に入る） -->
-      <p class="assure"><span class="assure__only">女性専用</span>・当日予約OK</p>
-      <!-- 続き（サロンについて）へ送る。ファーストビューの中のリンクは、これと、上のキャンペーンの帯だけ（予約のリンクは置かない） -->
-      <a class="fv__next" href="#about"><span class="fv__next-txt">その理由を、順に見る</span><span class="fv__next-go" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span></a>
     </section>
 
     <div class="ticker" aria-hidden="true"><div class="ticker__track" data-ticker="Your eyes, your beauty"></div></div>
@@ -438,22 +441,22 @@
     <!-- ===== ABOUT ===== -->
     <section class="sec about" id="about">
       <div class="wrap">
-        <p class="eyebrow rv">About us</p>
-        <h2 class="about__ttl rv"><span class="logo"><span>KATE</span><i>stage</i><span>LASH</span></span><span class="about__q">とは？</span></h2>
-        <div class="bars rv">
+        <p class="eyebrow">About us</p>
+        <h2 class="about__ttl"><span class="logo"><span>KATE</span><i>stage</i><span>LASH</span></span><span class="about__q">とは？</span></h2>
+        <div class="bars">
           <span class="bar">眉とまつ毛を</span>
           <span class="bar"><b>黄金比</b>で設計する</span>
           <span class="bar">目元の専門サロンです</span>
         </div>
-        <p class="about__lead rv">通うほど、きれいが育つ。</p>
-        <p class="about__txt rv js-phrase">蒲田駅西口から徒歩2分。まつ毛パーマ（パリジェンヌラッシュリフト）と、眉毛WAX・ハリウッドブロウリフト（眉毛パーマ）の専門サロンです。施術は全員、美容師免許を持つスタッフが担当します。大田区の蒲田・蓮沼・池上、川崎方面からもご来店いただいています。<b>女性専用サロン</b>で、お客様もスタッフも女性だけ。初めての方も、安心してお越しください。</p>
+        <p class="about__lead">通うほど、きれいが育つ。</p>
+        <p class="about__txt js-phrase">蒲田駅西口から徒歩2分。まつ毛パーマ（パリジェンヌラッシュリフト）と、眉毛WAX・ハリウッドブロウリフト（眉毛パーマ）の専門サロンです。施術は全員、美容師免許を持つスタッフが担当します。大田区の蒲田・蓮沼・池上、川崎方面からもご来店いただいています。<b>女性専用サロン</b>で、お客様もスタッフも女性だけ。初めての方も、安心してお越しください。</p>
       </div>
 
       <!-- 独自技術（特許出願中） -->
       <div class="wrap usp" id="method">
-        <p class="usp__lead rv">特許出願中の独自技術で</p>
-        <h3 class="bars usp__gain rv"><span class="bar">持ちは、</span><span class="bar"><b>他店の約2倍</b>。</span></h3>
-        <div class="koma k0" data-io="0.5" aria-hidden="true">
+        <p class="usp__lead">特許出願中の独自技術で</p>
+        <h3 class="bars usp__gain"><span class="bar">持ちは、</span><span class="bar"><b>他店の約2倍</b>。</span></h3>
+        <div class="koma k0" data-io aria-hidden="true">
           <span class="koma__cap">Original method<i>独自技術</i></span>
           <p class="k0__ttl">仕上がりの持ち</p>
           <div class="k0__row"><span>他店</span><span class="k0__rail"><i style="--v:50%"></i></span></div>
@@ -467,7 +470,7 @@
       </div>
 
       <!-- ビフォーアフター（つまみを左右に動かして見くらべる） -->
-      <div class="wrap ba rv" id="ba">
+      <div class="wrap ba" id="ba">
         <p class="gcar__ttl"><span>Lash &amp; Brow</span>眉とまつ毛を、同時に。</p>
         <div class="ba__view">
           <img class="ba__img" src="images/ba-after.webp" alt="眉毛WAXとまつ毛パーマを同時に受けた後のイメージ。眉の輪郭が整い、まつ毛が根元から上を向いている" width="880" height="1100" loading="lazy" decoding="async">
@@ -488,26 +491,26 @@
       </div>
 
       <div class="gcar" data-carousel="gallery" id="gallery">
-        <p class="gcar__ttl rv"><span>Before / After</span>施術事例</p>
+        <p class="gcar__ttl"><span>Before / After</span>施術事例</p>
         <div class="gcar__track" tabindex="0" aria-label="施術事例">
           <article class="gcard">
             <h3 class="gcard__tag">#パリジェンヌラッシュリフト</h3>
-            <div class="gcard__img"><img src="images/gallery-1.webp" alt="パリジェンヌラッシュリフトの施術前（上）と施術後（下）。施術後はまつ毛が根元から上を向いている" width="1200" height="900" loading="lazy"></div>
+            <div class="gcard__img"><img src="images/gallery-1.webp" alt="パリジェンヌラッシュリフトの施術前（上）と施術後（下）。施術後はまつ毛が根元から上を向いている" width="900" height="675" loading="lazy"></div>
             <div class="gcard__foot"><span class="gcard__en">Lash lift</span><span class="gcard__jp">まつ毛パーマ</span></div>
           </article>
           <article class="gcard">
             <h3 class="gcard__tag">#眉毛WAX</h3>
-            <div class="gcard__img"><img src="images/gallery-2.webp" alt="眉毛WAXの施術前（上）と施術後（下）。施術後は眉のまわりの余分な毛がなくなり、輪郭が整っている" width="1200" height="900" loading="lazy"></div>
+            <div class="gcard__img"><img src="images/gallery-2.webp" alt="眉毛WAXの施術前（上）と施術後（下）。施術後は眉のまわりの余分な毛がなくなり、輪郭が整っている" width="900" height="675" loading="lazy"></div>
             <div class="gcard__foot"><span class="gcard__en">Brow wax</span><span class="gcard__jp">美眉スタイリング</span></div>
           </article>
           <article class="gcard">
             <h3 class="gcard__tag">#ハリウッドブロウリフト</h3>
-            <div class="gcard__img"><img src="images/gallery-3.webp" alt="ハリウッドブロウリフトの施術前（上）と施術後（下）。施術後は眉毛の毛流れが上向きにそろっている" width="1200" height="900" loading="lazy"></div>
+            <div class="gcard__img"><img src="images/gallery-3.webp" alt="ハリウッドブロウリフトの施術前（上）と施術後（下）。施術後は眉毛の毛流れが上向きにそろっている" width="900" height="675" loading="lazy"></div>
             <div class="gcard__foot"><span class="gcard__en">Brow lift</span><span class="gcard__jp">眉毛パーマ</span></div>
           </article>
           <article class="gcard">
             <h3 class="gcard__tag">#セットメニュー</h3>
-            <div class="gcard__img"><img src="images/gallery-4.webp" alt="まつ毛パーマと眉毛のセットの施術前（上）と施術後（下）。施術後は眉の形が整い、まつ毛が上を向いている" width="1200" height="900" loading="lazy"></div>
+            <div class="gcard__img"><img src="images/gallery-4.webp" alt="まつ毛パーマと眉毛のセットの施術前（上）と施術後（下）。施術後は眉の形が整い、まつ毛が上を向いている" width="900" height="675" loading="lazy"></div>
             <div class="gcard__foot"><span class="gcard__en">Lash &amp; brow</span><span class="gcard__jp">まつ毛パーマ＋眉毛</span></div>
           </article>
         </div>
@@ -521,10 +524,10 @@
     <!-- ===== WHY head ===== -->
     <section class="whyhead tx-d" id="commitment">
       <div class="wrap">
-        <p class="eyebrow rv">Why KATE</p>
-        <h2 class="h2 rv">なぜ、<span class="gold">仕上がり</span>が<br>違うのか。</h2>
-        <p class="whyhead__lead rv">カウンセリング・技術・薬剤。<br>この3つに、妥協しない。</p>
-        <div class="five rv">
+        <p class="eyebrow">Why KATE</p>
+        <h2 class="h2">なぜ、<span class="gold">仕上がり</span>が<br>違うのか。</h2>
+        <p class="whyhead__lead">カウンセリング・技術・薬剤。<br>この3つに、妥協しない。</p>
+        <div class="five">
           <span class="logo"><span>KATE</span><i>stage</i><span>LASH</span></span>
           <p><span class="marker">こだわりは、<strong class="gold">5</strong>つ。</span></p>
           <div class="five__list" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
@@ -538,31 +541,31 @@
 
         <!-- 01 -->
         <article class="promise" data-promise="0">
-          <p class="promise__no rv"><small>Commitment</small><b>01</b></p>
-          <p class="promise__worry rv">パーマのたびに、<br>まつ毛が傷みそう。</p>
+          <p class="promise__no"><small>Commitment</small><b>01</b></p>
+          <p class="promise__worry">パーマのたびに、<br>まつ毛が傷みそう。</p>
           <svg class="promise__arrow" viewBox="0 0 20 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="10" y1="2" x2="10" y2="40"/><path d="M4 40l6 10 6-10" fill="currentColor" stroke-linejoin="round"/></svg>
-          <h3 class="bars promise__gain rv"><span class="gain__so">だから</span><span class="bar">原価は、</span><span class="bar"><b>業界の5倍</b>。</span></h3>
-          <div class="koma k1" data-io="0.5" aria-hidden="true">
+          <h3 class="bars promise__gain"><span class="gain__so">だから</span><span class="bar">原価は、</span><span class="bar"><b>業界の5倍</b>。</span></h3>
+          <div class="koma k1" data-io aria-hidden="true">
             <span class="koma__cap">No.01<i>薬剤</i></span>
             <div class="k1__bars">
               <p class="k1__ttl">薬剤の原価</p>
               <div class="k1__row"><span>一般的な水準</span><span class="k1__bar"><i style="--v:20%"></i></span></div>
               <div class="k1__row"><span>当店</span><span class="k1__bar k1__bar--ours"><i style="--v:100%"></i></span><em>×5</em></div>
             </div>
-            <div class="k1__keep"><small>カールの持続</small><b>約<span data-count="37">37</span>日</b></div>
+            <div class="k1__keep"><small>カールの持続</small><b>約<span>37</span>日</b></div>
             <span class="seal"><b>国産</b><small>ALL</small></span>
             <span class="koma__note">※持続には個人差があります</span>
           </div>
-          <p class="promise__body rv">まつ毛にやさしく、カールは約37日。<br>薬剤は、すべて国産・化粧品登録済みです。</p>
+          <p class="promise__body">まつ毛にやさしく、カールは約37日。<br>薬剤は、すべて国産・化粧品登録済みです。</p>
         </article>
 
         <!-- 02 -->
         <article class="promise" data-promise="1">
-          <p class="promise__no rv"><small>Commitment</small><b>02</b></p>
-          <p class="promise__worry rv">自分に似合うデザインが、<br>わからない。</p>
+          <p class="promise__no"><small>Commitment</small><b>02</b></p>
+          <p class="promise__worry">自分に似合うデザインが、<br>わからない。</p>
           <svg class="promise__arrow" viewBox="0 0 20 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="10" y1="2" x2="10" y2="40"/><path d="M4 40l6 10 6-10" fill="currentColor" stroke-linejoin="round"/></svg>
-          <h3 class="bars promise__gain rv"><span class="gain__so">だから</span><span class="bar"><b>骨格</b>から、</span><span class="bar">設計。</span></h3>
-          <div class="koma k2" data-io="0.5" aria-hidden="true">
+          <h3 class="bars promise__gain"><span class="gain__so">だから</span><span class="bar"><b>骨格</b>から、</span><span class="bar">設計。</span></h3>
+          <div class="koma k2" data-io aria-hidden="true">
             <span class="koma__cap">No.02<i>設計</i></span>
             <div class="k2__stage">
             <svg class="k2__svg" viewBox="0 0 340 190" fill="none">
@@ -586,20 +589,20 @@
             <span class="k2__ratio">1 : 1.618</span>
             </div>
           </div>
-          <p class="promise__body rv">目の形も、生え方も、ぜんぶ見てから。<br>“似合う”を、数値と感性で設計します。</p>
+          <p class="promise__body">目の形も、生え方も、ぜんぶ見てから。<br>“似合う”を、数値と感性で設計します。</p>
         </article>
 
         <!-- 03 -->
         <article class="promise" data-promise="2">
-          <p class="promise__no rv"><small>Commitment</small><b>03</b></p>
-          <p class="promise__worry rv">担当者によって、<br>仕上がりが変わりそう。</p>
+          <p class="promise__no"><small>Commitment</small><b>03</b></p>
+          <p class="promise__worry">担当者によって、<br>仕上がりが変わりそう。</p>
           <svg class="promise__arrow" viewBox="0 0 20 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="10" y1="2" x2="10" y2="40"/><path d="M4 40l6 10 6-10" fill="currentColor" stroke-linejoin="round"/></svg>
-          <h3 class="bars promise__gain rv"><span class="gain__so">だから</span><span class="bar">研修は、</span><span class="bar"><b>380時間</b>以上。</span></h3>
-          <div class="koma k3" data-io="0.5" aria-hidden="true">
+          <h3 class="bars promise__gain"><span class="gain__so">だから</span><span class="bar">研修は、</span><span class="bar"><b>380時間</b>以上。</span></h3>
+          <div class="koma k3" data-io aria-hidden="true">
             <span class="koma__cap">No.03<i>研修</i></span>
             <div class="k3__gauge">
               <svg viewBox="0 0 120 120" fill="none"><circle class="k3__track" cx="60" cy="60" r="50"/><circle class="k3__prog" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/></svg>
-              <p><b data-count="380">380</b><small>時間以上</small></p>
+              <p><b>380</b><small>時間以上</small></p>
             </div>
             <div class="k3__rows">
               <span class="k3__row"><span class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.5 10 3"/></svg></span>技術</span>
@@ -607,39 +610,39 @@
               <span class="k3__done">あなたの前へ</span>
             </div>
           </div>
-          <p class="promise__body rv">すべて身につけてから、<br>あなたの前へ。<br>担当は全員、美容師免許を持つスタッフです。</p>
+          <p class="promise__body">すべて身につけてから、<br>あなたの前へ。<br>担当は全員、美容師免許を持つスタッフです。</p>
         </article>
 
         <!-- 04 -->
         <article class="promise" data-promise="3">
-          <p class="promise__no rv"><small>Commitment</small><b>04</b></p>
-          <p class="promise__worry rv">技術だけでなく、<br>人柄も気になる。</p>
+          <p class="promise__no"><small>Commitment</small><b>04</b></p>
+          <p class="promise__worry">技術だけでなく、<br>人柄も気になる。</p>
           <svg class="promise__arrow" viewBox="0 0 20 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="10" y1="2" x2="10" y2="40"/><path d="M4 40l6 10 6-10" fill="currentColor" stroke-linejoin="round"/></svg>
-          <h3 class="bars promise__gain rv"><span class="gain__so">だから</span><span class="bar">採用率、</span><span class="bar"><b>4%</b>。</span></h3>
-          <div class="koma k4" data-io="0.5" aria-hidden="true">
+          <h3 class="bars promise__gain"><span class="gain__so">だから</span><span class="bar">採用率、</span><span class="bar"><b>4%</b>。</span></h3>
+          <div class="koma k4" aria-hidden="true">
             <span class="koma__cap">No.04<i>採用</i></span>
             <div class="k4__grid" data-dots="100" data-pick="4,31,57,89"></div>
-            <div class="k4__num"><b><span data-count="4">4</span><i>%</i></b><small>100人のうち、4人。</small></div>
+            <div class="k4__num"><b>4<i>%</i></b><small>100人のうち、4人。</small></div>
           </div>
-          <p class="promise__body rv">技術と、丁寧さと、人柄で。</p>
+          <p class="promise__body">技術と、丁寧さと、人柄で。</p>
         </article>
 
         <!-- 05 -->
         <article class="promise" data-promise="4">
-          <p class="promise__no rv"><small>Commitment</small><b>05</b></p>
-          <p class="promise__worry rv">その場かぎりのきれいで、<br>終わりたくない。</p>
+          <p class="promise__no"><small>Commitment</small><b>05</b></p>
+          <p class="promise__worry">その場かぎりのきれいで、<br>終わりたくない。</p>
           <svg class="promise__arrow" viewBox="0 0 20 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="10" y1="2" x2="10" y2="40"/><path d="M4 40l6 10 6-10" fill="currentColor" stroke-linejoin="round"/></svg>
-          <h3 class="bars promise__gain rv"><span class="gain__so">だから</span><span class="bar"><b>まつ育</b>、</span><span class="bar">という発想。</span></h3>
-          <div class="koma k5" data-io="0.5" aria-hidden="true">
+          <h3 class="bars promise__gain"><span class="gain__so">だから</span><span class="bar"><b>まつ育</b>、</span><span class="bar">という発想。</span></h3>
+          <div class="koma k5" data-io aria-hidden="true">
             <span class="koma__cap">No.05<i>まつ育</i></span>
             <div class="k5__dial">
               <svg viewBox="0 0 120 120" fill="none"><circle class="k5__ticks" cx="60" cy="60" r="52"/><circle class="k5__prog" cx="60" cy="60" r="44" transform="rotate(-90 60 60)"/></svg>
-              <p><span><small>約</small><b data-count="40">40</b><small>日</small></span><small class="k5__sub">周期</small></p>
+              <p><span><small>約</small><b>40</b><small>日</small></span><small class="k5__sub">周期</small></p>
             </div>
             <div class="k5__chips"><span>施術</span><span>セラム</span><span>次のご来店</span></div>
             <span class="koma__note">※効果には個人差があります</span>
           </div>
-          <p class="promise__body rv">約40日の周期に合わせて重ねる、<br>育てるケア。</p>
+          <p class="promise__body">約40日の周期に合わせて重ねる、<br>育てるケア。</p>
         </article>
 
       </div>
@@ -648,12 +651,12 @@
     <!-- ===== STATEMENT ===== -->
     <section class="sec must tx-d">
       <div class="must__glow" aria-hidden="true"></div>
-      <div class="wrap must__seq" data-io="0.45">
+      <div class="wrap must__seq">
         <p class="must__lead">眉とまつ毛が、整うと。</p>
-        <p class="must__big" data-split><span class="ml">目元が変われば、</span><span class="ml ml--2"><span class="hot">世界</span>が変わる。</span></p>
+        <p class="must__big"><span class="ml">目元が変われば、</span><span class="ml ml--2"><span class="hot">世界</span>が変わる。</span></p>
         <div class="must__stage">
           <span class="ring must__ring" aria-hidden="true"></span>
-          <img class="must__img" src="images/statement-eye.webp" alt="金色の光に浮かぶ、上向きのまつ毛" width="880" height="880" decoding="async">
+          <img class="must__img" src="images/statement-eye.webp" alt="金色の光に浮かぶ、上向きのまつ毛" width="880" height="880" loading="lazy" decoding="async">
         </div>
         <p class="must__logo"><span class="logo logo--w"><span>KATE</span><i>stage</i><span>LASH</span></span></p>
         <div class="btns">
@@ -669,8 +672,8 @@
     <!-- ===== VOICE ===== -->
     <section class="sec voice" id="voice">
       <div class="wrap">
-        <p class="eyebrow rv">Voice</p>
-        <h2 class="h2 rv">お客様の声</h2>
+        <p class="eyebrow">Voice</p>
+        <h2 class="h2">お客様の声</h2>
       </div>
       <div class="vcar" data-carousel="voice">
         <div class="vcar__track" tabindex="0" aria-label="お客様の声">
@@ -678,7 +681,7 @@
             <p class="vcard__no">Voice 01<span class="vcard__stars" role="img" aria-label="5つ星">★★★★★</span></p>
             <h3 class="vcard__h"><span>パーマが、</span><br><span>1ヶ月以上キープ。</span></h3>
             <p class="vcard__body js-phrase">「以前のサロンではパーマが2週間で取れていたのに、ここでは1ヶ月以上キープ。3回通った今、友人から『まつ毛どうしたの？自分のまつ毛？』と驚かれました。朝のビューラーが不要になって、メイク時間が15分も短くなったのが地味に嬉しい。」</p>
-            <p class="vcard__who"><span class="vcard__ini" aria-hidden="true">M</span><span><b>M.K様（30代・会社員）</b><small>パリジェンヌラッシュリフト＋セラム</small></span></p>
+            <p class="vcard__who"><span class="vcard__ini" aria-hidden="true">M</span><span><b>M.K様（30代・会社員）</b><small>パリジェンヌラッシュリフト<wbr>＋セラム</small></span></p>
           </article>
           <article class="vcard">
             <p class="vcard__no">Voice 02<span class="vcard__stars" role="img" aria-label="5つ星">★★★★★</span></p>
@@ -705,33 +708,33 @@
     <!-- ===== CARE（まつ育） ===== -->
     <section class="sec care tx-i" id="continuity">
       <div class="wrap">
-        <p class="eyebrow rv">Continuous care</p>
-        <h2 class="h2 rv">なぜ、通うほどに<br>美しくなるのか。</h2>
-        <p class="care__lead rv">まつ毛は「消耗品」ではありません。</p>
+        <p class="eyebrow">Continuous care</p>
+        <h2 class="h2">なぜ、通うほどに<br>美しくなるのか。</h2>
+        <p class="care__lead">まつ毛は「消耗品」ではありません。</p>
 
         <div class="vs">
-          <div class="vs__card rv">
+          <div class="vs__card">
             <span class="vs__lbl">一般的なサロン</span>
             <p>安価な薬剤の繰り返しは、<br>まつ毛の負担に。</p>
             <span class="vs__res">負担が重なる悪循環</span>
           </div>
           <svg class="promise__arrow vs__arrow" viewBox="0 0 20 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="10" y1="2" x2="10" y2="40"/><path d="M4 40l6 10 6-10" fill="currentColor" stroke-linejoin="round"/></svg>
-          <div class="vs__card vs__card--ours rv">
+          <div class="vs__card vs__card--ours">
             <span class="vs__lbl"><span class="logo logo--w"><span>KATE</span><i>stage</i><span>LASH</span></span></span>
             <p>高品質な薬剤と美容液で、<br>施術のたびに“まつ育ケア”。</p>
             <span class="vs__res">通うほど、きれい。</span>
           </div>
         </div>
 
-        <div class="serum rv">
-          <div class="serum__img"><img src="images/serum.webp" alt="KATE stage LASHオリジナル プレミアムまつ育セラム" width="981" height="1299" loading="lazy"></div>
+        <div class="serum">
+          <div class="serum__img"><img src="images/serum.webp" alt="KATE stage LASHオリジナル プレミアムまつ育セラム" width="400" height="530" loading="lazy"></div>
           <div class="serum__txt">
             <p class="serum__en">Premium lash serum</p>
             <h3 class="serum__name">プレミアム<br>まつ育セラム</h3>
             <p class="serum__price">施術オプション<b>+¥3,300</b><small>（税込）</small></p>
           </div>
           <p class="serum__desc">施術の間に塗るだけ、<br>まつ毛にご褒美。</p>
-          <ul class="chips" data-io>
+          <ul class="chips">
             <li><b>ハリ・コシ</b>を、サポート。</li>
             <li><b>ツヤとボリューム感</b>を、プラス。</li>
             <li><b>パーマの持ち</b>を、サポート。</li>
@@ -740,24 +743,24 @@
         </div>
 
         <div class="cycle">
-          <h3 class="cycle__ttl rv">リズムは、<span class="num gold">40</span>日。</h3>
-          <p class="cycle__desc rv">まつ毛の生まれ変わりに、合わせるだけ。</p>
+          <h3 class="cycle__ttl">リズムは、<span class="num gold">40</span>日。</h3>
+          <p class="cycle__desc">まつ毛の生まれ変わりに、合わせるだけ。</p>
           <div class="rail">
             <span class="rail__line" aria-hidden="true"><i></i></span>
             <ol class="rail__steps">
-              <li class="step rv">
+              <li class="step">
                 <span class="step__no" aria-hidden="true">1</span>
                 <div class="step__card"><p class="step__when">初回</p><h4 class="step__ttl">骨格診断＋施術＋セラム塗布</h4><p class="step__txt">デザインが決まる日。セラムも、初回から。</p></div>
               </li>
-              <li class="step rv">
+              <li class="step">
                 <span class="step__no" aria-hidden="true">2</span>
                 <div class="step__card"><p class="step__when">2回目<small>約40日後</small></p><h4 class="step__ttl">あれ、なんか違う。</h4><p class="step__txt">鏡の前で気づく、最初のハリ・コシ。</p></div>
               </li>
-              <li class="step rv">
+              <li class="step">
                 <span class="step__no" aria-hidden="true">3</span>
                 <div class="step__card"><p class="step__when">3回目<small>約80日後</small></p><h4 class="step__ttl">「まつ毛、変わりましたね」</h4><p class="step__txt">すっぴんの目元に、自信。</p></div>
               </li>
-              <li class="step step--goal rv">
+              <li class="step step--goal">
                 <span class="step__no" aria-hidden="true">∞</span>
                 <div class="step__card"><p class="step__when">継続<small>40日ごと</small></p><h4 class="step__ttl">このきれいを、ずっと。</h4></div>
               </li>
@@ -765,7 +768,7 @@
           </div>
         </div>
 
-        <div class="care__cta rv">
+        <div class="care__cta">
           <p>キープで終わらせない、<br>育てるケア。<b>+¥3,300</b></p>
           <div class="btns">
             <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
@@ -781,14 +784,14 @@
     <!-- ===== EYEBROW ===== -->
     <section class="sec brow tx-d" id="eyebrow">
       <div class="wrap">
-        <p class="eyebrow rv">Eyebrow styling</p>
-        <h2 class="h2 rv">眉は、顔の額縁。</h2>
-        <div class="bars rv">
+        <p class="eyebrow">Eyebrow styling</p>
+        <h2 class="h2">眉は、顔の額縁。</h2>
+        <div class="bars">
           <span class="bar">感覚ではなく、</span>
           <span class="bar"><b>黄金比</b>。</span>
         </div>
 
-        <figure class="ratio" data-io="0.55">
+        <figure class="ratio" data-io>
           <img src="images/golden-ratio-eye.webp" alt="黄金比で眉の位置を導くイメージ" width="912" height="869" loading="lazy">
           <svg class="ratio__svg" viewBox="0 0 760 724" fill="none" aria-hidden="true">
             <line class="ratio__g g1" x1="286" y1="686" x2="270" y2="112"/>
@@ -808,16 +811,16 @@
           <figcaption>※画像はイメージです</figcaption>
         </figure>
 
-        <p class="brow__lead rv">顔の比率を測り、<br><b>位置・長さ・角度</b>を導く。</p>
-        <ol class="ratio__list" data-io>
+        <p class="brow__lead">顔の比率を測り、<br><b>位置・長さ・角度</b>を導く。</p>
+        <ol class="ratio__list">
           <li><b>眉頭</b><span>小鼻の延長線上</span></li>
           <li><b>眉山</b><span>黒目の外側〜目尻の間</span></li>
           <li><b>眉尻</b><span>小鼻と目尻を結んだ延長線上</span></li>
           <li><b>太さ</b><span>目の縦幅の1/2〜1/3</span></li>
         </ol>
 
-        <figure class="frame brow__wax rv"><img src="images/brow-wax.webp" alt="眉毛WAXの施術風景" width="1440" height="1075" loading="lazy"></figure>
-        <ul class="checks" data-io>
+        <figure class="frame brow__wax"><img src="images/brow-wax.webp" alt="眉毛WAXの施術風景" width="1200" height="896" loading="lazy"></figure>
+        <ul class="checks">
           <li><b>眉毛WAX</b>で形を、<b>ハリウッドブロウリフト</b>で毛流れを整える。</li>
           <li><b>黄金比×骨格×なりたい印象</b>で、設計。</li>
           <li><b>WAXと1本ずつの間引き</b>で、すっぴんも整う。</li>
@@ -829,21 +832,21 @@
     <!-- ===== SET ===== -->
     <section class="sec set" id="set-recommend">
       <div class="wrap">
-        <p class="eyebrow rv">Best combination</p>
-        <h2 class="h2 rv">眉とまつ毛は、<br>いっしょに。</h2>
-        <div class="duo" data-io="0.7" aria-hidden="true">
+        <p class="eyebrow">Best combination</p>
+        <h2 class="h2">眉とまつ毛は、<br>いっしょに。</h2>
+        <div class="duo" aria-hidden="true">
           <span class="duo__a">眉</span>
           <span class="duo__b">まつ毛</span>
           <span class="duo__c">目元</span>
         </div>
-        <ul class="benefits" data-io>
+        <ul class="benefits">
           <li><h3>バランスが、そろう。</h3><p>印象が、ちぐはぐにならない。</p></li>
           <li><h3>1回で、完成。</h3><p>忙しい毎日に、ちょうどいい。</p></li>
           <li><h3>単品より、お得。</h3><p>セット価格で、ご用意。</p></li>
           <li><h3>朝に、15〜20分の余裕。</h3><p>眉メイクもビューラーも、ほぼいらない。</p></li>
         </ul>
-        <p class="set__no1 rv"><span class="marker">当店人気No.1のセットメニュー</span></p>
-        <div class="btns rv">
+        <p class="set__no1"><span class="marker">当店人気No.1のセットメニュー</span></p>
+        <div class="btns">
           <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
             <span class="btn__txt">セットメニューを予約する</span>
             <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
@@ -886,16 +889,16 @@
               <p class="xoffer__off" aria-hidden="true"><b>46</b><small>%OFF</small></p>
               <h3 class="xoffer__name">まつ毛パーマ＋<wbr>眉毛WAX<small>セット（間引き込）</small></h3>
               <p class="xoffer__price"><s><span class="sr">通常価格</span>¥14,800</s><span class="xoffer__to" aria-hidden="true"></span><b><span class="sr">キャンペーン価格</span>¥7,980</b><small>（税込）</small><span class="sr">46%OFF</span></p>
-              <p class="xoffer__note js-phrase">※土日祝は＋500円<br>※眉毛は2週間以上放置した状態でお越しください。</p>
+              <p class="xoffer__note js-phrase">※土日祝は¥8,500<br>※眉毛は2週間以上放置した状態でお越しください。</p>
             </li>
           </ul>
           <div class="btns">
-            <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+            <a class="btn btn--book" href="#guide" data-guide-open>
               <span class="btn__txt"><small>初回限定・12/15（火）まで</small>クーポンを選んで予約する</span>
               <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
             </a>
           </div>
-          <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。</p>
+          <p class="xmas__fine js-phrase">※メニューと来店の日を選ぶと、ホットペッパービューティーの予約ページへ進めます。</p>
         </div>
 
         <!-- 初めての方限定のセット（ホットペッパービューティーの新規のブラックフライデークーポン2つ。有効期限は 2026年12月28日まで）。
@@ -979,16 +982,16 @@
               <p class="xoffer__off" aria-hidden="true"><b>46</b><small>%OFF</small></p>
               <h3 class="xoffer__name">まつ毛パーマ＋<wbr>眉毛WAX<small>セット（間引き込）</small></h3>
               <p class="xoffer__price"><s><span class="sr">通常価格</span>¥14,800</s><span class="xoffer__to" aria-hidden="true"></span><b><span class="sr">キャンペーン価格</span>¥7,980</b><small>（税込）</small><span class="sr">46%OFF</span></p>
-              <p class="xoffer__note js-phrase">※土日祝は＋500円<br>※眉毛は2週間以上放置した状態でお越しください。</p>
+              <p class="xoffer__note js-phrase">※土日祝は¥8,500<br>※眉毛は2週間以上放置した状態でお越しください。</p>
             </li>
           </ul>
           <div class="btns">
-            <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+            <a class="btn btn--book" href="#guide" data-guide-open>
               <span class="btn__txt"><small>初回限定・12/31（木）まで</small>クーポンを選んで予約する</span>
               <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
             </a>
           </div>
-          <p class="xmas__fine js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。</p>
+          <p class="xmas__fine js-phrase">※メニューと来店の日を選ぶと、ホットペッパービューティーの予約ページへ進めます。</p>
         </div>
 
         <!-- 初めての方限定のセット（12/16〜12/28。上のブラックフライデーの枠の同じ箱と、名前のほかは同じ。12/29 0:00 に自動で消える）。
@@ -1047,8 +1050,8 @@
     <!-- ===== MENU ===== -->
     <section class="sec menu tx-i" id="menu">
       <div class="wrap">
-        <p class="eyebrow rv">Menu &amp; price</p>
-        <h2 class="h2 rv">まつ毛パーマ・眉毛の<br>メニューと料金</h2>
+        <p class="eyebrow">Menu &amp; price</p>
+        <h2 class="h2">まつ毛パーマ・眉毛の<br>メニューと料金</h2>
 
         <div class="koma feed" aria-hidden="true">
           <span class="koma__cap">Style index<i>デザイン</i></span>
@@ -1057,7 +1060,7 @@
           <div class="feed__row feed__row--rev" data-dup><span>眉毛WAX</span><span>アイブロウスタイリング</span><span><b>人気</b>ハリウッドブロウリフト</span><span>ナチュラル眉</span></div>
         </div>
 
-        <a class="coupon rv" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
+        <a class="coupon" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
           <span class="coupon__in">
             <span class="coupon__stub" aria-hidden="true">Coupon</span>
             <span class="coupon__body"><small>初めての方限定</small><b>クーポンあり</b><span class="coupon__go">ホットペッパービューティーの予約ページで選べます</span></span>
@@ -1065,32 +1068,32 @@
           </span>
         </a>
 
-        <div class="mcat rv" id="first-visit">
+        <div class="mcat" id="first-visit">
           <h3 class="mcat__ttl">初めての方限定</h3>
-          <p class="mcat__note">※ホットペッパービューティーの初回限定クーポンをお選びください。内容・適用条件は変更または終了する場合があります。</p>
+          <p class="mcat__note js-phrase">※ホットペッパービューティーの初回限定クーポンをお選びください。内容・適用条件は変更または終了する場合があります。</p>
           <!-- 下の2つ（xmas-until）は 12/31 で終わる価格。1/1 からは自動で隠し、xmas-after の案内に替える（CAMPAIGN.md）。
                期限の日付は、ブラックフライデーの間は bf-on の「12月15日（火）」、クリスマスの間は xmas-on の「12月31日（木）」が見える（12/9 のオーナーの決定） -->
           <div class="mitem mitem--pick xmas-until">
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
             <div class="mitem__hd"><h4>パリジェンヌ／まつげパーマ</h4><p class="mitem__price">¥4,400<small>〜（税込）</small></p></div>
             <p class="mitem__desc js-phrase">通常 ¥8,800 のまつ毛パーマが、初めての方は50%OFF。土日祝は＋500円です。<span class="u-nobr bf-on">12月15日（火）</span><span class="u-nobr xmas-on">12月31日（木）</span>までの価格です。</p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="#guide" data-guide-open="lash">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
           <div class="mitem mitem--pick xmas-until">
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
             <div class="mitem__hd"><h4>【SET】まつ毛パーマ＋眉毛WAX<small>※間引き込</small></h4><p class="mitem__price">¥7,980<small>〜（税込）</small></p></div>
-            <p class="mitem__desc js-phrase">通常 ¥14,800 のセットが、初めての方は46%OFF。土日祝は＋500円です。<span class="u-nobr bf-on">12月15日（火）</span><span class="u-nobr xmas-on">12月31日（木）</span>までの価格です。眉毛とまつ毛を同時に整えるセットです。<span class="mitem__note">※眉毛は2週間以上放置した状態でお越しください。</span></p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <p class="mitem__desc js-phrase">通常 ¥14,800 のセットが、初めての方は46%OFF。土日祝は ¥8,500 です。<span class="u-nobr bf-on">12月15日（火）</span><span class="u-nobr xmas-on">12月31日（木）</span>までの価格です。眉毛とまつ毛を同時に整えるセットです。<span class="mitem__note">※眉毛は2週間以上放置した状態でお越しください。</span></p>
+            <a class="mitem__book" href="#guide" data-guide-open="set">クーポンを選んで予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
           <div class="mitem mitem--pick xmas-after">
             <span class="mitem__badge mitem__badge--gold">初回限定</span>
             <div class="mitem__hd"><h4>初めての方限定クーポン</h4></div>
             <p class="mitem__desc js-phrase">クーポンの内容と料金は、ホットペッパービューティーの予約ページでご確認ください。</p>
-            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">クーポンを確認する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">クーポンを確認する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
         </div>
 
-        <div class="mcat rv">
+        <div class="mcat">
           <h3 class="mcat__ttl">まつ毛パーマ</h3>
           <div class="mitem">
             <span class="mitem__badge">人気No.1</span>
@@ -1100,11 +1103,11 @@
           </div>
         </div>
 
-        <div class="mcat rv">
+        <div class="mcat">
           <h3 class="mcat__ttl">セットメニュー</h3>
           <div class="mitem mitem--pick">
             <span class="mitem__badge mitem__badge--gold">人気セット</span>
-            <div class="mitem__hd"><h4>【SET】まつ毛パーマ＋眉毛＋間引き</h4><p class="mitem__price">¥14,800<small>（税込）</small></p></div>
+            <div class="mitem__hd"><h4>【SET】まつ毛パーマ＋眉毛<span class="u-nobr">＋間引き</span></h4><p class="mitem__price">¥14,800<small>（税込）</small></p></div>
             <p class="mitem__desc js-phrase">まつげパーマ＋眉毛＋間引き。<span class="mitem__note">※眉毛は2週間以上放置した状態でお越しください。</span></p>
             <a class="mitem__book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">空席確認・予約する<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </div>
@@ -1115,7 +1118,7 @@
           </div>
         </div>
 
-        <div class="mcat rv">
+        <div class="mcat">
           <h3 class="mcat__ttl">美眉スタイリング</h3>
           <div class="mitem">
             <span class="mitem__badge">おすすめ</span>
@@ -1130,9 +1133,9 @@
           </div>
         </div>
 
-        <div class="mcat rv">
+        <div class="mcat">
           <h3 class="mcat__ttl">オプションメニュー</h3>
-          <p class="mcat__note">※まつげメニューとセットでご予約ください</p>
+          <p class="mcat__note js-phrase">※まつげメニューとセットでご予約ください</p>
           <div class="mitem">
             <span class="mitem__badge mitem__badge--gold">おすすめ</span>
             <div class="mitem__hd"><h4>プレミアムまつ育セラム</h4><p class="mitem__price">¥3,300<small>（税込）</small></p></div>
@@ -1146,7 +1149,7 @@
           </ul>
         </div>
 
-        <div class="btns rv">
+        <div class="btns">
           <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
             <span class="btn__txt">ホットペッパーで予約する</span>
             <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
@@ -1158,10 +1161,10 @@
     <!-- ===== FLOW ===== -->
     <section class="sec steps tx-d" id="flow">
       <div class="wrap">
-        <p class="eyebrow rv">Flow</p>
-        <h2 class="h2 rv">施術の流れ</h2>
-        <figure class="frame steps__img rv"><img src="images/concept-2.webp" alt="鏡を見ながら行うカウンセリングの様子" width="2048" height="1482" loading="lazy"></figure>
-        <ol class="steps__list" data-io>
+        <p class="eyebrow">Flow</p>
+        <h2 class="h2">施術の流れ</h2>
+        <figure class="frame steps__img"><img src="images/concept-2.webp" alt="鏡を見ながら行うカウンセリングの様子" width="1200" height="868" loading="lazy"></figure>
+        <ol class="steps__list">
           <li><span class="steps__no" aria-hidden="true">01</span><h3>受付</h3><p>カルテのご記入から。</p></li>
           <li><span class="steps__no" aria-hidden="true">02</span><h3>カウンセリング</h3><p>骨格を分析し、なりたい姿をヒアリング。</p></li>
           <li><span class="steps__no" aria-hidden="true">03</span><h3>クレンジング</h3><p>目元のメイクと油分を、丁寧にオフ。</p></li>
@@ -1175,58 +1178,58 @@
     <!-- ===== FAQ ===== -->
     <section class="sec faq" id="faq">
       <div class="wrap">
-        <p class="eyebrow rv">FAQ</p>
-        <h2 class="h2 rv">まつ毛パーマ・眉毛の<br>よくあるご質問</h2>
+        <p class="eyebrow">FAQ</p>
+        <h2 class="h2">まつ毛パーマ・眉毛の<br>よくあるご質問</h2>
         <div class="faq__list">
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa1"><span class="qa__m" aria-hidden="true">Q</span><span>眉毛とまつ毛を同時に施術できますか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa1"><div><p class="js-phrase">はい、同時施術が可能です。むしろ当店では眉毛とまつ毛の同時施術をおすすめしております。目元全体のバランスが整い、セット価格でお得にご利用いただけます。施術時間は約90分が目安です。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa2"><span class="qa__m" aria-hidden="true">Q</span><span>眉毛WAXは痛いですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa2"><div><p class="js-phrase">当店では国産の低刺激WAXを使用しており、痛みを最小限に抑えています。毛抜きで抜くよりも一瞬で終わるため、むしろラクだったとおっしゃる方がほとんどです。敏感肌の方もご安心ください。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa3"><span class="qa__m" aria-hidden="true">Q</span><span>眉毛は何日前から伸ばしておけばいいですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa3"><div><p class="js-phrase">理想は2週間以上、最低でも1週間は自己処理をせずにお越しください。ある程度毛が伸びている状態の方が、理想の眉ラインを作りやすく、WAXの効果も長持ちします。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa11"><span class="qa__m" aria-hidden="true">Q</span><span>眉毛WAXとハリウッドブロウリフト（眉毛パーマ）は、何が違いますか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa11"><div><p class="js-phrase">眉毛WAXは、専用のワックスで産毛まで取り除き、骨格に合わせた黄金比で眉の形を整えるメニューです。ハリウッドブロウリフト（HBL）は、眉毛の毛流れを整える眉毛パーマです。両方を合わせると、形と毛流れの両方が整います。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa4"><span class="qa__m" aria-hidden="true">Q</span><span>まつ毛パーマが初めてでも大丈夫ですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa4"><div><p class="js-phrase">はい、もちろん大丈夫です。当店のお客様の多くが初めての方です。カウンセリングでまつ毛の状態を丁寧に診断し、お一人おひとりに最適な施術をご提案します。不安な点は何でもお気軽にご相談ください。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa13"><span class="qa__m" aria-hidden="true">Q</span><span>男性のお客様やスタッフはいますか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa13"><div><p class="js-phrase">いいえ。当店は女性専用サロンで、お客様もスタッフも女性だけです。初めての方も、安心してお越しください。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa12"><span class="qa__m" aria-hidden="true">Q</span><span>パリジェンヌとまつげパーマは、どちらを選べばいいですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa12"><div><p class="js-phrase">どちらも同じメニュー「パリジェンヌ／まつげパーマ」（¥8,800・税込）でご予約いただけます。パリジェンヌラッシュリフトは、まつ毛を根元からしっかり立ち上げるまつ毛パーマです。施術前のカウンセリングで、目の形やなりたい印象に合わせたデザインをご提案しますので、迷っている方もそのままご予約ください。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa5"><span class="qa__m" aria-hidden="true">Q</span><span>パーマの持ちはどのくらいですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa5"><div><p class="js-phrase">個人差はありますが、まつ毛パーマは約37日間、眉毛WAXは約2〜3週間持続される方が多いです。当店では国産の高品質薬剤を使用しているため、一般的なサロンよりも長持ちしやすいのが特徴です。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa6"><span class="qa__m" aria-hidden="true">Q</span><span>どのくらいの頻度で通えばいいですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa6"><div><p class="js-phrase">まつ毛の成長周期（約40日）に合わせて、40日前後の来店をおすすめしています。このサイクルで通うことで、まつ毛のコンディションを常に良い状態に保ち、セラムとの相乗効果でまつ育の効果も最大化できます。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa7"><span class="qa__m" aria-hidden="true">Q</span><span>プレミアムまつ育セラムは必要ですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa7"><div><p class="js-phrase">施術のみでも十分美しい仕上がりになりますが、セラムを併用することで自まつ毛が太く・長く育ち、回を重ねるごとに仕上がりが良くなっていきます。特に初回からの使用がおすすめです。「通うほどに美しくなる」を実感していただくために、ぜひお試しください。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa8"><span class="qa__m" aria-hidden="true">Q</span><span>施術時間はどのくらいですか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa8"><div><p class="js-phrase">まつ毛パーマは約60分、眉毛メニューは約30分、セットメニューは約90分が目安です。初回はカウンセリングのお時間をいただくため、プラス15〜20分ほどお見込みください。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa9"><span class="qa__m" aria-hidden="true">Q</span><span>まつエクをしていても施術できますか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa9"><div><p class="js-phrase">まつげエクステがついた状態ではまつ毛パーマの施術はできません。当店でマツエクオフ（¥1,100）も承っておりますので、同日に施術が可能です。※LEDエクステには対応しておりません。</p></div></div>
           </div>
-          <div class="qa rv">
+          <div class="qa">
             <h3><button class="qa__q" type="button" aria-expanded="false" aria-controls="qa10"><span class="qa__m" aria-hidden="true">Q</span><span>初めてでも使えるクーポンはありますか？</span><span class="qa__i" aria-hidden="true"></span></button></h3>
             <div class="qa__a" id="qa10"><div><p class="js-phrase">はい、初めての方限定のクーポンをご用意しています。ホットペッパービューティーの予約ページで、クーポンの内容と料金をご確認のうえ、クーポンを選んでご予約ください。内容と適用条件は変更になる場合があります。</p></div></div>
           </div>
@@ -1237,10 +1240,10 @@
     <!-- ===== ACCESS ===== -->
     <section class="sec access tx-i" id="access">
       <div class="wrap">
-        <p class="eyebrow rv">Access</p>
-        <h2 class="h2 rv">蒲田西口店の<br>サロン情報</h2>
-        <figure class="frame access__img rv"><img src="images/concept-1.webp" alt="KATE stage LASH 蒲田西口店の店内" width="2048" height="1529" loading="lazy"></figure>
-        <dl class="info rv">
+        <p class="eyebrow">Access</p>
+        <h2 class="h2">蒲田西口店の<br>サロン情報</h2>
+        <figure class="frame access__img"><img src="images/concept-1.webp" alt="KATE stage LASH 蒲田西口店の店内" width="1200" height="896" loading="lazy"></figure>
+        <dl class="info">
           <div><dt>店舗名</dt><dd>KATE stage LASH 蒲田西口店<br>（ケイトステージラッシュ 蒲田西口店）</dd></div>
           <div><dt>住所</dt><dd>〒144-0051<br>東京都大田区西蒲田7丁目48-10<br>三晃電機ビル501号</dd></div>
           <div><dt>アクセス</dt><dd>JR京浜東北線・東急池上線・東急多摩川線<br>蒲田駅西口から徒歩2分</dd></div>
@@ -1253,7 +1256,7 @@
             <a class="tlink" href="https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg" target="_blank" rel="noopener">LINE予約はこちら<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           </dd></div>
         </dl>
-        <div class="frame access__map rv">
+        <div class="frame access__map">
           <iframe title="KATE stage LASH 蒲田西口店の地図" src="https://maps.google.com/maps?q=ケイトステージラッシュ蒲田西口店&output=embed" width="100%" height="320" style="border:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
       </div>
@@ -1262,7 +1265,7 @@
     <!-- ===== CLOSING ===== -->
     <section class="close" id="reserve">
       <div class="close__card">
-        <div class="close__head" data-io="0.4">
+        <div class="close__head">
         <div class="lash close__lash" aria-hidden="true">
           <svg viewBox="0 0 360 60" fill="none">
             <path class="lash__arc" d="M16 48 C 110 18, 250 18, 344 48"/>
@@ -1276,10 +1279,10 @@
         <h2 class="close__h">3ヶ月後の鏡が、<br><span class="gold">楽しみ</span>になる。</h2>
         <div class="close__stage">
           <span class="ring close__ring" aria-hidden="true"></span>
-          <figure class="close__img"><img src="images/closing-mirror.webp" alt="手鏡に映る、上向きまつ毛の目元" width="1200" height="800" decoding="async"><span class="glint" aria-hidden="true"></span></figure>
+          <figure class="close__img"><img src="images/closing-mirror.webp" alt="手鏡に映る、上向きまつ毛の目元" width="1200" height="800" loading="lazy" decoding="async"></figure>
         </div>
         </div>
-        <ul class="close__list" data-io="0.5">
+        <ul class="close__list">
           <li>3回目には「これ、自分のまつ毛？」という驚きを。</li>
           <li>朝のメイクが15分短くなる自由を。</li>
           <li>そして、すっぴんでも揺るがない自信を。</li>
@@ -1289,25 +1292,106 @@
           <small>EYELASH &amp; EYEBROW<br>DESIGN SALON<br>KAMATA, TOKYO</small>
         </div>
         <div class="close__cta">
-          <a class="coupon rv" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
-            <span class="coupon__in">
-              <span class="coupon__stub" aria-hidden="true">Coupon</span>
-              <span class="coupon__body"><small>初めての方限定</small><b>クーポンあり</b><span class="coupon__go">ホットペッパービューティーの予約ページで選べます</span></span>
-              <span class="coupon__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
-            </span>
-          </a>
+          <!-- ===== クーポンの案内 =====
+               1問目「気になるメニューは？」を選ぶと、合う初回クーポンが出て、押すと、そのクーポンを選んだ状態のホットペッパーの予約ページが開く
+               （予約ボタンだけを置いて終わらせず、答えやすい1問目から始めてもらう。2026年12月23日のオーナーの指示）。
+               案内を書くのは、ここの1か所だけ。ファーストビューなどのボタン（data-guide-open）を押した時は、js/lp.js の initGuide が、
+               これを写して下から出るシート（#guideSheet）に入れる。
+               ・価格とリンク先（couponId）は、ホットペッパーに公開されているクーポンのとおり（2026年12月23日に確かめた）。クーポンを作り直した時は、ここも直す（CAMPAIGN.md）
+               ・土日祝とそれ以外で、クーポンが分かれている。「平日」とは書かない（オーナーの決定）
+               ・価格は 12/31 まで（xmas-until）。1/1 からと、JavaScript が動かない時は、価格のない案内（xmas-after）に替わる
+               ・眉毛WAX の初回価格は、LP のほかの所に出していないので、ここにも書かない -->
+          <div class="guide" id="guide">
+            <fieldset class="guide__q">
+              <legend><h3 class="guide__ttl">気になるメニューは？</h3></legend>
+              <p class="guide__sub">1つ選ぶと、初回限定クーポンが出ます</p>
+              <div class="guide__opts">
+                <label class="guide__opt"><input type="radio" name="guide" value="lash" data-say="まつ毛パーマのクーポンを表示しました" autocomplete="off"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></svg><b>まつ毛パーマ</b></span></label>
+                <label class="guide__opt"><input type="radio" name="guide" value="set" data-say="まつ毛パーマと眉毛WAXのセットのクーポンを表示しました" autocomplete="off"><span class="guide__box"><i class="guide__pop">人気</i><svg class="guide__ic guide__ic--both" viewBox="0 0 48 34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0 -4)"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></g><g transform="translate(0 13)"><path d="M4 19C15 9 33 9 44 19M11 14.2 8.2 8.8M17.4 11.9 15.9 5.8M24 11.2V4.8M30.6 11.9 32.1 5.8M37 14.2 39.8 8.8" stroke-width="2"/></g></svg><b>まつ毛パーマ<br>＋眉毛WAX</b></span></label>
+                <label class="guide__opt"><input type="radio" name="guide" value="brow" data-say="眉毛WAXのクーポンを表示しました" autocomplete="off"><span class="guide__box"><svg class="guide__ic" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17.6C13 9.6 27 6.4 38.4 9.7 41.6 10.9 43.6 13.2 44 15.8 41.4 13.9 38.6 12.9 35.8 12.6 25.6 11.4 14.4 13.4 6.4 19.2Z" fill="currentColor" stroke="none"/></svg><b>眉毛WAX</b></span></label>
+                <label class="guide__opt"><input type="radio" name="guide" value="any" data-say="無料カウンセリングの案内を表示しました" autocomplete="off"><span class="guide__box"><i class="guide__ic guide__ic--q" aria-hidden="true">?</i><b>まだ迷っている</b></span></label>
+              </div>
+            </fieldset>
+            <p class="sr" role="status"></p>
+            <div class="guide__res">
+              <p class="guide__blank"><i aria-hidden="true">Coupon</i>上から1つ選んでください</p>
+
+              <!-- まつ毛パーマ -->
+              <div class="tkt" data-for="lash">
+                <div class="tkt__top">
+                  <h4 class="tkt__name">まつ毛パーマ<small>パリジェンヌ／まつげパーマ</small></h4>
+                  <p class="tkt__was"><b>初回限定</b><span class="xmas-until">通常 <s>¥8,800</s></span></p>
+                </div>
+                <div class="tkt__use xmas-until">
+                    <p class="tkt__ask">ご来店の日は？</p>
+                    <div class="tkt__days">
+                      <a class="tkt__day" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012874867&amp;add=0" target="_blank" rel="noopener"><span>土日祝以外</span><b>¥4,400</b><i>予約へ進む<svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></a>
+                      <a class="tkt__day" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012316878&amp;add=0" target="_blank" rel="noopener"><span>土日祝</span><b>¥4,900</b><i>予約へ進む<svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></a>
+                    </div>
+                    <p class="tkt__note"><span class="u-nobr bf-on">12月15日（火）</span><span class="u-nobr xmas-on">12月31日（木）</span>までの価格（税込）です</p>
+                </div>
+                <div class="tkt__use xmas-after">
+                    <p class="tkt__txt js-phrase">内容と料金は、ホットペッパービューティーの予約ページでご確認ください。</p>
+                    <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener"><span class="btn__txt">クーポンを見て予約する</span><span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></a>
+                </div>
+              </div>
+
+              <!-- まつ毛パーマ＋眉毛WAX -->
+              <div class="tkt" data-for="set">
+                <div class="tkt__top">
+                  <h4 class="tkt__name">まつ毛パーマ＋眉毛WAX<small>セット（間引き込）</small></h4>
+                  <p class="tkt__was"><b>初回限定</b><span class="xmas-until">通常 <s>¥14,800</s></span></p>
+                </div>
+                <div class="tkt__use xmas-until">
+                    <p class="tkt__ask">ご来店の日は？</p>
+                    <div class="tkt__days">
+                      <a class="tkt__day" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012887758&amp;add=0" target="_blank" rel="noopener"><span>土日祝以外</span><b>¥7,980</b><i>予約へ進む<svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></a>
+                      <a class="tkt__day" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012316933&amp;add=0" target="_blank" rel="noopener"><span>土日祝</span><b>¥8,500</b><i>予約へ進む<svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></i></a>
+                    </div>
+                    <p class="tkt__note"><span class="u-nobr bf-on">12月15日（火）</span><span class="u-nobr xmas-on">12月31日（木）</span>までの価格（税込）です<br>※眉毛は2週間以上放置した<span class="u-nobr">状態でお越しください。</span></p>
+                </div>
+                <div class="tkt__use xmas-after">
+                    <p class="tkt__txt js-phrase">内容と料金は、ホットペッパービューティーの予約ページでご確認ください。</p>
+                    <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener"><span class="btn__txt">クーポンを見て予約する</span><span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></a>
+                    <p class="tkt__note">※眉毛は2週間以上放置した<span class="u-nobr">状態でお越しください。</span></p>
+                </div>
+              </div>
+
+              <!-- 眉毛WAX -->
+              <div class="tkt" data-for="brow">
+                <div class="tkt__top">
+                  <h4 class="tkt__name">眉毛WAX<small>間引き込</small></h4>
+                  <p class="tkt__was"><b>初回限定</b></p>
+                </div>
+                <div class="tkt__use">
+                    <p class="tkt__txt js-phrase">内容と料金は、ホットペッパービューティーの予約ページでご確認ください。</p>
+                    <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012316921&amp;add=0" target="_blank" rel="noopener"><span class="btn__txt">クーポンを見て予約する</span><span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></a>
+                    <p class="tkt__note">※眉毛は2週間以上放置した<span class="u-nobr">状態でお越しください。</span></p>
+                </div>
+              </div>
+
+              <!-- まだ迷っている：ホットペッパーの「クーポンに迷ったとき」のクーポン（¥0。施術の料金は別。当日キャンセルの料金も、そのクーポンに書いてあるとおり） -->
+              <div class="tkt" data-for="any">
+                <div class="tkt__top">
+                  <h4 class="tkt__name">メニューは、<br>ご来店後に決められます</h4>
+                </div>
+                <div class="tkt__use">
+                    <p class="tkt__txt js-phrase">カウンセリングで、あなたに合うメニューと、お得なクーポンをご提案します。</p>
+                    <a class="btn btn--book btn--plain" href="https://beauty.hotpepper.jp/CSP/kr/reserve/?storeId=H000797013&amp;couponId=CP00000012757522&amp;add=0" target="_blank" rel="noopener"><span class="btn__txt">無料カウンセリングを予約する</span><span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span></a>
+                    <p class="tkt__note">※施術の料金は別にかかります。<br>※当日キャンセルは¥5,000です。<a class="tkt__line" href="https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg" target="_blank" rel="noopener">先にLINEで相談する</a></p>
+                </div>
+              </div>
+            </div>
+            <p class="guide__fine">ホットペッパービューティーの<span class="u-nobr">予約ページが開きます。</span><br><a class="tlink" href="https://beauty.hotpepper.jp/kr/slnH000797013/coupon/" target="_blank" rel="noopener">すべてのクーポンを見る<svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></p>
+          </div>
           <div class="btns">
-            <a class="btn btn--book" href="https://beauty.hotpepper.jp/kr/slnH000797013/" target="_blank" rel="noopener">
-              <span class="btn__txt"><small>初めての方限定クーポンあり</small>無料カウンセリングを予約する</span>
-              <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
-            </a>
             <a class="btn btn--line" href="https://s.lmes.jp/landing-qr/2008792677-wpt9W9sz?uLand=q3RPYg" target="_blank" rel="noopener">
               <span class="btn__txt"><small>登録者限定の特別優待あり</small>LINEで相談する</span>
               <span class="btn__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
             </a>
           </div>
-          <p class="close__note">カウンセリング無料・当日予約OK・蒲田駅西口から徒歩2分</p>
-          <small class="img-note img-note--s">※画像はイメージです。効果には個人差があります。</small>
+          <p class="close__note">カウンセリング無料・当日予約OK・<span class="u-nobr">蒲田駅西口から徒歩2分</span></p>
+          <small class="img-note img-note--s">※画像はイメージです。<span class="u-nobr">効果には個人差があります。</span></small>
         </div>
       </div>
     </section>
@@ -1396,10 +1480,10 @@
 
 <!-- 目次シート（スマホ・タブレット） -->
 <div class="isheet" id="indexSheet" hidden>
-  <div class="isheet__panel" role="dialog" aria-modal="true" aria-label="目次">
+  <div class="isheet__panel" role="dialog" aria-modal="true" aria-label="目次" tabindex="-1">
     <div class="isheet__hd">
       <span class="index__ttl">Index</span>
-      <button class="isheet__close" type="button" data-index-close aria-label="目次を閉じる"><span></span><span></span></button>
+      <button class="isheet__close" type="button" aria-label="目次を閉じる"><span></span><span></span></button>
     </div>
     <ol class="index index--sheet"></ol>
     <div class="btns">
@@ -1411,11 +1495,19 @@
   </div>
 </div>
 
+<!-- クーポンの案内シート：data-guide-open の付いたボタン（ファーストビュー・キャンペーンの枠・「初めての方限定」）を押すと、下から出る。
+     中身は、はじめて開いた時に js/lp.js の initGuide が #guide（ページの最後の「ご予約」）から写す -->
+<div class="isheet isheet--guide" id="guideSheet" hidden>
+  <div class="isheet__panel" role="dialog" aria-modal="true" aria-labelledby="guideSheetTtl" tabindex="-1">
+    <button class="isheet__close" type="button" aria-label="クーポンの案内を閉じる"><span></span><span></span></button>
+  </div>
+</div>
+
 <!-- JavaScript -->
 <script defer src="js/vendor/budoux-ja.min.js"></script>
 <script defer src="js/typeset.js"></script>
-<script defer src="js/lp.js?v=20261217a"></script>
-<script defer src="js/measure.js"></script>
-<script defer src="js/exit.js"></script>
+<script defer src="js/lp.js?v=20261223a"></script>
+<script defer src="js/measure.js?v=20261223a"></script>
+<script defer src="js/exit.js?v=20261223a"></script>
 </body>
 </html>
